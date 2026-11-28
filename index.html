@@ -546,7 +546,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BOutmFtTl1_2WGs5Ao36A11HHKvIxGGI21wKdTmt1s0sOgKo6os-GU73aXOe7SsQ06E3YSmXbzXde1bl9ZlxUuc"}; window.BUILD = "20261127-234532";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261128-141125";</script>
 </head>
 <body>
 
@@ -3140,7 +3140,19 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         return;
       }
       return reg.pushManager.getSubscription().then(function (sub) {
-        if (sub && Notification.permission === 'granted') { save(sub); box.hidden = true; return; }
+        if (sub && Notification.permission === 'granted') {
+          // Signed up with another key than this page's (P4 moved to a PC that had its own): sign up again with this
+          // one, by itself, or nothing reaches this phone. He already allowed notifications, so nothing is asked.
+          var had = '', want = '';
+          try { had = Array.prototype.join.call(new Uint8Array(sub.options.applicationServerKey), ','); want = Array.prototype.join.call(b64key(CFG.push), ','); } catch (e) {}
+          if (had && want && had !== want) {
+            box.hidden = true;
+            return sub.unsubscribe().then(function () {
+              return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64key(CFG.push) });
+            }).then(save).catch(function () {});
+          }
+          save(sub); box.hidden = true; return;
+        }
         if (Notification.permission === 'denied') {
           box.innerHTML = '<span>Notifications are turned off for P4 in your phone\'s settings.</span>'; box.hidden = false; return;
         }
