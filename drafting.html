@@ -239,7 +239,15 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
    nothing is cut off until he zooms in. The description is LAST, under his answer box and its buttons, at its full
    length with no scrolling window of its own; when it is long the whole page scrolls (Lance, 26 Nov 2026: "move this
    descriptor down below my response area on the markup pages. Also if it's down there it doesn't need to be enclosed
-   in a scrolling window"). Only with the phone on its side does it scroll in its place, since the sheet has the screen. */
+   in a scrolling window"). Only with the phone on its side does it scroll in its place, since the sheet has the screen.
+   THE SHEET FILLS THE WIDTH IT IS GIVEN, AND THE WINDOW IS AS HIGH AS THE SHEET (Lance, 29 Nov 2026, on his iPad with
+   the chat slid aside: "I'd like the drawing window to be fit to the width of the sheet and adjust to the height of
+   the sheet. I should be able to zoom out passed the constraints of the sheet"). The window takes the picture's own
+   proportions (fit() sets them; 3 to 2 until it has loaded), so at the start the sheet fills it edge to edge, and
+   when the space changes (the chat dragged or folded, the iPad turned or split) it is fitted again (a ResizeObserver,
+   not only the browser window's resize). He can zoom OUT below that, to a quarter, to see the whole sheet when it is
+   taller than his screen; the sheet then sits centred at the top of its window. The window had a cap on its height
+   (the screen less 420px), which fitted a wide sheet by its height and left it small at the left of a wide window. */
 #sheet-open { display: flex; flex-direction: column; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; } #sheet-open[hidden] { display: none; }
 .sbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
 .sbar b { font-weight: 500; flex: 1; min-width: 120px; } .sbar .tools { display: flex; gap: 6px; }
@@ -248,7 +256,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 #s-note { flex: none; padding: 12px 14px 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 #s-note:empty { padding: 0; border-top: 0; }
 #sheet-open .sanswer { flex: none; border-top: 0; }
-#s-scroll { flex: none; width: 100%; aspect-ratio: 3 / 2; max-height: max(160px, calc(100vh - 420px)); overflow: auto; background: #d9d6cf; border-bottom: 1px solid var(--rule); -webkit-overflow-scrolling: touch; }
+#s-scroll { flex: none; position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: auto; background: #d9d6cf; border-bottom: 1px solid var(--rule); -webkit-overflow-scrolling: touch; }
 #s-wrap { position: relative; width: 100%; margin: 0 auto; } #s-img { display: block; width: 100%; height: auto; background: #fff; }
 #s-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-x pan-y; }
 #s-canvas.draw { touch-action: none; cursor: crosshair; }
@@ -338,7 +346,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261128-141125";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261129-152311";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -1683,16 +1691,20 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       el.setAttribute('points', a.join(' ')); el._st = st; el._n = st.length;
     });
   }
-  // The picture is fitted WHOLE into the sheet's window: as wide as the window when it has a sheet's proportions, and
-  // narrower (centred) when it is taller than a sheet, a portrait page or a screen picture. Zooming is from there.
+  // The window takes the picture's own proportions, so the picture fills it: as wide as the space, as high as the
+  // sheet. With the phone on its side the window is held to the screen's height, and the picture is fitted whole into
+  // it there (narrower, centred). Zooming is from there: out to a quarter, in to six times.
+  var ZMIN = 0.25, ZMAX = 6;
   function fit() {
     var box = $('s-scroll'), img = $('s-img'), nw = img.naturalWidth, nh = img.naturalHeight;
     if (!nw || !nh || !box.clientWidth) return;
+    var ar = nw + ' / ' + nh;
+    if (box.style.aspectRatio !== ar) box.style.aspectRatio = ar;
     SH.base = Math.max(60, Math.floor(Math.min(box.clientWidth, box.clientHeight * nw / nh)));
     $('s-wrap').style.width = Math.round(SH.base * SH.zoom) + 'px';
     setTimeout(paint, 30);
   }
-  function setZoom(z) { SH.zoom = Math.max(1, Math.min(6, z)); fit(); }
+  function setZoom(z) { SH.zoom = Math.max(ZMIN, Math.min(ZMAX, z)); fit(); }
   // one entry of the history: that picture as it was, with his marks on it, to look at (nothing to send from here)
   function openSheet(id) {
     SH.cid = +id;                                               // which check-in is open, for his place (placeSave)
@@ -1763,7 +1775,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (t) {                                             // a second finger: this is a move, not a mark
       e.preventDefault(); SH.cur = null; spent = true; paint();
       var r = sc.getBoundingClientRect(), cx = (t[0].x + t[1].x) / 2, cy = (t[0].y + t[1].y) / 2;
-      gest = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, z: SH.zoom, ax: (sc.scrollLeft + cx - r.left) / SH.zoom, ay: (sc.scrollTop + cy - r.top) / SH.zoom };
+      gest = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, z: SH.zoom, ax: (sc.scrollLeft + cx - r.left - $('s-wrap').offsetLeft) / SH.zoom, ay: (sc.scrollTop + cy - r.top) / SH.zoom };
       return;
     }
     if (spent || !(SH.draw || e.pointerType === 'pen')) return;
@@ -1776,9 +1788,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (t) {
       e.preventDefault();
       var r = sc.getBoundingClientRect(), cx = (t[0].x + t[1].x) / 2, cy = (t[0].y + t[1].y) / 2;
-      var z = Math.max(1, Math.min(6, gest.z * Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) / gest.d));
+      var z = Math.max(ZMIN, Math.min(ZMAX, gest.z * Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) / gest.d));
       if (Math.abs(z - SH.zoom) > 0.01) { SH.zoom = z; $('s-wrap').style.width = Math.round((SH.base || sc.clientWidth) * z) + 'px'; inkWidth(); }
-      sc.scrollLeft = gest.ax * SH.zoom - (cx - r.left); sc.scrollTop = gest.ay * SH.zoom - (cy - r.top);
+      sc.scrollLeft = gest.ax * SH.zoom + $('s-wrap').offsetLeft - (cx - r.left); sc.scrollTop = gest.ay * SH.zoom - (cy - r.top);
       return;
     }
     if (SH.cur && !gest) { e.preventDefault(); SH.cur.push(frac(e)); paint(); }
@@ -1805,6 +1817,15 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     wasWide = wide;
     if (SH.open) fit(); else paint();                    // turned, or the window changed: fitted again
   });
+  // the chat dragged or folded, an iPad split or turned: the sheet's window changed width without the browser window
+  // changing, so it is watched itself (only its width matters: its height follows from it)
+  if (window.ResizeObserver) {
+    var sw0 = 0;
+    new ResizeObserver(function () {
+      var w = $('s-scroll').clientWidth;
+      if (w && w !== sw0) { sw0 = w; if (SH.open) fit(); }
+    }).observe($('s-scroll'));
+  }
   // a phone says it has turned before its screen has settled: fit again once it has. His marks stay where they are on
   // the drawing (they are kept as fractions of the picture), and so does how far he had zoomed.
   var refit = function () { if (SH.open) { fit(); setTimeout(fit, 250); setTimeout(fit, 700); } };
