@@ -7,6 +7,7 @@
 <meta name="color-scheme" content="light only">
 <title>Plansman Drew</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="P4"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
 <style>
@@ -55,6 +56,18 @@ body.here header .status { display: none; }
   font-size: 13px; color: var(--muted); align-items: center; gap: 8px; }
 body.off .view.live > .status { display: flex; }
 .view.live > .status .dot { width: 8px; height: 8px; background: var(--rule); display: inline-block; }
+/* ON AN IPAD (and a PC window under 1500px) THE JOB TAKES PLANSMAN'S PLACE, so the header is one row and the sheet
+   has the height (Lance, 29 Nov 2026, on his iPad: "Can we maximize my window size? ... I'd like to move the address
+   up here out of the way", drawn over the PLANSMAN line). The way back to the projects is the Jake button. From 1500px
+   the top row has room for all three and is the dashboard's own (below). */
+@media (min-width: 861px) and (max-width: 1499px) {
+  header { padding: 14px 18px 10px; }
+  header .hin { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; }
+  header .brand { display: none; }
+  header .jobrow { grid-column: 1; grid-row: 1; min-width: 0; }
+  header .jobrow h1 { font-size: 15px; line-height: 1.3; }
+  header .teambar { grid-column: 2; grid-row: 1; align-self: center; }
+}
 @media (min-width: 1500px) {
   /* THE TOP ROW, identical in dashboard.html and drafting.html: 22px from the top, 18px from the left, 42px high;
      columns 400px | 440px | the rest, 40px apart. Change a number here and change it in the other file. */
@@ -247,7 +260,15 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
    when the space changes (the chat dragged or folded, the iPad turned or split) it is fitted again (a ResizeObserver,
    not only the browser window's resize). He can zoom OUT below that, to a quarter, to see the whole sheet when it is
    taller than his screen; the sheet then sits centred at the top of its window. The window had a cap on its height
-   (the screen less 420px), which fitted a wide sheet by its height and left it small at the left of a wide window. */
+   (the screen less 420px), which fitted a wide sheet by its height and left it small at the left of a wide window.
+   THE SHEET FOLLOWS HIS FINGERS (Lance, 29 Nov 2026: "The panning and zooming are like pinning the sheet to some
+   midpoint and so they don't just follow my fingers"). The window was a scrolling box: the sheet could only move as far
+   as the box scrolled, so at the fit it did not move at all and zoomed out it stayed pinned in the centre. Now the
+   window is a frame and the sheet is placed in it (SH.x, SH.y, SH.zoom; view()): two fingers carry the point between
+   them wherever they go while pinching, Move (or a mouse in Move) drags it, Ctrl and the wheel zoom about the pointer,
+   and the wheel alone moves a sheet larger than its window. It may go anywhere as long as some of it stays in view.
+   Fit puts it back whole. THE BAR WITH DRAW, UNDO, CLEAR AND FIT STAYS AT THE TOP as the page scrolls under it
+   (Lance, same day: "Lock the draw and move buttons so they don't dissapear as I slide down"). */
 #sheet-open { display: flex; flex-direction: column; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; } #sheet-open[hidden] { display: none; }
 .sbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
 .sbar b { font-weight: 500; flex: 1; min-width: 120px; } .sbar .tools { display: flex; gap: 6px; }
@@ -256,9 +277,10 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 #s-note { flex: none; padding: 12px 14px 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 #s-note:empty { padding: 0; border-top: 0; }
 #sheet-open .sanswer { flex: none; border-top: 0; }
-#s-scroll { flex: none; position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: auto; background: #d9d6cf; border-bottom: 1px solid var(--rule); -webkit-overflow-scrolling: touch; }
-#s-wrap { position: relative; width: 100%; margin: 0 auto; } #s-img { display: block; width: 100%; height: auto; background: #fff; }
-#s-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-x pan-y; }
+#s-scroll { flex: none; position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; touch-action: none; background: #d9d6cf; border-bottom: 1px solid var(--rule); }
+#sheet-open > .sbar { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+#s-wrap { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 0 0; will-change: transform; } #s-img { display: block; width: 100%; height: auto; background: #fff; }
+#s-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #s-canvas.draw { touch-action: none; cursor: crosshair; }
 #s-ink { display: block; width: 100%; height: 100%; pointer-events: none; }
 .sanswer { border-top: 1px solid var(--rule); padding: 10px 14px max(12px, env(safe-area-inset-bottom, 0px)); }
@@ -346,7 +368,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261129-152311";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261129-154642";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -366,7 +388,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       <div id="sheet-list"><p class="none">No check-ins on this job yet. Drew posts one when he wants you to look at something.</p></div>
       <div id="sheet-open" hidden>
         <div class="sbar"><button type="button" id="s-back">Sheets</button><b id="s-title"></b>
-          <span class="tools"><button type="button" id="s-draw" aria-pressed="true">Draw</button><button type="button" id="s-undo">Undo</button><button type="button" id="s-clear">Clear</button>
+          <span class="tools"><button type="button" id="s-draw" aria-pressed="true">Draw</button><button type="button" id="s-undo">Undo</button><button type="button" id="s-clear">Clear</button><button type="button" id="s-fit">Fit</button>
 </span></div>
         <div id="s-scroll"><div id="s-wrap"><img id="s-img" alt=""><div id="s-canvas"><svg id="s-ink" preserveAspectRatio="none" aria-hidden="true"><g id="s-g" fill="none" stroke="#DC1E1E" stroke-linecap="round" stroke-linejoin="round"></g></svg></div></div></div>
         <div class="sanswer"><textarea id="s-text" placeholder="What to change (optional if your marks say it)"></textarea>
@@ -1695,16 +1717,43 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // sheet. With the phone on its side the window is held to the screen's height, and the picture is fitted whole into
   // it there (narrower, centred). Zooming is from there: out to a quarter, in to six times.
   var ZMIN = 0.25, ZMAX = 6;
-  function fit() {
+  SH.x = 0; SH.y = 0;
+  function view() {                // the sheet drawn at its size and place in the window
+    var w = $('s-wrap');
+    w.style.width = Math.round(SH.base * SH.zoom) + 'px';
+    w.style.transform = 'translate(' + Math.round(SH.x) + 'px,' + Math.round(SH.y) + 'px)';
+  }
+  function keepInView() {          // it may go anywhere, as long as some of it is still in the window
+    var box = $('s-scroll'), img = $('s-img'), W = SH.base * SH.zoom, H = img.naturalWidth ? W * img.naturalHeight / img.naturalWidth : W, k = 80;
+    SH.x = Math.min(Math.max(SH.x, Math.min(0, k - W)), Math.max(0, box.clientWidth - k));
+    SH.y = Math.min(Math.max(SH.y, Math.min(0, k - H)), Math.max(0, box.clientHeight - k));
+  }
+  // whole: the sheet put back whole in the middle of its window. Otherwise (the window changed size) it keeps its zoom
+  // and its place, in proportion.
+  function fit(whole) {
     var box = $('s-scroll'), img = $('s-img'), nw = img.naturalWidth, nh = img.naturalHeight;
     if (!nw || !nh || !box.clientWidth) return;
     var ar = nw + ' / ' + nh;
     if (box.style.aspectRatio !== ar) box.style.aspectRatio = ar;
+    var was = SH.base;
     SH.base = Math.max(60, Math.floor(Math.min(box.clientWidth, box.clientHeight * nw / nh)));
-    $('s-wrap').style.width = Math.round(SH.base * SH.zoom) + 'px';
-    setTimeout(paint, 30);
+    if (whole || !was) {
+      if (whole) SH.zoom = 1;
+      SH.x = (box.clientWidth - SH.base * SH.zoom) / 2; SH.y = Math.max(0, (box.clientHeight - SH.base * SH.zoom * nh / nw) / 2);
+    } else { SH.x *= SH.base / was; SH.y *= SH.base / was; keepInView(); }
+    view(); setTimeout(paint, 30);
   }
-  function setZoom(z) { SH.zoom = Math.max(ZMIN, Math.min(ZMAX, z)); fit(); }
+  // zoom about a point of the window (the pointer, the fingers; the middle when none is given): that point of the
+  // drawing stays where it is
+  function setZoom(z, px, py) {
+    var box = $('s-scroll');
+    z = Math.max(ZMIN, Math.min(ZMAX, z));
+    if (!SH.base) { SH.zoom = z; return fit(); }
+    if (px == null) { px = box.clientWidth / 2; py = box.clientHeight / 2; }
+    var ax = (px - SH.x) / SH.zoom, ay = (py - SH.y) / SH.zoom;
+    SH.zoom = z; SH.x = px - ax * z; SH.y = py - ay * z;
+    keepInView(); view(); inkWidth();
+  }
   // one entry of the history: that picture as it was, with his marks on it, to look at (nothing to send from here)
   function openSheet(id) {
     SH.cid = +id;                                               // which check-in is open, for his place (placeSave)
@@ -1714,7 +1763,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       SH.open = d; SH.open.history = true; SH.strokes = (d.marks || []).slice(); SH.cur = null;
       $('s-title').textContent = d.title; $('s-note').innerHTML = listy(esc((d.note || '') + (d.lance_said ? ' You said: ' + ATT.quiet(d.lance_said) : '')), '\n'); $('s-text').value = '';
       document.querySelector('#sheet-open .sanswer').hidden = true;
-      $('s-img').onload = function () { setZoom(1); };
+      $('s-img').onload = function () { fit(true); };
       $('s-img').src = 'data:' + (d.mime || 'image/png') + ';base64,' + d.image;
     }).catch(function () { $('s-title').textContent = 'Could not open it.'; });
   }
@@ -1738,7 +1787,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         (d.plotted ? (d.says ? ' ' : '') + '(Plotted ' + stamp(d.plotted) + '.)' : '')), '\n');
       $('s-text').value = '';
       document.querySelector('#sheet-open .sanswer').hidden = false; $('s-ok').hidden = !d.says;
-      $('s-img').onload = function () { setZoom(1); };
+      $('s-img').onload = function () { fit(true); };
       $('s-img').src = 'data:' + (d.mime || 'image/jpeg') + ';base64,' + d.image;
     }).catch(function () { $('s-title').textContent = 'Could not open it.'; });
   }
@@ -1748,16 +1797,17 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   cvs.classList.add('draw');
   // One finger (or the mouse, or a pencil) draws. Two fingers move the sheet and pinch it bigger or smaller, the
   // way a phone does everywhere else; the stroke the first finger had started is dropped.
-  var fingers = {}, gest = null, spent = false, sc = $('s-scroll');
+  var fingers = {}, gest = null, pan = null, spent = false, sc = $('s-scroll');
   function two() { var k = Object.keys(fingers); return k.length >= 2 ? [fingers[k[0]], fingers[k[1]]] : null; }
   // A FINGER THE PHONE NEVER REPORTED AS LIFTED MUST NOT STAY IN THE COUNT (27 Nov 2026: "This page won't let me draw it just
   // keeps moving": with one stale finger counted, every single finger was the second of two, so it moved the sheet and
   // nothing could be drawn until the page was loaded again). The first finger of a new touch is marked by the phone
   // (isPrimary): no other finger is down, so the count starts from nothing. And the phone's own list of fingers that
   // are down (touch events) is believed over this count.
-  function lifted() { fingers = {}; gest = null; spent = false; }
+  function lifted() { fingers = {}; gest = null; pan = null; spent = false; }
+  sc.addEventListener('gesturestart', function (e) { e.preventDefault(); });           // Safari's own page zoom stays out of it
   ['touchstart', 'touchend', 'touchcancel'].forEach(function (n) {
-    cvs.addEventListener(n, function (e) {
+    sc.addEventListener(n, function (e) {
       var down = e.touches ? e.touches.length : 0;
       if (!down) { if (Object.keys(fingers).length || gest) { lifted(); paint(); } }
       else if (down === 1 && Object.keys(fingers).length > 1) {          // one finger is really down, and more are counted: keep the newest only
@@ -1768,45 +1818,59 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   });
   window.addEventListener('blur', lifted);
   document.addEventListener('visibilitychange', function () { if (document.hidden) lifted(); });
-  cvs.addEventListener('pointerdown', function (e) {
+  sc.addEventListener('pointerdown', function (e) {
+    if (!SH.open) return;
     if (e.pointerType === 'touch' && e.isPrimary) lifted();
     if (e.pointerType === 'touch') fingers[e.pointerId] = { x: e.clientX, y: e.clientY };
     var t = two();
     if (t) {                                             // a second finger: this is a move, not a mark
-      e.preventDefault(); SH.cur = null; spent = true; paint();
+      e.preventDefault(); SH.cur = null; pan = null; spent = true; paint();
       var r = sc.getBoundingClientRect(), cx = (t[0].x + t[1].x) / 2, cy = (t[0].y + t[1].y) / 2;
-      gest = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, z: SH.zoom, ax: (sc.scrollLeft + cx - r.left - $('s-wrap').offsetLeft) / SH.zoom, ay: (sc.scrollTop + cy - r.top) / SH.zoom };
+      // the point of the drawing between his fingers, in the sheet's own measure: it stays between them
+      gest = { d: Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) || 1, z: SH.zoom, ax: (cx - r.left - SH.x) / SH.zoom, ay: (cy - r.top - SH.y) / SH.zoom };
       return;
     }
-    if (spent || !(SH.draw || e.pointerType === 'pen')) return;
-    e.preventDefault(); try { cvs.setPointerCapture(e.pointerId); } catch (err) {}
-    SH.cur = [frac(e)]; paint();
+    if (spent) return;
+    e.preventDefault(); try { sc.setPointerCapture(e.pointerId); } catch (err) {}
+    if (SH.draw || e.pointerType === 'pen') { SH.cur = [frac(e)]; paint(); }
+    else pan = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: SH.x, sy: SH.y };      // Move: the sheet goes with the finger
   });
-  cvs.addEventListener('pointermove', function (e) {
+  sc.addEventListener('pointermove', function (e) {
     if (fingers[e.pointerId]) fingers[e.pointerId] = { x: e.clientX, y: e.clientY };
     var t = gest && two();
     if (t) {
       e.preventDefault();
       var r = sc.getBoundingClientRect(), cx = (t[0].x + t[1].x) / 2, cy = (t[0].y + t[1].y) / 2;
-      var z = Math.max(ZMIN, Math.min(ZMAX, gest.z * Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) / gest.d));
-      if (Math.abs(z - SH.zoom) > 0.01) { SH.zoom = z; $('s-wrap').style.width = Math.round((SH.base || sc.clientWidth) * z) + 'px'; inkWidth(); }
-      sc.scrollLeft = gest.ax * SH.zoom + $('s-wrap').offsetLeft - (cx - r.left); sc.scrollTop = gest.ay * SH.zoom - (cy - r.top);
+      SH.zoom = Math.max(ZMIN, Math.min(ZMAX, gest.z * Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y) / gest.d));
+      SH.x = cx - r.left - gest.ax * SH.zoom; SH.y = cy - r.top - gest.ay * SH.zoom;
+      keepInView(); view(); inkWidth();
       return;
     }
+    if (pan && pan.id === e.pointerId) { e.preventDefault(); SH.x = pan.sx + e.clientX - pan.x; SH.y = pan.sy + e.clientY - pan.y; keepInView(); view(); return; }
     if (SH.cur && !gest) { e.preventDefault(); SH.cur.push(frac(e)); paint(); }
   });
   var endStroke = function (e) {
     delete fingers[e.pointerId];
+    if (pan && pan.id === e.pointerId) pan = null;
     if (gest) { if (!two()) { gest = null; paint(); } }
     else if (SH.cur) { SH.strokes.push(SH.cur); SH.cur = null; paint(); }
     if (!Object.keys(fingers).length) spent = false;     // every finger is up: the next touch may draw again
   };
-  cvs.addEventListener('pointerup', endStroke); cvs.addEventListener('pointercancel', endStroke);
+  sc.addEventListener('pointerup', endStroke); sc.addEventListener('pointercancel', endStroke);
+  $('s-fit').addEventListener('click', function () { fit(true); });
   $('s-draw').addEventListener('click', function () { SH.draw = !SH.draw; this.setAttribute('aria-pressed', SH.draw ? 'true' : 'false'); this.textContent = SH.draw ? 'Draw' : 'Move'; cvs.classList.toggle('draw', SH.draw); });
   $('s-undo').addEventListener('click', function () { SH.strokes.pop(); paint(); });
   $('s-clear').addEventListener('click', function () { SH.strokes = []; paint(); });
   // on a PC: Ctrl and the wheel (or two fingers on a trackpad) make the sheet larger or smaller, as a phone's two fingers do
-  sc.addEventListener('wheel', function (e) { if (!e.ctrlKey || !SH.open) return; e.preventDefault(); setZoom(SH.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
+  // about the pointer; the wheel alone moves a sheet that is larger than its window, and otherwise scrolls the page
+  sc.addEventListener('wheel', function (e) {
+    if (!SH.open) return;
+    var r = sc.getBoundingClientRect(), img = $('s-img');
+    if (e.ctrlKey) { e.preventDefault(); setZoom(SH.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), e.clientX - r.left, e.clientY - r.top); return; }
+    var W = SH.base * SH.zoom, H = img.naturalWidth ? W * img.naturalHeight / img.naturalWidth : W;
+    if (W <= sc.clientWidth + 1 && H <= sc.clientHeight + 1) return;
+    e.preventDefault(); SH.x -= e.deltaX; SH.y -= e.deltaY; keepInView(); view();
+  }, { passive: false });
   // A large phone is the wide layout on its side and the phone's tabs upright, so turning it crosses between the two.
   // A sheet or a document he has open stays in front both ways (upright, the tabs would otherwise show the conversation).
   var wasWide = window.innerWidth > 860;
@@ -1874,7 +1938,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       localStorage.setItem(PKEY, JSON.stringify({ t: Date.now(),
         tab: $('main').getAttribute('data-show'), stage: sw ? sw.getAttribute('data-stage') : null,
         sheet: SH.open && SH.open.current && !SH.open.waiting ? SH.open.current : null, checkin: SH.open && SH.open.history ? SH.cid : null,
-        sz: SH.zoom, sx: sc.scrollLeft, sy: sc.scrollTop, so: $('sheet-open').scrollTop, strokes: SH.open && SH.open.current ? SH.strokes : [], stext: $('s-text').value,
+        sz: SH.zoom, vx: SH.base ? SH.x / SH.base : null, vy: SH.base ? SH.y / SH.base : null, so: $('sheet-open').scrollTop, strokes: SH.open && SH.open.current ? SH.strokes : [], stext: $('s-text').value,
         doc: DOC.open ? { id: DOC.open.id, engr: DOC.open.engr || null } : null, dz: DOC.zoom, dx: ds.scrollLeft, dy: ds.scrollTop, dtext: $('d-text').value,
         list: $('stage-sheets').scrollTop, elist: $('stage-engr').scrollTop, folders: DOC.openFolders, groups: SH.openGroups,
         said: said.scrollHeight - said.scrollTop - said.clientHeight < 80 ? null : said.scrollTop, text: $('text').value }));
@@ -1901,7 +1965,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var sheetBack = function () {
       until(function () { return SH.open && !SH.open.waiting && $('s-img').complete && $('s-img').naturalWidth; }, function () {
         setTimeout(function () {                                // after the picture's own first fit
-          setZoom(p.sz || 1); $('s-scroll').scrollLeft = p.sx || 0; $('s-scroll').scrollTop = p.sy || 0; $('sheet-open').scrollTop = p.so || 0;
+          fit(true); if (p.vx != null) { SH.zoom = Math.max(ZMIN, Math.min(ZMAX, p.sz || 1)); SH.x = p.vx * SH.base; SH.y = p.vy * SH.base; keepInView(); view(); inkWidth(); } $('sheet-open').scrollTop = p.so || 0;
           if (p.strokes && p.strokes.length && SH.open && SH.open.current) { SH.strokes = p.strokes; paint(); }
           if (p.stext) $('s-text').value = p.stext;
           done();
