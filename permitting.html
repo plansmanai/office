@@ -114,11 +114,11 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 .view.live p { margin: auto; color: #b9bdc4; padding: 24px; }
 #live-cap { padding: 8px 14px; font-size: 12.5px; color: #b9bdc4; display: flex; justify-content: space-between; gap: 12px; }
 .talk { min-height: 0; display: flex; flex-direction: column; }
-/* THE CONVERSATION OPENS AT ITS END, AND A BUTTON TAKES HIM BACK THERE (Lance, 29 Nov 2026: "When I hit a notification,
-   or I switch to different bots the chat conversation is scrolled way up high and I need to get to the bottom. Can it
-   start at the bottom, and if I scroll way back up have it give me a button to jump to the bottom of the thread").
-   It stays at the end until HE scrolls up (END, in the code): through pictures loading, the tab being shown, the
-   window changing size. His place in the conversation is no longer kept between visits; everything else of his place is. */
+/* SCROLLED UP IN THE CONVERSATION, A BUTTON TAKES HIM TO ITS END (Lance, 29 Nov 2026: "if I scroll way back up have it
+   give me a button to jump to the bottom of the thread"). His place in the conversation IS kept between visits, like
+   the rest of his place: opening it at the end every time was built first and he took it back the next morning
+   ("can we go back to it holding my place and just add the button to scroll to the bottom"). While he is at the end
+   it is held there (END, in the code) through pictures loading, the tab being shown, the window changing size. */
 .saidbox { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
 #toend { position: absolute; right: 14px; bottom: 12px; z-index: 6; width: 42px; height: 42px; padding: 0; border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink);
   display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -377,7 +377,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-073546";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-073840";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -1966,7 +1966,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         sz: SH.zoom, vx: SH.base ? SH.x / SH.base : null, vy: SH.base ? SH.y / SH.base : null, so: $('sheet-open').scrollTop, strokes: SH.open && SH.open.current ? SH.strokes : [], stext: $('s-text').value,
         doc: DOC.open ? { id: DOC.open.id, engr: DOC.open.engr || null } : null, dz: DOC.zoom, dx: ds.scrollLeft, dy: ds.scrollTop, dtext: $('d-text').value,
         list: $('stage-sheets').scrollTop, elist: $('stage-engr').scrollTop, folders: DOC.openFolders, groups: SH.openGroups,
-        text: $('text').value }));
+        said: END ? null : said.scrollTop, text: $('text').value }));
     } catch (e) {}
   }
   function placeBack() {
@@ -1986,6 +1986,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (p.folders) DOC.openFolders = p.folders;
     if (p.groups) SH.openGroups = p.groups;
     if (p.text && !$('text').value) $('text').value = p.text;
+    if (p.said != null) until(function () { return MSGS.length && $('said').scrollHeight > $('said').clientHeight; }, function () { END = false; $('said').scrollTop = p.said; });
     var sheetBack = function () {
       until(function () { return SH.open && !SH.open.waiting && $('s-img').complete && $('s-img').naturalWidth; }, function () {
         setTimeout(function () {                                // after the picture's own first fit
