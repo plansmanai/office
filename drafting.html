@@ -114,6 +114,15 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 .view.live p { margin: auto; color: #b9bdc4; padding: 24px; }
 #live-cap { padding: 8px 14px; font-size: 12.5px; color: #b9bdc4; display: flex; justify-content: space-between; gap: 12px; }
 .talk { min-height: 0; display: flex; flex-direction: column; }
+/* THE CONVERSATION OPENS AT ITS END, AND A BUTTON TAKES HIM BACK THERE (Lance, 29 Nov 2026: "When I hit a notification,
+   or I switch to different bots the chat conversation is scrolled way up high and I need to get to the bottom. Can it
+   start at the bottom, and if I scroll way back up have it give me a button to jump to the bottom of the thread").
+   It stays at the end until HE scrolls up (END, in the code): through pictures loading, the tab being shown, the
+   window changing size. His place in the conversation is no longer kept between visits; everything else of his place is. */
+.saidbox { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+#toend { position: absolute; right: 14px; bottom: 12px; z-index: 6; width: 42px; height: 42px; padding: 0; border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; }
+#toend[hidden] { display: none; } #toend svg { width: 16px; height: 16px; }
 #said { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 8px; display: flex; flex-direction: column; gap: 12px; }
 .msg { max-width: 92%; }
 /* a draft of this one's own, waiting for his Send (Lance, 22 Nov 2026) */
@@ -368,7 +377,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261129-154642";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-073546";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -411,7 +420,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   </section>
   <div id="split" title="Drag to resize. Double-click to hide or show the chat."></div>
   <section class="talk">
-    <div id="said"></div>
+    <div class="saidbox"><div id="said"></div><button type="button" id="toend" aria-label="To the latest message" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button></div>
     <form id="say"><textarea id="text" placeholder="Talk to Drew" aria-label="Talk to Drew"></textarea>
       <div class="attrow" data-att-row="say"></div>
       <div class="bar"><button class="go" id="send" type="submit">Send</button><span id="say-clip"></span><span id="note">Enter sends. Shift+Enter starts a new line.</span></div></form>
@@ -987,8 +996,24 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     t = t.indexOf(lead) === 0 ? t.slice(lead.length) : i >= 0 ? t.slice(i + 3) : t;
     return /^yes, go ahead( with your pick \("[\s\S]*"\))?\.$/.test(t) ? { how: 'yes', at: found.created_at } : { how: 'answer', text: t, at: found.created_at };
   }
+  // END: the conversation is held at its last message. True from the start, false once he scrolls up, true again when
+  // he comes back down or taps the button. Only his own scrolling changes it (a hidden tab reports nothing).
+  var END = true, endSet = 0;
+  function toEnd() { var b = $('said'); if (!b.clientHeight) return; endSet = Date.now(); b.scrollTop = b.scrollHeight; $('toend').hidden = true; }
+  (function () {
+    var b = $('said');
+    b.addEventListener('scroll', function () {
+      if (!b.clientHeight) return;
+      var gap = b.scrollHeight - b.scrollTop - b.clientHeight;
+      if (gap < 80) END = true; else if (Date.now() - endSet > 400) END = false;     // not a scroll this page made itself
+      $('toend').hidden = gap < 400;
+    }, { passive: true });
+    b.addEventListener('load', function () { if (END) toEnd(); }, true);              // a picture came in and made it longer
+    $('toend').addEventListener('click', function () { END = true; toEnd(); });
+    if (window.ResizeObserver) new ResizeObserver(function () { if (END) toEnd(); }).observe(b);   // shown (a tab), or resized
+  })();
   function draw(force) {
-    var box = $('said'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    var box = $('said'), atEnd = END;
     if (!force && document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') && box.contains(document.activeElement)) return;   // he is typing a login or a reply, or editing a draft: leave it be
     // a line said while working that is then the answer itself is shown once, as the answer (22 Nov 2026: the same words twice)
     var finals = {};
@@ -1030,7 +1055,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       return '<div class="msg ' + cls + '">' + (m.kind === 'progress' ? '' : '<div class="lbl">' + who + is + ' · ' + esc(stamp(m.created_at)) + '</div>') +
         '<div class="txt">' + ATT.show(signLinks(listy(esc(m.body).replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>'), '\n'))) + '</div>' + (m.files && m.files.checkin && m.who === WHO ? '<a class="open" data-sheet="' + m.files.checkin + '">Open check-in</a>' : '') + extra + '</div>';
     }).join('') : DR.length ? '' : '<p class="empty">Nothing said here yet. ' + T.empty + '</p>') + draftsHtml();
-    if (atEnd || sending) box.scrollTop = box.scrollHeight;
+    if (atEnd || sending) { END = true; toEnd(); }
   }
   // A line that begins with a number ("1." "2)") or a dash is drawn as a list row with a hanging indent (Lance, 26 Nov
   // 2026: "humans do better with lists ... rather than large text strings"). h is escaped text; nl joins the other lines.
@@ -1941,7 +1966,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         sz: SH.zoom, vx: SH.base ? SH.x / SH.base : null, vy: SH.base ? SH.y / SH.base : null, so: $('sheet-open').scrollTop, strokes: SH.open && SH.open.current ? SH.strokes : [], stext: $('s-text').value,
         doc: DOC.open ? { id: DOC.open.id, engr: DOC.open.engr || null } : null, dz: DOC.zoom, dx: ds.scrollLeft, dy: ds.scrollTop, dtext: $('d-text').value,
         list: $('stage-sheets').scrollTop, elist: $('stage-engr').scrollTop, folders: DOC.openFolders, groups: SH.openGroups,
-        said: said.scrollHeight - said.scrollTop - said.clientHeight < 80 ? null : said.scrollTop, text: $('text').value }));
+        text: $('text').value }));
     } catch (e) {}
   }
   function placeBack() {
@@ -1961,7 +1986,6 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (p.folders) DOC.openFolders = p.folders;
     if (p.groups) SH.openGroups = p.groups;
     if (p.text && !$('text').value) $('text').value = p.text;
-    if (p.said != null) until(function () { return MSGS.length && $('said').scrollHeight > $('said').clientHeight; }, function () { $('said').scrollTop = p.said; });
     var sheetBack = function () {
       until(function () { return SH.open && !SH.open.waiting && $('s-img').complete && $('s-img').naturalWidth; }, function () {
         setTimeout(function () {                                // after the picture's own first fit
