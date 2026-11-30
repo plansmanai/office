@@ -204,6 +204,12 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 .view.sheets[hidden] { display: none; }
 #sheet-list .none, #engr-list .none { color: var(--muted); padding: 28px 18px; margin: 0; max-width: none; }
 /* ENGR: the calcs by section, the package, the Title 24 */
+/* A WHOLE SECTION FOLDS ON A TAP OF ITS HEADING (Lance, 30 Nov 2026: "When i tab CALCS it should collapse the whole calc
+   package so i don't have to collapse each section"). */
+.esec > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; border-bottom: 1px solid var(--ink); }
+.esec > summary::-webkit-details-marker { display: none; }
+.esec > summary .ehead { flex: 1; border-bottom: 0; }
+.esec > summary::after { content: "\2212"; color: var(--muted); padding: 0 18px; } .esec:not([open]) > summary::after { content: "+"; }
 .ehead { margin: 0; padding: 24px 18px 10px; font-family: var(--sans); font-weight: 500; letter-spacing: .22em; text-transform: uppercase; font-size: .68rem; color: var(--muted); border-bottom: 1px solid var(--ink); }
 .esteps { padding: 12px 18px; border-bottom: 1px solid var(--ink); }
 .esteps div { display: flex; gap: 12px; padding: 3px 0; } .esteps div span { color: var(--muted); min-width: 160px; } .esteps div b { font-weight: 500; }
@@ -285,6 +291,19 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 .sbar button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 #s-note { flex: none; padding: 12px 14px 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 #s-note:empty { padding: 0; border-top: 0; }
+/* A SHEET'S HISTORY IS INSIDE THE SHEET, AT THE BOTTOM, AND ITS NAME OPENS IT (Lance, 30 Nov 2026: "to view individual pages
+   or the whole calcs package i like how you just tap the name and it opens. For plans you have to hit the open button
+   which is annoying can we make that consistent. lets just show the history inside the doc at the bottom, and not in
+   the label"). The list is one row per sheet; a tap anywhere on the row opens its latest drawing. */
+#s-foot { flex: none; } #s-hist:empty { display: none; }
+#s-hist { border-top: 1px solid var(--rule); padding-bottom: 14px; }
+#s-hist .shist { padding: 12px 14px 2px; font-family: var(--sans); font-size: .56rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+#s-hist .srow { padding-left: 14px; } #s-hist .srow b { font-weight: 400; } #s-hist .srow[aria-current="true"] b { font-weight: 500; }
+.srow.sone { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--ink); }
+.srow.sone b { font-family: var(--sans); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
+.srow.sone > span { color: var(--muted); font-size: 13.5px; flex: 1; } .srow.sone > span small { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; }
+.srow.sone em { font-style: normal; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; border: 1px solid var(--ink); padding: 8px 11px 7px; white-space: nowrap; }
+.srow.sone em.need { background: var(--ink); color: var(--on-ink); }
 #sheet-open .sanswer { flex: none; border-top: 0; }
 #s-scroll { flex: none; position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; touch-action: none; background: #d9d6cf; border-bottom: 1px solid var(--rule); }
 #sheet-open > .sbar { position: sticky; top: 0; z-index: 5; background: var(--bg); }
@@ -319,7 +338,8 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
   #s-back { display: block; }
   #doc-open .sbar b { flex: 1 1 100%; }      /* a document's name is long: under its way back, not beside it */
   #sheet-open { grid-template-rows: auto auto minmax(0, 1fr); }
-  #s-note { grid-column: 2; grid-row: 3; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; padding: 8px 10px; font-size: 13px; line-height: 1.4; }
+  #s-foot { grid-column: 2; grid-row: 3; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+  #s-note { padding: 8px 10px; font-size: 13px; line-height: 1.4; } #s-hist .srow { padding-left: 10px; padding-right: 10px; } #s-hist .shist { padding-left: 10px; }
   #doc-open .sanswer { grid-column: 2; grid-row: 3; padding: 8px 10px; }
   #sheet-open .sanswer { grid-column: 2; grid-row: 2; padding: 8px 10px; }
   #sheet-open .sanswer textarea, #doc-open .sanswer textarea { min-height: 44px; max-height: 30vh; }
@@ -377,7 +397,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-132834";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-151717";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -388,10 +408,10 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   <span class="phase" id="phase" hidden></span>
   <span class="status"><i class="dot" id="dot"></i><span id="status">Connecting…</span></span></div>
 </div></header>
-<nav class="tabs" id="tabs" hidden><button type="button" data-show="live">Live view</button><button type="button" data-show="sheets">Sheets</button><button type="button" data-show="engr">ENGR</button><button type="button" data-show="drew" aria-current="true">Drew</button></nav>
+<nav class="tabs" id="tabs" hidden><button type="button" data-show="live">Live view</button><button type="button" data-show="sheets">Sheets</button><button type="button" data-show="engr">Docs</button><button type="button" data-show="drew" aria-current="true">Drew</button></nav>
 <main id="main" data-show="drew" hidden>
   <section class="stage">
-    <div class="switch"><button type="button" data-stage="live" aria-current="true">Live view</button><button type="button" data-stage="sheets">Sheets</button><button type="button" data-stage="engr">ENGR</button></div>
+    <div class="switch"><button type="button" data-stage="live" aria-current="true">Live view</button><button type="button" data-stage="sheets">Sheets</button><button type="button" data-stage="engr">Docs</button></div>
     <div class="view live" id="stage-live"><img id="live" alt="Drew's AutoCAD" hidden><p id="live-note">Looking for Drew's AutoCAD…</p><div id="live-cap" hidden></div></div>
     <div class="view sheets" id="stage-sheets" hidden>
       <div id="sheet-list"><p class="none">No check-ins on this job yet. Drew posts one when he wants you to look at something.</p></div>
@@ -404,7 +424,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
           <div class="attrow" data-att-row="sheet"></div>
           <!-- the box standard: the black button takes it (Looks right, when he was asked to look) and comes first; his markup is the reply -->
           <div class="bar"><button class="go" type="button" id="s-ok">Looks right</button><button class="sec" type="button" id="s-send">Send markup</button><span id="sheet-clip"></span><span id="s-msg"></span></div></div>
-        <div id="s-note"></div>
+        <div id="s-foot"><div id="s-note"></div><div id="s-hist"></div></div>
       </div>
       <div id="doc-open" hidden>
         <div class="sbar"><button type="button" id="d-back">Documents</button><b id="d-title"></b></div>
@@ -1482,7 +1502,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (!text) { $('d-msg').textContent = 'Write the correction first.'; return; }
     $('d-msg').textContent = 'Sending\u2026'; $('d-send').disabled = true;
     var o = DOC.open;
-    rpc('office_drew_say', { p_token: token, p_proj: NO, p_who: o.to, p_body: (o.engr ? 'About the ' + o.what + ' "' + o.path + '" on this job (the ENGR tab):\n' : 'About the document "' + o.path + '" in this job\u2019s PERMITTING folder:\n') + text }).then(function (d) {
+    rpc('office_drew_say', { p_token: token, p_proj: NO, p_who: o.to, p_body: (o.engr ? 'About the ' + o.what + ' "' + o.path + '" on this job (the DOCS tab):\n' : 'About the document "' + o.path + '" in this job\u2019s PERMITTING folder:\n') + text }).then(function (d) {
       if (d && d.ok && d.saved) {
         $('d-text').value = ''; ATT.clear('doc');
         $('d-msg').textContent = o.to === WHO ? 'Given to ' + o.toName + '. The answer is under the ' + o.toName + ' tab.' : 'Given to ' + o.toName + '. His answer is in his window: the ' + o.toName + ' button at the top.';
@@ -1525,12 +1545,15 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var open = EN.open[key] != null ? EN.open[key] : true;
     return '<details class="sgroup dgroup" data-egroup="' + key + '"' + (open ? ' open' : '') + '><summary><b>' + esc(title) + '</b><span>' + esc(note) + '</span></summary>' + rows + '</details>';
   }
+  function esec(key, title, body) {                          // one section of the tab; a tap on its heading folds all of it
+    var open = EN.open[key] != null ? EN.open[key] : true;
+    return '<details class="esec" data-egroup="' + key + '"' + (open ? ' open' : '') + '><summary><h3 class="ehead">' + esc(title) + '</h3></summary>' + body + '</details>';
+  }
   function drawEngr() {
     var of = function (a) { return EN.files.filter(function (x) { return x.area === a; }); };
-    var calcs = of('calc'), sets = of('calcset'), tfiles = of('t24'), h = '', n;
+    var calcs = of('calc'), sets = of('calcset'), tfiles = of('t24'), docs = of('doc'), h = '', all = '', n;
     var count = function (k) { return k + (k === 1 ? ' file' : ' files'); };
     if (calcs.length || sets.length) {
-      h += '<h3 class="ehead">Calcs</h3>';
       if (sets.length) h += egroup('set', 'Calc package', count(sets.length) + ' · the combined set, in PLOTS', sets.map(function (x) { return erow(x); }).join(''));
       for (n = 1; n <= 8; n++) (function (n) {              // a section shows once it holds a calc
         var files = calcs.filter(function (x) { return x.sections.indexOf(n) >= 0; });
@@ -1542,9 +1565,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       })(n);
       var loose = calcs.filter(function (x) { return !x.sections.length; });
       if (loose.length) h += egroup('loose', 'To sort', count(loose.length) + ' · Drew reads each and puts it under its section', loose.map(function (x) { return erow(x); }).join(''));
+      all += esec('_calcs', 'Calcs', h); h = '';
     }
     if (EN.t24 || tfiles.length) {
-      h += '<h3 class="ehead">Title 24</h3>';
       if (EN.t24) {
         var t = EN.t24, steps = [['Offered', dday(t.offered)], ['Ordered', dday(t.ordered)],
           ['Report', t.report ? 'made ' + dday(t.report) : t.ordered ? 'not made yet' : ''],
@@ -1554,8 +1577,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         if (steps.length) h += '<div class="esteps">' + steps.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>';
       }
       if (tfiles.length) h += egroup('t24', 'Title 24 files', count(tfiles.length), tfiles.map(function (x) { return erow(x, 'in ' + x.path.split('/')[0]); }).join(''));
+      all += esec('_t24', 'Title 24', h); h = '';
     }
-    $('engr-list').innerHTML = h || '<p class="none">' + (EN.scanned ? 'No calcs or Title 24 on this job yet. A calc saved as a PDF in the job\u2019s PLOTS\\TEMP CALCS folder shows here under its section; the combined package is the CALCS PDF in PLOTS.'
+    // the letters and memos written for the job (PLOTS\TEMP DOCS), newest first; a tap on a name opens it
+    if (docs.length) all += esec('_docs', 'Letters', docs.slice().sort(function (a, b) { return a.modified < b.modified ? 1 : -1; }).map(function (x) { return erow(x); }).join(''));
+    h = all;
+    $('engr-list').innerHTML = h || '<p class="none">' + (EN.scanned ? 'No calcs, Title 24 or letters on this job yet. A calc saved as a PDF in the job\u2019s PLOTS\\TEMP CALCS folder shows here under its section; the combined package is the CALCS PDF in PLOTS; a letter is a PDF in PLOTS\\TEMP DOCS.'
                                                                       : 'Reading this job\u2019s calcs\u2026') + '</p>';
   }
   document.addEventListener('toggle', function (e) {            // which groups he has opened or shut is kept through a refresh
@@ -1592,12 +1619,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   function openCalc(id) {
     var x = EN.byId[id];
     if (!x) return;
-    var what = x.area === 'calc' ? 'calc' : x.area === 'calcset' ? 'calc package' : 'Title 24 file';
+    var what = x.area === 'calc' ? 'calc' : x.area === 'calcset' ? 'calc package' : x.area === 'doc' ? 'letter' : 'Title 24 file';
     EN.at = $('stage-engr').scrollTop;                          // where he was in the list, to come back to
     DOC.open = { id: id, path: x.path, name: x.name, to: 'drew', toName: 'Drew', engr: x.area, what: what }; clearTimeout(DOC.poll);
     $('d-text').placeholder = 'A correction for Drew on this ' + what + ': the page or item, and what it should say';
     $('d-text').setAttribute('aria-label', $('d-text').placeholder);
-    $('d-back').textContent = 'ENGR';
+    $('d-back').textContent = 'Docs';
     showEngr(); $('engr-list').hidden = true; $('doc-open').hidden = false;
     $('d-title').textContent = x.name; $('d-msg').textContent = ''; $('d-scroll').scrollTop = 0; docZoom(1);
     drawSecs(x);
@@ -1694,16 +1721,18 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       var score = (d.score || []).filter(function (s) { return s.shown; });
       var html = order.map(function (g) {
         var G = groups[g], waiting = G.items.filter(function (c) { return c.state === 'open'; }).length, P = plotted[g];
-        var isOpen = !!SH.openGroups[g];      // every sheet starts shut, so he finds the one to review at a glance (Lance, 21 Nov 2026)
         var shown = G.items.filter(function (c) { return !mine(c); })[0], top = G.items[0];
-        // The tag on the row is the button into the sheet's latest drawing, and says where the sheet stands: Needs you,
-        // With Drew (he has your marks), or simply Open. The plus and minus fold the history under it and nothing else.
-        var tag = waiting ? 'Needs you' : top && (mine(top) || top.state === 'marked') ? 'With ' + T.name : 'Open';
-        return '<details class="sgroup" data-group="' + esc(g) + '"' + (isOpen ? ' open' : '') + '><summary><b>' + esc(g) + '</b><span>' + esc(label[G.kind] || '') +
+        // One row per sheet, and the whole row opens its latest drawing (the way a calc's name opens the calc). The tag
+        // only says where the sheet stands, when it stands somewhere: Needs you, or With Drew (he has your marks).
+        // The history is not under the row any more: it is inside the open sheet, at the bottom (drawHist).
+        var tag = waiting ? 'Needs you' : top && (mine(top) || top.state === 'marked') ? 'With ' + T.name : '';
+        var can = P || shown;
+        return '<button class="srow sone" type="button"' + (can ? ' data-cur="' + esc(g) + '"' : ' disabled') + '><b>' + esc(g) + '</b><span>' + esc(label[G.kind] || '') +
           (waiting && shown ? '<small>' + T.name + ': ' + esc(shown.title) + '</small>' : '') + '</span>' +
-          (P || shown ? '<em role="button" tabindex="0" data-cur="' + esc(g) + '" class="' + (waiting ? 'need' : 'q') + '">' + tag + '</em>' : '') + '</summary>' +
-          (G.items.length ? '<div class="shist">History</div>' + G.items.map(row).join('') : '<div class="shist">No history yet</div>') + '</details>';
+          (tag ? '<em class="' + (waiting ? 'need' : 'q') + '">' + tag + '</em>' : '') + '</button>';
       }).join('');
+      SH.row = row; SH.mine = mine;
+      if (SH.open && !SH.open.waiting) drawHist();
       if (score.length) {
         html += '<details class="sscore"' + (SH.openGroups._score ? ' open' : '') + ' data-group="_score"><summary>How ' + T.name + ' is doing, last 30 days, all jobs</summary><table><tr><th>Kind of sheet</th><th>Shown</th><th>You drew on</th><th>Marks</th></tr>' +
           score.map(function (s) { return '<tr><td>' + esc(s.label) + '</td><td class="n">' + s.shown + '</td><td class="n">' + s.drawn_on + '</td><td class="n">' + s.marks + '</td></tr>'; }).join('') +
@@ -1779,13 +1808,26 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     SH.zoom = z; SH.x = px - ax * z; SH.y = py - ay * z;
     keepInView(); view(); inkWidth();
   }
+  // The open sheet's history, at its foot, newest first: what he drew or said and what the team member said each time.
+  // A tap on an entry shows that picture as it was; "The sheet as last plotted" at the top of the list goes back to it.
+  function drawHist() {
+    var o = SH.open, box = $('s-hist');
+    if (!o || !SH.row) { box.innerHTML = ''; return; }
+    var sheet = o.current, cid = o.history ? SH.cid : null;
+    if (!sheet && cid != null) { var me = SH.list.filter(function (c) { return c.id === cid; })[0]; sheet = me ? (me.sheet || 'Other') : null; }
+    if (!sheet) { box.innerHTML = ''; return; }
+    var items = SH.list.filter(function (c) { return (c.sheet || 'Other') === sheet; });
+    box.innerHTML = '<div class="shist">' + (items.length ? 'History of ' + esc(sheet) : 'No history on ' + esc(sheet) + ' yet') + '</div>' +
+      (cid != null ? '<button class="srow hist" type="button" data-cur="' + esc(sheet) + '"><i></i><b>The sheet as last plotted</b><span>Back to the latest drawing</span></button>' : '') +
+      items.map(function (c) { return SH.row(c).replace('<button ', '<button ' + (c.id === cid ? 'aria-current="true" ' : '')); }).join('');
+  }
   // one entry of the history: that picture as it was, with his marks on it, to look at (nothing to send from here)
   function openSheet(id) {
     SH.cid = +id;                                               // which check-in is open, for his place (placeSave)
     showSheets(); $('sheet-list').hidden = true; $('sheet-open').hidden = false; $('s-title').textContent = 'Opening…'; $('s-msg').textContent = '';
     rpc('office_drew_checkin', { p_token: token, p_id: +id }).then(function (d) {
       if (!d || !d.ok) return;
-      SH.open = d; SH.open.history = true; SH.strokes = (d.marks || []).slice(); SH.cur = null;
+      SH.open = d; SH.open.history = true; SH.strokes = (d.marks || []).slice(); SH.cur = null; drawHist();
       $('s-title').textContent = d.title; $('s-note').innerHTML = listy(esc((d.note || '') + (d.lance_said ? ' You said: ' + ATT.quiet(d.lance_said) : '')), '\n'); $('s-text').value = '';
       document.querySelector('#sheet-open .sanswer').hidden = true;
       $('s-img').onload = function () { fit(true); };
@@ -1806,7 +1848,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         return;
       }
       SH.tries = 0;
-      SH.open = { current: sheet }; SH.strokes = []; SH.cur = null;
+      SH.open = { current: sheet }; SH.strokes = []; SH.cur = null; drawHist();
       $('s-title').textContent = sheet === 'Other' ? 'The latest picture' : sheet + (d.plotted ? ', as last plotted' : '');
       $('s-note').innerHTML = listy(esc((d.says ? T.name + ', ' + stamp(d.says.at) + ': ' + d.says.title + (d.says.note ? '. ' + d.says.note : '') : '') +
         (d.plotted ? (d.says ? ' ' : '') + '(Plotted ' + stamp(d.plotted) + '.)' : '')), '\n');
@@ -1816,7 +1858,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       $('s-img').src = 'data:' + (d.mime || 'image/jpeg') + ';base64,' + d.image;
     }).catch(function () { $('s-title').textContent = 'Could not open it.'; });
   }
-  function closeSheet() { lifted(); clearTimeout(SH.wait); SH.tries = 0; $('s-ok').hidden = false; document.querySelector('#sheet-open .sanswer').hidden = false; SH.open = null; $('sheet-open').hidden = true; $('sheet-list').hidden = false; loadSheets(); }
+  function closeSheet() { lifted(); clearTimeout(SH.wait); SH.tries = 0; $('s-ok').hidden = false; document.querySelector('#sheet-open .sanswer').hidden = false; SH.open = null; $('s-hist').innerHTML = ''; $('sheet-open').hidden = true; $('sheet-list').hidden = false; loadSheets(); }
   function frac(e) { var r = $('s-img').getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; }
   var cvs = $('s-canvas');
   cvs.classList.add('draw');
