@@ -129,6 +129,10 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 .dr { border: 1px solid var(--ink); padding: 12px 14px; max-width: 100%; }
 .dr .lbl { color: var(--muted); font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
 .dr .subj { font-weight: 500; margin-bottom: 6px; }
+.ans1 { border-left: 1px solid var(--ink); padding: 1px 0 1px 12px; margin: 0 0 12px; }
+.ans1 .sum { font-size: 14px; line-height: 1.45; }
+.ans1 .full { font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px; }
+.ans1 a.more { display: inline-block; margin-top: 6px; font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .dr .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
 .dr textarea { width: 100%; min-height: 160px; padding: 10px 12px; font: inherit; border: 1px solid var(--ink); background: transparent; resize: vertical; }
 .dr .note { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
@@ -397,7 +401,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-151717";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-185754";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -906,6 +910,29 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       }
     }).catch(function () {});
   }
+  // WHAT A DRAFT ANSWERS (db/102; Lance, 30 Nov 2026: "I can't see what the team is responding to. Can their draft include a
+  // summary of the customers email"). The same code in dashboard.html and drafting.html: change both. The summary is the
+  // record's own line for that email; a tap opens the whole email as it came, with what is quoted under it (the question is often in an earlier one).
+  var ANS = {};
+  function ownWords(t) {
+    t = String(t || '').replace(/\r/g, '');
+    var at = t.search(/\n\s*(On [\s\S]{6,160}?wrote:|From: .+\n\s*(Sent|Date): |-{3,} ?Original Message ?-{3,}|_{12,})/);
+    if (at > 40) t = t.slice(0, at);
+    return t.replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '');
+  }
+  function answersHtml(d, skip) {
+    var a = d.answers || [];
+    if (!a.length || d.state === 'sent') return '';
+    var plain = function (s) { return String(s || '').replace(/^\s*(re|fw|fwd)\s*:\s*/i, '').toLowerCase(); };
+    return a.map(function (m) {
+      var k = d.id + ':' + m.id, open = !!ANS[k], own = ownWords(m.text), mail = m.channel === 'email';
+      var sum = m.id === skip ? '' : (mail && m.gist) || (own.length > 260 ? own.slice(0, 260).replace(/\s+\S*$/, '') + '…' : own);
+      var subj = mail && m.subject && plain(m.subject) !== plain(d.subject) ? ' · ' + esc(m.subject) : '';
+      return '<div class="ans1"><div class="lbl">Answers ' + esc(m.who || 'them') + (mail ? '' : m.channel === 'voicemail' ? ' · voicemail' : ' · text') + ' · ' + esc(stamp(m.at)) + subj + '</div>' +
+        (sum ? '<div class="sum">' + esc(sum) + '</div>' : '') + (open ? '<div class="full">' + esc(String(m.text || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '')) + '</div>' : '') +
+        (own && own !== sum ? '<a class="more" data-ans="' + esc(k) + '">' + (open ? 'Hide it' : mail ? 'Read the whole email' : 'Read it') + '</a>' : '') + '</div>';
+    }).join('');
+  }
   function draftsHtml() {
     return DR.map(function (d) {
       var to = (d.to_names || []).join(', '), cc = (d.cc_names || []).join(', ');
@@ -917,7 +944,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       if (s && s.how === 'drop') return '<div class="dr gone">Dropped · ' + what + ' · ' + esc(stamp(s.at)) + '</div>';
       if (s && s.how === 'answer' && d.state !== 'approved' && d.state !== 'sending') return '<div class="dr gone">' + quiet(s) + '</div>';
       var open = d.state === 'draft' || d.state === 'failed', stale = d.state === 'stale', editing = open && drEdit === d.id, files = d.attachments || [];
-      var h = '<div class="dr"><div class="lbl">' + T.name + ' drafted · ' + what + ' · written ' + esc(stamp(d.created_at)) + '</div>' +
+      var h = '<div class="dr"><div class="lbl">' + T.name + ' drafted · ' + what + ' · written ' + esc(stamp(d.created_at)) + '</div>' + answersHtml(d) +
         (d.channel === 'email' && d.subject ? '<div class="subj">' + esc(d.subject) + '</div>' : '');
       h += editing ? '<textarea data-dr-text="' + d.id + '" aria-label="The text">' + esc(drText[d.id] != null ? drText[d.id] : d.body) + '</textarea>' : '<div class="txt">' + esc(d.body) + '</div>';
       var fileLine = function (label, list) { return list.length ? '<div class="note"><b>' + label + ' </b>' + list.map(function (a) { return fileName(a) + ' (' + esc(a.size_text || a.size || '') + ')' +
@@ -966,6 +993,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.getAttribute ? e.target : null;
     if (b && b.getAttribute('data-dr-off')) { e.preventDefault(); draftFile(+b.getAttribute('data-dr-off'), b.getAttribute('data-upload'), true); }
+    if (b && b.getAttribute('data-ans')) { e.preventDefault(); var ak = b.getAttribute('data-ans'); if (ANS[ak]) delete ANS[ak]; else ANS[ak] = 1; draw(true); }
   });
   function decideDraft(id, what, at) {
     var d = DR.filter(function (x) { return x.id === id; })[0];

@@ -388,6 +388,10 @@ button.dim { color: var(--muted); border: 1px solid var(--rule); }
 .draft.mail textarea { display: block; width: 100%; min-height: 3em; margin: -6px -8px; padding: 6px 8px; box-sizing: content-box; border: 0; outline: 1px dashed var(--muted);
   background: var(--soft); resize: none; overflow: hidden; font: inherit; font-size: 15.5px; line-height: 1.5; color: var(--ink); }
 .draft.mail .body, .draft.mail .note { margin-top: 10px; }
+.ans1 { border-left: 1px solid var(--ink); padding: 1px 0 1px 12px; margin: 0 0 12px; }
+.ans1 .sum { font-size: 14px; line-height: 1.45; }
+.ans1 .full { font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px; }
+.ans1 a.more { display: inline-block; margin-top: 6px; font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 textarea.ruletext { display: block; width: 100%; min-height: 3em; padding: 6px 8px; border: 0; outline: 1px dashed var(--muted); background: var(--soft); resize: none; overflow: hidden;
   font: inherit; font-size: 15.5px; line-height: 1.5; color: var(--ink); }
 .draft .lbl { margin-bottom: 8px; font-size: .56rem; }
@@ -546,7 +550,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261130-151717";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261130-185754";</script>
 </head>
 <body>
 
@@ -1164,6 +1168,29 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   }
   // own: the draft is a box of its own in a job's thread, so its label line is the box's (with the wait beside it) and
   // what he has said to Jake about it shows inside it.
+  // WHAT A DRAFT ANSWERS (db/102; Lance, 30 Nov 2026: "I can't see what the team is responding to. Can their draft include a
+  // summary of the customers email"). The same code in dashboard.html and drafting.html: change both. The summary is the
+  // record's own line for that email; a tap opens the whole email as it came, with what is quoted under it (the question is often in an earlier one).
+  var ANS = {};
+  function ownWords(t) {
+    t = String(t || '').replace(/\r/g, '');
+    var at = t.search(/\n\s*(On [\s\S]{6,160}?wrote:|From: .+\n\s*(Sent|Date): |-{3,} ?Original Message ?-{3,}|_{12,})/);
+    if (at > 40) t = t.slice(0, at);
+    return t.replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '');
+  }
+  function answersHtml(d, skip) {
+    var a = d.answers || [];
+    if (!a.length || d.state === 'sent') return '';
+    var plain = function (s) { return String(s || '').replace(/^\s*(re|fw|fwd)\s*:\s*/i, '').toLowerCase(); };
+    return a.map(function (m) {
+      var k = d.id + ':' + m.id, open = !!ANS[k], own = ownWords(m.text), mail = m.channel === 'email';
+      var sum = m.id === skip ? '' : (mail && m.gist) || (own.length > 260 ? own.slice(0, 260).replace(/\s+\S*$/, '') + '…' : own);
+      var subj = mail && m.subject && plain(m.subject) !== plain(d.subject) ? ' · ' + esc(m.subject) : '';
+      return '<div class="ans1"><div class="lbl">Answers ' + esc(m.who || 'them') + (mail ? '' : m.channel === 'voicemail' ? ' · voicemail' : ' · text') + ' · ' + esc(stamp(m.at)) + subj + '</div>' +
+        (sum ? '<div class="sum">' + esc(sum) + '</div>' : '') + (open ? '<div class="full">' + esc(String(m.text || '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').replace(/^\s+|\s+$/g, '')) + '</div>' : '') +
+        (own && own !== sum ? '<a class="more" data-ans="' + esc(k) + '">' + (open ? 'Hide it' : mail ? 'Read the whole email' : 'Read it') + '</a>' : '') + '</div>';
+    }).join('');
+  }
   function draftBlock(d, onItem, own) {
     var open = d.state === 'draft' || d.state === 'failed', editing = open && state.editDraft === d.id, blanks = blanksIn(d.body), files = d.attachments || [], file = d.channel !== 'action' && ATTACH.test(d.body || '') && !files.length;     // a prepared action attaches its own file when it runs: only a plain draft is held for this
     var key = 'draft:' + d.id, proj = d.proj_no && BY[d.proj_no] ? d.proj_no : 'office';
@@ -1172,6 +1199,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     // Jake's one line on what he needs from Lance comes first; the subject is not repeated under the email it answers
     var h = (d.note && d.state !== 'sent' ? '<div class="body"><b>Jake: </b>' + para(d.note) + '</div>' : '') +
       '<div class="draft mail">' + (own ? '' : '<div class="lbl">' + esc(draftLabel(d)) + '</div>') +
+      answersHtml(d, onItem ? String(d.item_key || '').split(':')[1] : '') +       // on the email's own item its summary is already said above
       (onItem || d.channel !== 'email' ? '' : '<div class="subj">' + esc(d.subject) + '</div>');
     if (editing) h += '<textarea data-draft-text="' + d.id + '" aria-label="The email text">' + esc(state.draftText[d.id] != null ? state.draftText[d.id] : d.body) + '</textarea>';
     else h += '<div class="txt">' + para(d.body) + '</div>';
@@ -2956,6 +2984,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.getAttribute ? e.target : null;
     if (b && b.getAttribute('data-draft-off')) draftFile(b.getAttribute('data-draft-off'), b.getAttribute('data-upload'), true);
+    if (b && b.getAttribute('data-ans')) { e.preventDefault(); var ak = b.getAttribute('data-ans'); if (ANS[ak]) delete ANS[ak]; else ANS[ak] = 1; render(); }
   });
   function loadDrafts() {
     if (!CFG || !token || document.hidden) return;
