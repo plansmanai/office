@@ -336,6 +336,61 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
    A document of Cora's does the same (the document the full height, its box beside it). Upright, and on a PC, none of
    this applies. The same test is TURNED in the code: change one and change the other. */
 #s-back { display: none; }
+/* THE VIEW COMES FIRST (Lance, 30 Nov 2026, with a comments letter open in Cora's window on a phone 690 points high, the letter in about a
+   third of the screen: "As a rule the ratio should prioritize the view window ... The address could be always 1 line and change size. The
+   phase bubble take up a lot of vertical space. We could move the submit button into the text box ... the priority needs to be to maximize
+   the view window size"). The rule for every screen: what he came to LOOK at (a sheet, a document, the live view) gets the room, and
+   everything around it is one line high or out of the way. So:
+   - the job is ONE line at every width: number and address shrink to fit (fitJob, in the code) and are cut with dots only at the smallest
+     size, and the phase sits on that line, at the right;
+   - a box he writes in is one line high until he types, grows with his words (grow, in the code), and its Send and paperclip are in its row;
+   - on a narrow screen a sheet or a document that is open takes the WHOLE screen, as it already did with the phone on its side: its name
+     and the way back on one line, the view, the box. The job, the team bar and the tabs are under it until he goes back. UPRIGHT here is
+     "narrow and not TURNED"; the code has the same test as FULLS: change one and change the other. */
+@media (max-width: 1499px) {
+  header .jobrow h1 { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .jobrow .phase { flex: none; white-space: nowrap; }
+}
+@media (min-width: 861px) and (max-width: 1499px) {
+  header { padding: 9px 18px 8px; }
+  .teambar span, .teambar a { height: 36px; padding-top: 0; padding-bottom: 0; }
+}
+@media (min-width: 861px) {
+  .stage:has(#sheet-open:not([hidden]), #doc-open:not([hidden])) .switch { display: none; }
+  .sbar { padding: 6px 12px; } .sanswer { padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  #doc-open .sbar { flex-wrap: nowrap; } #doc-open .sbar b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  form { padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 860px) {
+  header { padding: 8px 12px 7px; }
+  .teambar { margin: 0 0 7px; } .teambar span, .teambar a { height: 34px; padding-top: 0; padding-bottom: 0; }
+  header .hin, header .jobrow { gap: 10px; row-gap: 4px; align-items: center; }
+  header .jobrow h1 { font-size: 15px; letter-spacing: .08em; line-height: 1.5; } header h1 .no { margin-right: 8px; }
+  header .jobrow .phase { font-size: .56rem; letter-spacing: .12em; padding: 2px 6px 1px; }
+  header .status { flex: 0 0 100%; font-size: 12.5px; }
+  .tabs button { padding: 8px 0 7px; }
+}
+@media (max-width: 860px) and (orientation: portrait), (max-width: 860px) and (min-height: 561px) {
+  #sheet-open, #doc-open { position: fixed; inset: 0; z-index: 200; height: auto; background: var(--bg); padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+  #s-back { display: inline-block; }
+  .sbar { padding: 5px 10px; gap: 8px; } .sbar button { padding: 7px 9px; }
+  #doc-open .sbar { flex-wrap: nowrap; } #doc-open .sbar b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+  #sheet-open .sbar b { min-width: 0; font-size: 14px; }
+  .sanswer { padding: 8px 10px max(8px, env(safe-area-inset-bottom, 0px)); }
+  form { padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)); }
+}
+/* the box he writes in: the words, the paperclip and Send in one row; what he attached and what the page says are under it, only when there
+   is something. A sheet's box has two buttons (Looks right, Send markup), so its row of buttons stays under its words. */
+#doc-open .sanswer, #say { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; align-items: end; }
+#doc-open .sanswer > textarea, #say > textarea { grid-column: 1; grid-row: 1; }
+#doc-open .sanswer > .attrow, #say > .attrow { grid-column: 1 / -1; grid-row: 2; }
+#doc-open .sanswer > .bar, #say > .bar { display: contents; }
+#doc-open .sanswer > .bar > .go, #say > .bar > .go { grid-column: 3; grid-row: 1; min-height: 44px; }
+#doc-open .sanswer > .bar > [id$="-clip"], #say > .bar > [id$="-clip"] { grid-column: 2; grid-row: 1; }
+#doc-open .sanswer > .bar > #d-msg, #say > .bar > #note { grid-column: 1 / -1; grid-row: 3; margin-top: 6px; }
+#note:empty, #d-msg:empty, #s-msg:empty { display: none; }
+textarea#text, textarea#d-text, textarea#s-text { min-height: 44px; }
+textarea#text::placeholder, textarea#d-text::placeholder, textarea#s-text::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (orientation: landscape) and (max-height: 560px) {
   #sheet-open, #doc-open { position: fixed; inset: 0; z-index: 200; height: auto; background: var(--bg); display: grid;
     --sh: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden;
@@ -359,6 +414,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
   #sheet-open .sanswer textarea, #doc-open .sanswer textarea { min-height: 44px; max-height: 30vh; }
   #sheet-open .sanswer .bar, #doc-open .sanswer .bar { gap: 6px; margin-top: 6px; }
   #sheet-open .sanswer .bar button, #doc-open .sanswer .bar button { flex: 1 1 auto; padding: 10px 8px; letter-spacing: .12em; font-size: .6rem; }
+  #doc-open .sanswer { display: block; } #doc-open .sanswer > .bar { display: flex; }
 }
 .msg .ask { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .msg.rpo { width: 90%; }      /* a Reply box is open in it: room to type */
@@ -412,7 +468,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-215738";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-221513";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -438,7 +494,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
           <span class="tools"><button type="button" id="s-draw" aria-pressed="true">Draw</button><button type="button" id="s-undo">Undo</button><button type="button" id="s-clear">Clear</button><button type="button" id="s-fit">Fit</button>
 </span></div>
         <div id="s-scroll"><div id="s-wrap"><img id="s-img" alt=""><div id="s-canvas"><svg id="s-ink" preserveAspectRatio="none" aria-hidden="true"><g id="s-g" fill="none" stroke="#DC1E1E" stroke-linecap="round" stroke-linejoin="round"></g></svg></div></div></div>
-        <div class="sanswer"><textarea id="s-text" placeholder="What to change (optional if your marks say it)"></textarea>
+        <div class="sanswer"><textarea id="s-text" rows="1" placeholder="What to change (optional if your marks say it)"></textarea>
           <div class="attrow" data-att-row="sheet"></div>
           <!-- the box standard: the black button takes it (Looks right, when he was asked to look) and comes first; his markup is the reply -->
           <div class="bar"><button class="go" type="button" id="s-ok">Looks right</button><button class="sec" type="button" id="s-send">Send markup</button><span id="sheet-clip"></span><span id="s-msg"></span></div></div>
@@ -448,7 +504,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         <div class="sbar"><button type="button" id="d-back">Documents</button><b id="d-title"></b></div>
         <div id="d-scroll"><div id="d-wrap"></div></div>
         <div id="d-secs" hidden></div>
-        <div class="sanswer"><textarea id="d-text" placeholder="A correction for this document: the item number and what it should say"></textarea>
+        <div class="sanswer"><textarea id="d-text" rows="1" placeholder="A correction for this document: the item number and what it should say"></textarea>
           <div class="attrow" data-att-row="doc"></div>
           <div class="bar"><button class="go" type="button" id="d-send">Send</button><span id="doc-clip"></span><span id="d-msg"></span></div></div>
       </div>
@@ -459,9 +515,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   <div id="split" title="Drag to resize. Double-click to hide or show the chat."></div>
   <section class="talk">
     <div class="saidbox"><div id="said"></div><button type="button" id="toend" aria-label="To the latest message" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button></div>
-    <form id="say"><textarea id="text" placeholder="Talk to Drew" aria-label="Talk to Drew"></textarea>
+    <form id="say"><textarea id="text" rows="1" placeholder="Talk to Drew" aria-label="Talk to Drew"></textarea>
       <div class="attrow" data-att-row="say"></div>
-      <div class="bar"><button class="go" id="send" type="submit">Send</button><span id="say-clip"></span><span id="note">Enter sends. Shift+Enter starts a new line.</span></div></form>
+      <div class="bar"><button class="go" id="send" type="submit">Send</button><span id="say-clip"></span><span id="note"></span></div></form>
   </section>
 </main>
 <script>
@@ -1155,7 +1211,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     return rpc('office_drew', { p_token: token, p_proj: NO, p_after: LAST, p_who: WHO }).then(function (d) {
       if (!d || !d.ok) { gate('Signed out. <a href="./">Open the dashboard</a> and sign in, then come back.'); return; }
       if (d.project) {
-        $('no').textContent = d.project.proj_no; $('addr').textContent = d.project.address || '';
+        $('no').textContent = d.project.proj_no; $('addr').textContent = d.project.address || ''; fitJob();
         if (d.project.phase) {
           var ph = d.project.phase;                       // whose move, by phase: the dashboard's table (app/export.py, COURT)
           $('phase').textContent = ph; $('phase').hidden = false;
@@ -1214,7 +1270,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (!t || sending) return;
     sending = true; $('send').disabled = true;
     rpc('office_drew_say', { p_token: token, p_proj: NO, p_body: t, p_who: WHO }).then(function (d) {
-      if (d && d.ok && d.saved) { $('text').value = ''; ATT.clear('say'); $('note').textContent = 'Enter sends. Shift+Enter starts a new line.'; }
+      if (d && d.ok && d.saved) { $('text').value = ''; grow($('text')); ATT.clear('say'); $('note').textContent = HINT; }
       else $('note').textContent = d && d.ok ? 'Not sent. Try again.' : 'Signed out. Open the dashboard and sign in.';
     }).catch(function (err) { $('note').textContent = 'Not sent (' + err.message + '). Your words are still here.'; })
       .then(function () { sending = false; $('send').disabled = false; loop(); setTimeout(function () { sending = false; }, 4000); });
@@ -1288,11 +1344,29 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // and not in a box he is typing in.
   // TURNED: the phone is on its side (a screen lying down and short). The same test as in the style, above.
   var TURNED = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 560px)') : { matches: false };
+  // THE VIEW COMES FIRST (see the styles). The job is one line: its size comes down until it fits, and only at the smallest is it cut.
+  function fitJob() {
+    var h = $('no').parentNode; h.style.fontSize = '';
+    if (!h.clientWidth || getComputedStyle(h).whiteSpace !== 'nowrap') return;
+    var z = parseFloat(getComputedStyle(h).fontSize);
+    while (h.scrollWidth > h.clientWidth + 1 && z > 10.5) { z -= .5; h.style.fontSize = z + 'px'; }
+  }
+  // A box he writes in is one line until he types, and grows with his words up to its own limit.
+  function grow(t) { if (!t) return; t.style.height = 'auto'; if (t.value) t.style.height = (t.scrollHeight + 2) + 'px'; }
+  document.addEventListener('input', function (e) { var t = e.target; if (t && (t.id === 'text' || t.id === 'd-text' || t.id === 's-text')) grow(t); });
+  var HINT = window.matchMedia && window.matchMedia('(hover: none)').matches ? '' : 'Enter sends. Shift+Enter starts a new line.';
+  $('note').textContent = HINT;
+  window.addEventListener('resize', fitJob);
+  if (window.ResizeObserver) { var fitW = 0; new ResizeObserver(function () { var w = $('no').parentNode.clientWidth; if (w !== fitW) { fitW = w; fitJob(); } }).observe($('no').parentNode); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitJob);
+  // FULLS: a sheet or document that is open has the whole screen (the phone on its side, or any narrow screen). The same tests as in the styles.
+  var NARROW = window.matchMedia ? window.matchMedia('(max-width: 860px)') : { matches: false };
+  function FULLS() { return TURNED.matches || NARROW.matches; }
   var sw = null;
   document.addEventListener('touchstart', function (e) {
     var t = e.touches[0], el = e.target;
     // nor from a sheet or a document that has the whole screen (the phone turned): his marks would go with the page
-    var held = el.closest && (el.closest('#s-scroll, #stage-live, textarea, input') || (TURNED.matches && el.closest('#sheet-open, #doc-open')));
+    var held = el.closest && (el.closest('#s-scroll, #stage-live, textarea, input') || (FULLS() && el.closest('#sheet-open, #doc-open')));
     sw = (e.touches.length === 1 && !held) ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
   }, { passive: true });
   document.addEventListener('touchend', function (e) {
@@ -1333,7 +1407,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     return Promise.all(jobs.map(function (j) { return Promise.resolve(j).catch(quiet); }));
   }
   document.addEventListener('touchstart', function (e) {
-    var el = e.target, held = el.closest && (el.closest('#s-scroll, #d-scroll, #stage-live, #attview, textarea, input, select') || (TURNED.matches && el.closest('#sheet-open, #doc-open')));
+    var el = e.target, held = el.closest && (el.closest('#s-scroll, #d-scroll, #stage-live, #attview, textarea, input, select') || (FULLS() && el.closest('#sheet-open, #doc-open')));
     pull = (e.touches.length === 1 && !held && !$('main').hidden && atTop(el)) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, far: 0, el: el } : null;
   }, { passive: true });
   document.addEventListener('touchmove', function (e) {
@@ -1550,7 +1624,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var o = DOC.open;
     rpc('office_drew_say', { p_token: token, p_proj: NO, p_who: o.to, p_body: (o.engr ? 'About the ' + o.what + ' "' + o.path + '" on this job (the DOCS tab):\n' : 'About the document "' + o.path + '" in this job\u2019s PERMITTING folder:\n') + text }).then(function (d) {
       if (d && d.ok && d.saved) {
-        $('d-text').value = ''; ATT.clear('doc');
+        $('d-text').value = ''; grow($('d-text')); ATT.clear('doc');
         $('d-msg').textContent = o.to === WHO ? 'Given to ' + o.toName + '. The answer is under the ' + o.toName + ' tab.' : 'Given to ' + o.toName + '. His answer is in his window: the ' + o.toName + ' button at the top.';
         loop();
       }
