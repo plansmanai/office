@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light only">
 <title>Plansman Admin</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
@@ -38,7 +39,17 @@
 * { box-sizing: border-box; border-radius: 0; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15.5px; line-height: 1.5; -webkit-font-smoothing: antialiased;
-  padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+/* THE PAGE HAS THE WHOLE SCREEN (Lance, 30 Nov 2026, on his iPhone Duo: "Can it fill the whole screen? There is a large white space on
+   top"). The home-screen app was set to stay clear of the phone status area (status bar style "default"), and on that phone iOS then keeps
+   an empty band above the page. Now the style is "black-translucent": the page is given all of the screen and makes room itself, by the
+   insets the phone reports, wherever the clock and battery really are (the top on an upright phone, a column at the side on the Duo). That
+   style draws the clock in WHITE, so in the home-screen app the room made for it is Volcanic Black. In a browser none of this shows.
+   The same block is in dashboard.html, drafting.html and admin.html: change all three. */
+html.app::before, html.app body::before, html.app body::after { content: ""; position: fixed; z-index: 1000; background: var(--ink); pointer-events: none; }
+html.app::before { top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); }
+html.app body::before { top: 0; bottom: 0; left: 0; width: env(safe-area-inset-left, 0px); }
+html.app body::after { top: 0; bottom: 0; right: 0; width: env(safe-area-inset-right, 0px); }
 a { color: inherit; text-decoration: none; }
 #gate { padding: 60px 20px; text-align: center; }
 #gate a, .back a, .part a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
@@ -92,7 +103,7 @@ form.edit label > * { margin-top: 5px; text-transform: none; letter-spacing: 0; 
 code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: .9em; background: var(--soft); padding: 0 3px; }
 .lnk { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 /* The outline: one tree that opens in place. The trail on top says where you are; the lines say what belongs to what. */
-.trail { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 4px 0; margin: 12px -18px 4px; padding: 9px 18px 8px; background: var(--bg);
+.trail { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; flex-wrap: wrap; gap: 4px 0; margin: 12px -18px 4px; padding: 9px 18px 8px; background: var(--bg);
   border-bottom: 1px solid var(--rule); font-size: 12.5px; color: var(--muted); line-height: 1.5; }
 .trail a + a::before { content: "›"; margin: 0 7px; color: var(--muted); }
 .trail a:last-child { color: var(--ink); }
@@ -138,7 +149,8 @@ form.edit { padding: 0 0 6px; }
 .lg.off .t { color: var(--muted); }
 form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 16px; }
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-193717";</script>
+<script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-215237";</script>
 </head>
 <body>
 <div id="gate" hidden></div>

@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light only">
 <title>Plansman Cora</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="P4"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="P4"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
 <style>
@@ -26,7 +26,17 @@
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15.5px; line-height: 1.5; -webkit-font-smoothing: antialiased;
-  display: flex; flex-direction: column; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+/* THE PAGE HAS THE WHOLE SCREEN (Lance, 30 Nov 2026, on his iPhone Duo: "Can it fill the whole screen? There is a large white space on
+   top"). The home-screen app was set to stay clear of the phone status area (status bar style "default"), and on that phone iOS then keeps
+   an empty band above the page. Now the style is "black-translucent": the page is given all of the screen and makes room itself, by the
+   insets the phone reports, wherever the clock and battery really are (the top on an upright phone, a column at the side on the Duo). That
+   style draws the clock in WHITE, so in the home-screen app the room made for it is Volcanic Black. In a browser none of this shows.
+   The same block is in dashboard.html, drafting.html and admin.html: change all three. */
+html.app::before, html.app body::before, html.app body::after { content: ""; position: fixed; z-index: 1000; background: var(--ink); pointer-events: none; }
+html.app::before { top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); }
+html.app body::before { top: 0; bottom: 0; left: 0; width: env(safe-area-inset-left, 0px); }
+html.app body::after { top: 0; bottom: 0; right: 0; width: env(safe-area-inset-right, 0px); }
 a { color: inherit; text-decoration: none; }
 .lbl, .tabs button, button.go, .back { font-family: var(--sans); text-transform: uppercase; letter-spacing: .18em; font-weight: 400; font-size: .66rem; }
 header { padding: 16px 18px 12px; border-bottom: 1px solid var(--ink); }
@@ -328,9 +338,9 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 #s-back { display: none; }
 @media (orientation: landscape) and (max-height: 560px) {
   #sheet-open, #doc-open { position: fixed; inset: 0; z-index: 200; height: auto; background: var(--bg); display: grid;
-    --sh: calc(100vh - env(safe-area-inset-bottom, 0px)); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden;
-    padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
-  @supports (height: 100dvh) { #sheet-open, #doc-open { --sh: calc(100dvh - env(safe-area-inset-bottom, 0px)); } }
+    --sh: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  @supports (height: 100dvh) { #sheet-open, #doc-open { --sh: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); } }
   #sheet-open { grid-template-columns: min(calc(var(--sh) * 1.5), calc(100% - 190px)) minmax(0, 1fr); }
   #doc-open { grid-template-columns: minmax(0, 1fr) 200px; }
   #s-scroll, #d-scroll { grid-column: 1; grid-row: 1 / -1; width: 100%; max-height: 100%; border-bottom: 0; border-right: 1px solid var(--rule); }
@@ -391,7 +401,7 @@ a.filechip { display: flex; align-items: center; gap: 10px; max-width: min(100%,
   text-decoration: none; text-transform: none; letter-spacing: 0; font-size: 14px; line-height: 1.3; cursor: pointer; }
 a.filechip b { flex: none; font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .12em; padding: 4px 6px; border: 1px solid var(--ink); }
 a.filechip span { min-width: 0; overflow-wrap: anywhere; }
-#attview { position: fixed; inset: 0; z-index: 300; background: rgba(27, 27, 25, .93); display: flex; align-items: center; justify-content: center; padding: 14px; }
+#attview { position: fixed; inset: 0; z-index: 300; background: rgba(27, 27, 25, .93); display: flex; align-items: center; justify-content: center; padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 14px calc(14px + env(safe-area-inset-left, 0px)); }
 #attview .card { background: var(--bg); max-width: min(96vw, 1100px); max-height: 94vh; overflow: auto; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 #attview .nm { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 #attview .body img, #attview .body video { display: block; max-width: 100%; max-height: 74vh; margin: 0 auto; background: #fff; }
@@ -401,7 +411,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-193717";</script>
+<script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-215237";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
