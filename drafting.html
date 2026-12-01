@@ -401,7 +401,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-185754";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-193717";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -415,9 +415,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 <nav class="tabs" id="tabs" hidden><button type="button" data-show="live">Live view</button><button type="button" data-show="sheets">Sheets</button><button type="button" data-show="engr">Docs</button><button type="button" data-show="drew" aria-current="true">Drew</button></nav>
 <main id="main" data-show="drew" hidden>
   <section class="stage">
-    <div class="switch"><button type="button" data-stage="live" aria-current="true">Live view</button><button type="button" data-stage="sheets">Sheets</button><button type="button" data-stage="engr">Docs</button></div>
-    <div class="view live" id="stage-live"><img id="live" alt="Drew's AutoCAD" hidden><p id="live-note">Looking for Drew's AutoCAD…</p><div id="live-cap" hidden></div></div>
-    <div class="view sheets" id="stage-sheets" hidden>
+    <div class="switch"><button type="button" data-stage="live">Live view</button><button type="button" data-stage="sheets" aria-current="true">Sheets</button><button type="button" data-stage="engr">Docs</button></div>
+    <!-- THE WINDOW OPENS ON THE JOB'S PAPERS, NOT THE LIVE VIEW (Lance, 30 Nov 2026, on a wide phone: "When I switch to a different bot it
+         defaults to the liveview: can it default to docs and chat"): Sheets for Drew, Documents for Cora, beside the conversation. The place he
+         left on the job within two hours still wins (placeBack), and on an upright phone the window still opens on the conversation. -->
+    <div class="view live" id="stage-live" hidden><img id="live" alt="Drew's AutoCAD" hidden><p id="live-note">Looking for Drew's AutoCAD…</p><div id="live-cap" hidden></div></div>
+    <div class="view sheets" id="stage-sheets">
       <div id="sheet-list"><p class="none">No check-ins on this job yet. Drew posts one when he wants you to look at something.</p></div>
       <div id="sheet-open" hidden>
         <div class="sbar"><button type="button" id="s-back">Sheets</button><b id="s-title"></b>
