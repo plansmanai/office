@@ -560,7 +560,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261202-060553";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261202-103623";</script>
 </head>
 <body>
 
@@ -1801,19 +1801,19 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // email, address, website, and phone. A phone is matched on its digits, so (949) 939-4433, 939-4433 and 9394433
   // all find it, whole or in part (four digits or more). Every word he types has to be found somewhere on the job.
   function matches(p, q) {
-    var ppl = p.people || [], no = String(p.no || ''), m = /^(\d\d)-(\d+)$/.exec(no);
-    var hay = [no, m ? m[1] + m[2] : '', m && m[2].length === 1 ? m[1] + '0' + m[2] : '', p.address, p.contact, p.company, p.type, p.phase,
+    var ppl = p.people || [], no = String(p.no || ''), m = /^(\d\d)-(\d+)(N?)$/.exec(no);      // the N on the end marks a Nolan Architecture job (core/business.py)
+    var hay = [no, m ? m[1] + m[2] + m[3] : '', m && m[2].length === 1 ? m[1] + '0' + m[2] + m[3] : '', m && m[3] ? 'nolan architecture' : '', p.address, p.contact, p.company, p.type, p.phase,
       p.permit ? (p.permit.record || '') + ' ' + (p.permit.city || '') : '']
       .concat(ppl.map(function (x) { return [x.name, x.company, x.role].concat(x.emails || [], x.addresses || [], x.websites || []).join(' '); })).join(' ').toLowerCase();
     var phones = ppl.map(function (x) { return (x.phones || []).map(ten).join(' '); }).join(' ');
     var digits = function (w) { var d = w.replace(/\D/g, ''); return d.length === 11 && d.charAt(0) === '1' ? d.slice(1) : d; };
     q = String(q || '').toLowerCase().trim();
-    if (/^[\d\s().+-]+$/.test(q) && !/^\d\d-\d{1,3}$/.test(q)) {           // a phone number typed with its spaces and brackets is one thing, not three words
+    if (/^[\d\s().+-]+$/.test(q) && !/^\d\d-\d{1,3}n?$/.test(q)) {           // a phone number typed with its spaces and brackets is one thing, not three words
       var all = digits(q);
       if (all.length >= 4 && phones.indexOf(all) >= 0) return true;
     }
     return q.split(/\s+/).filter(Boolean).every(function (w) {
-      if (/^\d\d-0+\d+$/.test(w)) return no === w.replace(/-0+/, '-');      // 25-01 is job 25-1 and no other
+      if (/^\d\d-0+\d+n?$/.test(w)) return no.toLowerCase() === w.replace(/-0+/, '-');      // 25-01 is job 25-1 and no other
       if (hay.indexOf(w) >= 0) return true;
       var d = digits(w);
       return d.length >= 4 && /^[\d().+-]+$/.test(w) && phones.indexOf(d) >= 0;
