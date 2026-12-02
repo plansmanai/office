@@ -560,7 +560,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261202-104146";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261202-123446";</script>
 </head>
 <body>
 
@@ -2378,7 +2378,15 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     $('chatview').hidden = !showChat; $('listview').hidden = inChat;
     if (showChat) {
       var all = chatItems(), last = all.length ? (all[all.length - 1].at + '|' + ((all[all.length - 1].said || {}).reply || '').length) : '';
-      if (last !== state.chatLast) { state.chatLast = last; state.chatStick = true; }
+      // Something new at the end takes him to the end ONLY when he was there already (Lance, 2 Dec 2026: "as i scroll
+      // through chats with the bots it jumps me back"): reading further up, a new line from Jake used to pull the page
+      // down to it. Opening Chat, Pending and a change of width still go to the end by themselves.
+      if (last !== state.chatLast) {
+        var first = state.chatLast == null, lg = $('chatlog'), de = document.documentElement;
+        var atEnd = wide3 ? lg.scrollHeight - lg.scrollTop - lg.clientHeight < 160 : de.scrollHeight - (window.scrollY || 0) - window.innerHeight < 160;
+        state.chatLast = last;
+        if (first || atEnd) state.chatStick = true;
+      }
       $('chatlog').innerHTML = chat();
       var newest = chatNewest();
       if (newest && newest > chatSeen() && !document.hidden) { try { localStorage.setItem(SEEN_KEY, newest); } catch (e) {} }
