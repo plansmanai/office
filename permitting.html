@@ -132,6 +132,14 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 .saidbox { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
 #toend { position: absolute; right: 14px; bottom: 12px; z-index: 6; width: 42px; height: 42px; padding: 0; border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink);
   display: flex; align-items: center; justify-content: center; cursor: pointer; }
+/* PENDING (Lance, 2 Dec 2026, with a question of Drew's from nine days before still counted on 26-59 and 150 messages up the
+   thread: "Drew has a notification and I can't clear it ... can we have a pending button on their chats like the general chat
+   so that I can jump to those"). It sits over the conversation, costs the view no height, and each tap goes to the next
+   box that still has buttons. */
+#pend { position: absolute; right: 14px; top: 10px; z-index: 6; padding: 7px 11px 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink);
+  font: inherit; font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
+#pend[hidden] { display: none; } #pend b { font-weight: 500; margin-left: 6px; }
+#said .pendhit { outline: 2px solid var(--ink); outline-offset: 3px; }
 #toend[hidden] { display: none; } #toend svg { width: 16px; height: 16px; }
 #said { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px 8px; display: flex; flex-direction: column; gap: 12px; }
 .msg { max-width: 92%; }
@@ -468,7 +476,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261202-103623";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261202-104146";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -514,7 +522,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   </section>
   <div id="split" title="Drag to resize. Double-click to hide or show the chat."></div>
   <section class="talk">
-    <div class="saidbox"><div id="said"></div><button type="button" id="toend" aria-label="To the latest message" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button></div>
+    <div class="saidbox"><div id="said"></div><button type="button" id="pend" aria-label="Go to the next thing waiting on you here" hidden>Pending<b></b></button><button type="button" id="toend" aria-label="To the latest message" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button></div>
     <form id="say"><textarea id="text" rows="1" placeholder="Talk to Drew" aria-label="Talk to Drew"></textarea>
       <div class="attrow" data-att-row="say"></div>
       <div class="bar"><button class="go" id="send" type="submit">Send</button><span id="say-clip"></span><span id="note"></span></div></form>
@@ -1187,7 +1195,31 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         '<div class="txt">' + ATT.show(signLinks(listy(esc(m.body).replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>'), '\n'))) + '</div>' + (m.files && m.files.checkin && m.who === WHO ? '<a class="open" data-sheet="' + m.files.checkin + '">Open check-in</a>' : '') + extra + '</div>';
     }).join('') : DR.length ? '' : '<p class="empty">Nothing said here yet. ' + T.empty + '</p>') + draftsHtml();
     if (atEnd || sending) { END = true; toEnd(); }
+    pendDraw();
   }
+  // PENDING: every box in this conversation that still has buttons (a question, a request to submit, a login, a draft).
+  // The button counts them and each tap brings the next one into view, the oldest first, round and round.
+  var PN = -1;
+  function pendBoxes() {
+    var out = [];
+    Array.prototype.forEach.call($('said').querySelectorAll('.acts'), function (a) {
+      if (!a.querySelector('button')) return;
+      var e = a.closest('.msg') || a.parentNode;
+      if (out.indexOf(e) < 0) out.push(e);
+    });
+    return out;
+  }
+  function pendDraw() { var n = pendBoxes().length, b = $('pend'); b.hidden = !n; b.querySelector('b').textContent = n || ''; }
+  $('pend').addEventListener('click', function () {
+    var all = pendBoxes(), b = $('said');
+    if (!all.length) return;
+    PN = (PN + 1) % all.length;
+    var e = all[PN];
+    END = false; endSet = Date.now();
+    b.scrollTop += e.getBoundingClientRect().top - b.getBoundingClientRect().top - 44;
+    e.classList.add('pendhit');
+    setTimeout(function () { e.classList.remove('pendhit'); }, 1600);
+  });
   // A line that begins with a number ("1." "2)") or a dash is drawn as a list row with a hanging indent (Lance, 26 Nov
   // 2026: "humans do better with lists ... rather than large text strings"). h is escaped text; nl joins the other lines.
   function listy(h, nl) {
