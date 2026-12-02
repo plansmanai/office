@@ -150,7 +150,7 @@ form.edit { padding: 0 0 6px; }
 form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 16px; }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-221513";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261202-060553";</script>
 </head>
 <body>
 <div id="gate" hidden></div>
@@ -168,9 +168,18 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function day(iso) { if (!iso) return ''; var d = new Date(String(iso).length === 10 ? iso + 'T12:00:00' : iso); return isNaN(d) ? '' : d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
-  function rpc(name, body) {
+  function rpc(name, body, again) {
     return fetch(CFG.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+      .then(function (r) {
+        if (r.ok) return r.json();
+        // THE RECORD RAN OUT OF TIME (code 57014): it cancelled the call, so nothing was saved and nothing can be doubled. The same call is
+        // made once more by itself; only if that fails too is he told, in plain words (Lance, 2 Dec 2026: "Marks are failing to send").
+        if (r.status === 500) return r.json().catch(function () { return {}; }).then(function (e) {
+          if (e && e.code === '57014') { if (!again) return rpc(name, body, true); throw new Error('the record was busy, tap it again'); }
+          throw new Error('HTTP 500');
+        });
+        throw new Error('HTTP ' + r.status);
+      });
   }
   function gate(html) { $('gate').innerHTML = html; $('gate').hidden = false; $('wrap').hidden = true; }
   // every read and write goes through the dashboard's sign-in; a sign-in that has ended says so once

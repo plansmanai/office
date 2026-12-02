@@ -468,7 +468,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261130-221513";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261202-060553";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -680,9 +680,18 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // date and time, always, the same as on the dashboard: "21 Nov, 10:50 PM" (Lance, 22 Nov 2026: "It's hard to tell what's current or outdated")
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function stamp(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
-  function rpc(name, body) {
+  function rpc(name, body, again) {
     return fetch(CFG.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+      .then(function (r) {
+        if (r.ok) return r.json();
+        // THE RECORD RAN OUT OF TIME (code 57014): it cancelled the call, so nothing was saved and nothing can be doubled. The same call is
+        // made once more by itself; only if that fails too is he told, in plain words (Lance, 2 Dec 2026: "Marks are failing to send").
+        if (r.status === 500) return r.json().catch(function () { return {}; }).then(function (e) {
+          if (e && e.code === '57014') { if (!again) return rpc(name, body, true); throw new Error('the record was busy, tap it again'); }
+          throw new Error('HTTP 500');
+        });
+        throw new Error('HTTP ' + r.status);
+      });
   }
   // ATTACHMENTS IN EVERY BOX WHERE HE WRITES TO THE TEAM (db/073, db/074; Lance, 23 Nov 2026: "just add a paperclip to
   // upload an attachment ... the way that other messengers do it. I'd like to be able to attach .pdfs videos all normal
