@@ -560,7 +560,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261202-123446";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261202-221851";</script>
 </head>
 <body>
 
@@ -2183,9 +2183,19 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
               '<label>Note<input type="text" data-adj="' + i + '" data-f="note" value="' + esc(x.note) + '" placeholder="Why" autocomplete="off"></label>') + '</div>';
         }).join('') + '<button class="add pe" type="button" id="adj-add">+ Adjustment</button>';
       } else {
-        bodyHtml = m.invoices.map(function (i) {
-          return '<div class="item"><div class="head"><b>Invoice ' + esc(i.no) + '</b><span' + (i.paid ? '' : ' class="late"') + '>' + esc(i.paid ? 'paid ' + i.paid : 'not marked paid') + '</span></div>' +
+        // THE PAPER ITSELF IS ONE TAP AWAY (Lance, 2 Dec 2026: "The signed contract and sent invoice orig versions should be
+        // linked from Jake's listed invoice and balance section"): the contract and each invoice open the very file in the
+        // job's financial folder on Drive (p.papers, from core/money_docs.py). An invoice on Drive that has no line here
+        // yet (an older year's job lists payments, not invoices) is listed under them, so none is out of reach.
+        var PP = p.papers || {}, PI = PP.invoices || {}, listed = {};
+        var paper = function (f, text) { return f && f.id ? '<a class="flink" href="https://drive.google.com/file/d/' + encodeURIComponent(f.id) + '/view" target="_blank" rel="noopener">' + esc(text) + '</a>' : esc(text); };
+        m.invoices.forEach(function (i) { listed[i.no] = 1; });
+        bodyHtml = (PP.contract ? '<div class="item"><div class="head"><b>' + paper(PP.contract, p.signed ? 'Signed contract' : 'Contract') + '</b><span>' + (p.signed ? '' : 'not marked signed') + '</span></div></div>' : '') +
+        m.invoices.map(function (i) {
+          return '<div class="item"><div class="head"><b>' + paper(PI[i.no], 'Invoice ' + i.no) + '</b><span' + (i.paid ? '' : ' class="late"') + '>' + esc(i.paid ? 'paid ' + i.paid : 'not marked paid') + '</span></div>' +
             '<div class="body">' + [i.sent ? 'sent ' + esc(i.sent) : '', i.billed ? 'billed ' + usd2(i.billed) : '', i.amount != null ? usd2(i.amount) + ' received' : ''].filter(Boolean).join(' · ') + '</div></div>';
+        }).join('') + Object.keys(PI).filter(function (k) { return !listed[k]; }).sort(function (a, b) { return (+a.split('.').pop()) - (+b.split('.').pop()); }).map(function (k) {
+          return '<div class="item"><div class="head"><b>' + paper(PI[k], 'Invoice ' + k) + '</b><span>the file</span></div></div>';
         }).join('') + (m.pays || []).map(function (x) {
           return '<div class="item"><div class="head"><b>Payment ' + esc(x.n) + '</b><span>' + esc(x.date || '') + '</span></div>' +
             '<div class="body">' + usd2(x.amount) + ' received' + (x.method ? ' · ' + esc(x.method) : '') + '</div></div>';
