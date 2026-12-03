@@ -481,7 +481,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261203-071300";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261203-131710";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -1755,16 +1755,18 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       if (loose.length) h += egroup('loose', 'To sort', count(loose.length) + ' · Drew reads each and puts it under its section', loose.map(function (x) { return erow(x); }).join(''));
       all += esec('_calcs', 'Calcs', h); h = '';
     }
+    // ONE TITLE 24 REPORT, THE REGISTERED ONE (Lance, 3 Dec 2026, crossing out the Ordered / Report / Registered rows and the
+    // unregistered copy on 26-54: "Just need to show the 1 T24 report. The registered one"). Which file it is comes from the
+    // Title 24's own record (registered_name, db/109); until one is registered, the report on record shows, marked so.
+    // A job whose Title 24 is not on record (the older ones) still lists its files: nothing says which is the registered
+    // one, and a guess from the names ("OFFICIAL", "clean", "registered", "CF1RPRF01") would be wrong on some.
     if (EN.t24 || tfiles.length) {
-      if (EN.t24) {
-        var t = EN.t24, steps = [['Offered', dday(t.offered)], ['Ordered', dday(t.ordered)],
-          ['Report', t.report ? 'made ' + dday(t.report) : t.ordered ? 'not made yet' : ''],
-          ['Registered (CHEERS)', t.registered ? dday(t.registered) + (t.registration_no ? ' · no. ' + t.registration_no : '') : t.report ? 'not yet' : ''],
-          ['On the plans', t.on_plans === 'registered' ? 'registered copy' : t.on_plans === 'unregistered' ? 'unregistered, for review only' : t.report ? 'not yet' : '']]
-          .filter(function (x) { return x[1]; });
-        if (steps.length) h += '<div class="esteps">' + steps.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b>' + esc(x[1]) + '</b></div>'; }).join('') + '</div>';
-      }
-      if (tfiles.length) h += egroup('t24', 'Title 24 files', count(tfiles.length), tfiles.map(function (x) { return erow(x, 'in ' + x.path.split('/')[0]); }).join(''));
+      var t = EN.t24, named = function (n) { return n ? tfiles.filter(function (x) { return x.name === n; })[0] : null; };
+      var reg = t && named(t.registered_name), rep = t && !reg ? named(t.report_name) : null;
+      if (reg || rep) h += erow(reg || rep, reg ? 'registered' + (t.registered ? ' ' + dday(t.registered) : '') + (t.registration_no ? ' · no. ' + t.registration_no : '')
+        : 'not registered yet, for review only');
+      else if (t && t.ordered) h += '<p class="none">Ordered ' + esc(dday(t.ordered)) + '; no report yet.</p>';
+      else if (tfiles.length) h += egroup('t24', 'Title 24 files', count(tfiles.length), tfiles.map(function (x) { return erow(x, 'in ' + x.path.split('/')[0]); }).join(''));
       all += esec('_t24', 'Title 24', h); h = '';
     }
     // the letters and memos written for the job (PLOTS\TEMP DOCS), newest first; a tap on a name opens it
