@@ -481,7 +481,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261203-131710";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261203-132127";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -1741,6 +1741,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var of = function (a) { return EN.files.filter(function (x) { return x.area === a; }); };
     var calcs = of('calc'), sets = of('calcset'), tfiles = of('t24'), docs = of('doc'), h = '', all = '', n;
     var count = function (k) { return k + (k === 1 ? ' file' : ' files'); };
+    // THE FULL PLAN SET FIRST, ALWAYS (Lance, 3 Dec 2026: "I should see the compiled .pdf set in the plots folder in this list
+    // always"): PLOTS\<no> PLANS.pdf, which every plot keeps up to date (station/plots.py keep_sets).
+    of('planset').forEach(function (x) { all += esec('_planset', 'Plan set', erow(x, 'the full set, in PLOTS')); });
     if (calcs.length || sets.length) {
       if (sets.length) h += egroup('set', 'Calc package', count(sets.length) + ' · the combined set, in PLOTS', sets.map(function (x) { return erow(x); }).join(''));
       for (n = 1; n <= 8; n++) (function (n) {              // a section shows once it holds a calc
@@ -1809,7 +1812,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   function openCalc(id) {
     var x = EN.byId[id];
     if (!x) return;
-    var what = x.area === 'calc' ? 'calc' : x.area === 'calcset' ? 'calc package' : x.area === 'doc' ? 'letter' : 'Title 24 file';
+    var what = x.area === 'calc' ? 'calc' : x.area === 'calcset' ? 'calc package' : x.area === 'planset' ? 'plan set' : x.area === 'doc' ? 'letter' : 'Title 24 file';
     EN.at = $('stage-engr').scrollTop;                          // where he was in the list, to come back to
     DOC.open = { id: id, path: x.path, name: x.name, to: 'drew', toName: 'Drew', engr: x.area, what: what }; clearTimeout(DOC.poll);
     $('d-text').placeholder = 'A correction for Drew on this ' + what + ': the page or item, and what it should say';
