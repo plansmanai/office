@@ -9,10 +9,10 @@
 <link rel="icon" href="favicon.svg?v=pm3" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=pm3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png?v=pm3">
 <link rel="manifest" href="manifest.webmanifest?v=pm3"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="P4"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap">
 <style>
 /* The Drafting window (docs/DREW-ON-P4.md): one project, Drew live. Same look as the dashboard (Lance's brief):
-   PLANSMAN.com's colours (charcoal on white, one blue), Jost only, one hairline, square corners, flat, light only.
+   PLANSMAN.com's colours (charcoal on white, one blue), Lato only, one hairline, square corners, flat, light only.
    A computer: the large sheet area on the left (Live view / Sheets), Drew's conversation on the right.
    A phone: one of the three at a time, switched at the top. */
 /* THE COLOURS ARE PLANSMAN.COM'S (Lance, 5 Dec 2026: "change the color scheme of P4 to match the new PLANSMAN website. Don't
@@ -24,9 +24,9 @@
 :root {
   color-scheme: light only;
   --bg: #FFFFFF; --soft: #F5F7F8; --ink: #2B2B2B; --muted: #626262; --rule: #DADDE0; --blue: #0196D6; --blue-ink: #0F7FAF;
-  --oak: #B98325; --sage: #27763A; --long: #B3261E; --on-ink: #FFFFFF;
-  --jake: #0F7FAF; --drew: #007B71; --cora: #CB2F68;      /* each one's own color, as on the dashboard (Lance, 23 Nov 2026) */
-  --sans: "Jost", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
+  --oak: #F2A516; --sage: #198A4B; --long: #D0382A; --on-ink: #FFFFFF;
+  --jake: #0196D6; --drew: #00968A; --cora: #D6336C;      /* each one's own color, as on the dashboard (Lance, 23 Nov 2026) */
+  --sans: "Lato", "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; border-radius: 0; }
 [hidden] { display: none !important; }
@@ -108,9 +108,9 @@ header h1 { margin: 0; font-weight: 300; font-size: 17px; letter-spacing: .12em;
 header h1 .no { margin-right: 12px; }
 header .phase { font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; border: 1px solid var(--rule); padding: 2px 7px 1px; color: var(--muted); }
 /* the same colors as the dashboard's phase bubble: red in our court, green out of it, yellow a lead (Lance, 24 Nov 2026) */
-header .phase.c-ours { background: rgba(179, 38, 30, .08); border-color: var(--long); color: var(--long); }
-header .phase.c-out { background: rgba(39, 118, 58, .09); border-color: var(--sage); color: var(--sage); }
-header .phase.c-lead { background: rgba(226, 180, 60, .2); border-color: #C9A43A; color: #8A6712; }
+header .phase.c-ours { background: rgba(208, 56, 42, .08); border-color: var(--long); color: var(--long); }
+header .phase.c-out { background: rgba(25, 138, 75, .09); border-color: var(--sage); color: var(--sage); }
+header .phase.c-lead { background: rgba(242, 165, 22, .16); border-color: #F2A516; color: #9A6400; }
 header .status { margin-left: auto; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
 header .dot { width: 8px; height: 8px; background: var(--rule); display: inline-block; }
 header .dot.on { background: var(--sage); } header .dot.busy { background: var(--oak); }
@@ -144,7 +144,7 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
    box that still has buttons. */
 #pend { position: absolute; right: 14px; top: 10px; z-index: 6; padding: 7px 11px 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink);
   font: inherit; font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
-#pend[hidden] { display: none; } #pend b { font-weight: 500; margin-left: 6px; }
+#pend[hidden] { display: none; } #pend b { font-weight: 700; margin-left: 6px; }
 #said .pendhit { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sbar .tools[hidden] { display: none; } .hnote { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 #toend[hidden] { display: none; } #toend svg { width: 16px; height: 16px; }
@@ -153,7 +153,7 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 /* a draft of this one's own, waiting for his Send (Lance, 22 Nov 2026) */
 .dr { border: 1px solid var(--ink); padding: 12px 14px; max-width: 100%; }
 .dr .lbl { color: var(--muted); font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 6px; }
-.dr .subj { font-weight: 500; margin-bottom: 6px; }
+.dr .subj { font-weight: 700; margin-bottom: 6px; }
 .ans1 { border-left: 1px solid var(--ink); padding: 1px 0 1px 12px; margin: 0 0 12px; }
 .ans1 .sum { font-size: 14px; line-height: 1.45; }
 .ans1 .full { font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 8px; }
@@ -239,22 +239,22 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 .esec > summary::-webkit-details-marker { display: none; }
 .esec > summary .ehead { flex: 1; border-bottom: 0; }
 .esec > summary::after { content: "\2212"; color: var(--muted); padding: 0 18px; } .esec:not([open]) > summary::after { content: "+"; }
-.ehead { margin: 0; padding: 24px 18px 10px; font-family: var(--sans); font-weight: 500; letter-spacing: .22em; text-transform: uppercase; font-size: .68rem; color: var(--muted); border-bottom: 1px solid var(--ink); }
+.ehead { margin: 0; padding: 24px 18px 10px; font-family: var(--sans); font-weight: 700; letter-spacing: .22em; text-transform: uppercase; font-size: .68rem; color: var(--muted); border-bottom: 1px solid var(--ink); }
 .esteps { padding: 12px 18px; border-bottom: 1px solid var(--ink); }
-.esteps div { display: flex; gap: 12px; padding: 3px 0; } .esteps div span { color: var(--muted); min-width: 160px; } .esteps div b { font-weight: 500; }
+.esteps div { display: flex; gap: 12px; padding: 3px 0; } .esteps div span { color: var(--muted); min-width: 160px; } .esteps div b { font-weight: 700; }
 #d-secs { padding: 10px 14px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--bg); }
 #d-secs[hidden] { display: none; }
 #d-secs small { width: 100%; color: var(--muted); font-size: 12.5px; }
 #d-secs button { font: inherit; font-size: 12.5px; background: none; border: 1px solid var(--rule); padding: 5px 9px; cursor: pointer; color: var(--ink); }
 #d-secs button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .srow { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 14px 18px; cursor: pointer; font: inherit; color: inherit; }
-.srow b { font-weight: 500; display: block; } .srow span { color: var(--muted); font-size: 13.5px; }
+.srow b { font-weight: 700; display: block; } .srow span { color: var(--muted); font-size: 13.5px; }
 .srow i { font-style: normal; float: right; font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; border: 1px solid var(--rule); padding: 2px 7px 1px; color: var(--muted); }
 .srow i.open { border-color: var(--ink); color: var(--ink); }
 .sgroup { border-bottom: 1px solid var(--ink); }
 .sgroup > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; align-items: baseline; gap: 12px; }
 .sgroup > summary::-webkit-details-marker { display: none; }
-.sgroup > summary b { font-family: var(--sans); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
+.sgroup > summary b { font-family: var(--sans); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
 .sgroup > summary span { color: var(--muted); font-size: 13.5px; flex: 1; }
 .sgroup > summary em { font-style: normal; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; border: 1px solid var(--ink); padding: 8px 11px 7px; white-space: nowrap; cursor: pointer; }
 .sgroup > summary em.need { background: var(--ink); color: var(--on-ink); }
@@ -277,7 +277,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 .dfile span { display: block; margin-top: 2px; }
 .sgroup.dgroup > summary b { letter-spacing: .1em; }
 #doc-open { display: flex; flex-direction: column; height: 100%; } #doc-open[hidden] { display: none; }
-#doc-open .sbar b { font-weight: 500; flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14.5px; }
+#doc-open .sbar b { font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14.5px; }
 #d-scroll { flex: 1 1 0; min-height: 240px; overflow: auto; background: #E4E8EB; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
 #d-wrap { width: 100%; margin: 0 auto; }
 #d-wrap .pg { position: relative; display: block; width: 100%; background: #fff; margin: 0 0 8px; }
@@ -315,7 +315,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
    (Lance, same day: "Lock the draw and move buttons so they don't dissapear as I slide down"). */
 #sheet-open { display: flex; flex-direction: column; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; } #sheet-open[hidden] { display: none; }
 .sbar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--rule); flex-wrap: wrap; }
-.sbar b { font-weight: 500; flex: 1; min-width: 120px; } .sbar .tools { display: flex; gap: 6px; }
+.sbar b { font-weight: 700; flex: 1; min-width: 120px; } .sbar .tools { display: flex; gap: 6px; }
 .sbar button { background: none; border: 1px solid var(--ink); color: var(--ink); padding: 8px 11px; cursor: pointer; font-family: var(--sans); text-transform: uppercase; letter-spacing: .14em; font-size: .6rem; }
 .sbar button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 #s-note { flex: none; padding: 12px 14px 18px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -327,9 +327,9 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 #s-foot { flex: none; } #s-hist:empty { display: none; }
 #s-hist { border-top: 1px solid var(--rule); padding-bottom: 14px; }
 #s-hist .shist { padding: 12px 14px 2px; font-family: var(--sans); font-size: .56rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-#s-hist .srow { padding-left: 14px; } #s-hist .srow b { font-weight: 400; } #s-hist .srow[aria-current="true"] b { font-weight: 500; }
+#s-hist .srow { padding-left: 14px; } #s-hist .srow b { font-weight: 400; } #s-hist .srow[aria-current="true"] b { font-weight: 700; }
 .srow.sone { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--ink); }
-.srow.sone b { font-family: var(--sans); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
+.srow.sone b { font-family: var(--sans); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
 .srow.sone > span { color: var(--muted); font-size: 13.5px; flex: 1; } .srow.sone > span small { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; }
 .srow.sone em { font-style: normal; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; border: 1px solid var(--ink); padding: 8px 11px 7px; white-space: nowrap; }
 .srow.sone em.need { background: var(--ink); color: var(--on-ink); }
@@ -457,13 +457,13 @@ label.clip input { display: none; }
 .later input { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 0; min-width: 0; }
 a.flink { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; cursor: pointer; }
 /* the button that opens a form of his own to fill in and sign (db/098): the black button of a box, as a link */
-a.formgo { display: inline-block; margin: 8px 0 2px; padding: 11px 18px; font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink, #fff); background: var(--ink); border: 1px solid var(--ink); text-decoration: none; cursor: pointer; }
+a.formgo { display: inline-block; margin: 8px 0 2px; padding: 11px 18px; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink, #fff); background: var(--ink); border: 1px solid var(--ink); text-decoration: none; cursor: pointer; }
 .dr a.off { margin-left: 6px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--ink); }
 @media (hover: hover) { label.clip:hover { border-color: var(--ink); } }
 .attrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; } .attrow:empty { display: none; }
 .attrow .px { position: relative; width: 68px; height: 68px; border: 1px solid var(--rule); background: var(--soft) center / cover no-repeat; display: flex; align-items: flex-end; }
 .attrow .px.doc { width: 132px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 6px 8px; gap: 2px; }
-.attrow .px.doc b { font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .12em; }
+.attrow .px.doc b { font-family: var(--sans); font-weight: 700; font-size: 11px; letter-spacing: .12em; }
 .attrow .px.doc u { text-decoration: none; font-size: 11px; line-height: 1.25; color: var(--muted); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .attrow .px i { font-style: normal; font-size: 10px; line-height: 1.2; padding: 2px 4px; background: var(--bg); color: var(--muted); }
 .attrow .px.doc i { position: absolute; left: 0; bottom: 0; }
@@ -474,7 +474,7 @@ a.formgo { display: inline-block; margin: 8px 0 2px; padding: 11px 18px; font-si
 img.pic { display: block; max-width: min(100%, 280px); max-height: 220px; min-width: 60px; min-height: 40px; margin: 8px 0 4px; border: 1px solid var(--rule); background: var(--soft); cursor: zoom-in; }
 a.filechip { display: flex; align-items: center; gap: 10px; max-width: min(100%, 320px); margin: 8px 0 4px; padding: 9px 12px; border: 1px solid var(--rule); background: var(--bg) left center / 0 no-repeat; color: var(--ink);
   text-decoration: none; text-transform: none; letter-spacing: 0; font-size: 14px; line-height: 1.3; cursor: pointer; }
-a.filechip b { flex: none; font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .12em; padding: 4px 6px; border: 1px solid var(--ink); }
+a.filechip b { flex: none; font-family: var(--sans); font-weight: 700; font-size: 11px; letter-spacing: .12em; padding: 4px 6px; border: 1px solid var(--ink); }
 a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview { position: fixed; inset: 0; z-index: 300; background: rgba(43, 43, 43, .93); display: flex; align-items: center; justify-content: center; padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 14px calc(14px + env(safe-area-inset-left, 0px)); }
 #attview .card { background: var(--bg); max-width: min(96vw, 1100px); max-height: 94vh; overflow: auto; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -487,7 +487,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261205-192833";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261205-200714";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>

@@ -12,15 +12,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="P4"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap">
 <style>
 /* The look follows Lance's design brief for the high-end wing (19 Nov 2026): quiet, editorial, precise.
    Colour   PLANSMAN.com's, since 5 Dec 2026 (the note above :root): charcoal #2B2B2B on white, the cool tint #F5F7F8, the
             logo's blue #0196D6 as the one accent, green and red for ready and late, amber between.
             Light only: there is no dark mode ("i dont like darkmode so abandon that").
-   Type     Jost: thin, wide-tracked capitals for the brand, headings and labels; regular weight for working
-            text. One family only (Lance, 19 Nov 2026: "the amount of fonts on this screen is obnoxious"): no serif. Nothing heavier
-            than 500.
+   Type     Lato, since 5 Dec 2026 (Lance: "change the font to a thin lato style font that has the same clean legibility as
+            the original"): light 300 for the large headings, 400 for working text, 700 for labels and names. One family
+            only (19 Nov 2026: "the amount of fonts on this screen is obnoxious"). The PLANSMAN logo is the brand at the top.
    Line     one hairline weight for every rule, border and frame; square corners; flat; no shadows.
    Signature details from the logo work: thin square frames (the phase path's markers, the timer tags), a
             single horizontal line as a horizon (the phase path), title-block metadata (the facts under the
@@ -40,12 +40,12 @@
   color-scheme: light only;      /* no dark mode: Lance does not like it */
   --bg: #FFFFFF; --soft: #F5F7F8; --sand: #E6F1F7; --bar: #ECEFF1; --ink: #2B2B2B; --muted: #626262; --rule: #DADDE0;
   --blue: #0196D6; --blue-ink: #0F7FAF;
-  --oak: #B98325; --oak-ink: #85590F; --sage: #27763A; --long: #B3261E;
-  --lead: #8A6712; --lead-bg: rgba(226, 180, 60, .2); --lead-line: #C9A43A;      /* a lead's phase bubble (Lance, 24 Nov 2026: red ours, green out of our court, yellow a lead) */
-  --jake: #0F7FAF; --drew: #007B71; --cora: #CB2F68;      /* each one's own color (Lance, 23 Nov 2026): on that one's count, wherever it shows */
-  --new-bg: rgba(39, 118, 58, .09); --old-bg: rgba(185, 131, 37, .14); --long-bg: rgba(179, 38, 30, .08);
+  --oak: #F2A516; --oak-ink: #9A6400; --sage: #198A4B; --long: #D0382A;
+  --lead: #9A6400; --lead-bg: rgba(242, 165, 22, .16); --lead-line: #F2A516;      /* a lead's phase bubble (Lance, 24 Nov 2026: red ours, green out of our court, yellow a lead) */
+  --jake: #0196D6; --drew: #00968A; --cora: #D6336C;      /* each one's own color (Lance, 23 Nov 2026): on that one's count, wherever it shows */
+  --new-bg: rgba(25, 138, 75, .09); --old-bg: rgba(242, 165, 22, .15); --long-bg: rgba(208, 56, 42, .08);
   --on-ink: #FFFFFF; --surface: #FFFFFF; --line: var(--rule); --late: var(--long); --ok-ink: var(--sage);
-  --sans: "Jost", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Lato", "Helvetica Neue", Arial, sans-serif;
   --serif: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
 }
 * { box-sizing: border-box; border-radius: 0; }
@@ -86,7 +86,7 @@ a.go.drafting { display: inline-block; font-family: var(--sans); text-transform:
 .later input { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 0; min-width: 0; }
 a.flink { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; cursor: pointer; }
 /* the button that opens a form of his own to fill in and sign (db/098): the black button of a box, as a link */
-a.formgo { display: inline-block; margin: 8px 0 2px; padding: 11px 18px; font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink, #fff); background: var(--ink); border: 1px solid var(--ink); text-decoration: none; cursor: pointer; }
+a.formgo { display: inline-block; margin: 8px 0 2px; padding: 11px 18px; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink, #fff); background: var(--ink); border: 1px solid var(--ink); text-decoration: none; cursor: pointer; }
 button.text { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 input, textarea { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--rule); }
 input:focus, textarea:focus { border-color: var(--ink); outline: none; }
@@ -114,7 +114,7 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; }
 #chatlog .empty { color: var(--muted); text-align: center; margin: 12vh 0; }
 #chatlog .msg a.open { display: inline-block; margin-top: 8px; font-family: var(--sans); text-transform: uppercase; letter-spacing: .18em; font-size: .6rem;
   border: 1px solid var(--ink); padding: 7px 11px 6px 12px; }
-#chatlog .msg b { font-weight: 500; }
+#chatlog .msg b { font-weight: 700; }
 #ask { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 max(10px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--rule); }
 #ask-text { width: 100%; min-height: 58px; max-height: 40vh; resize: none; padding: 10px 11px; display: block; }
 #ask .bar { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
@@ -195,9 +195,9 @@ h2 small { flex-basis: 100%; font-weight: 400; letter-spacing: 0; text-transform
 .path i.now { width: 7px; height: 7px; background: var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; margin-left: 4px; }
 .pathlab { margin-top: 10px; }
 .pathlab span { font-size: .56rem; letter-spacing: .12em; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 6px; }
-.pathlab span.now { color: var(--ink); font-weight: 500; }
+.pathlab span.now { color: var(--ink); font-weight: 700; }
 .pathnow { display: none; margin-top: 12px; font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-.pathnow b { color: var(--ink); font-weight: 500; }
+.pathnow b { color: var(--ink); font-weight: 700; }
 /* the key facts, set as a drawing title block */
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: 26px; background: var(--rule); border: 1px solid var(--ink); }
 .fact { background: var(--bg); padding: 10px 12px 12px; min-height: 64px; }
@@ -208,7 +208,7 @@ h2 small { flex-basis: 100%; font-weight: 400; letter-spacing: 0; text-transform
 .fact { min-width: 0; }
 .fact .v .bub { font-size: .56rem; letter-spacing: .08em; padding: 3px 6px 2px 7px; }
 .sheet h1 .hno { margin-right: .55em; white-space: nowrap; }
-.status { margin: 22px 0 6px; font-family: var(--serif); font-weight: 500; font-size: 1.36rem; line-height: 1.35; overflow-wrap: anywhere; max-width: 44rem; }
+.status { margin: 22px 0 6px; font-family: var(--serif); font-weight: 700; font-size: 1.36rem; line-height: 1.35; overflow-wrap: anywhere; max-width: 44rem; }
 .sec { padding: 22px 0 18px; border-top: 1px solid var(--rule); margin-top: 8px; }
 .sec h3 { margin: 0 0 12px; }
 /* Jake / Drew / Cora: one bar, pinned at the top of a job, the same on all three (Lance, 22 Nov 2026) */
@@ -282,7 +282,7 @@ h2 small { flex-basis: 100%; font-weight: 400; letter-spacing: 0; text-transform
 .kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 14px; font-variant-numeric: tabular-nums; }
 .kv .k { color: var(--muted); }
 .kv .v { text-align: right; overflow-wrap: anywhere; }
-.kv .total { font-weight: 500; border-top: 1px solid var(--rule); padding-top: 7px; }
+.kv .total { font-weight: 700; border-top: 1px solid var(--rule); padding-top: 7px; }
 .below { font-size: .84rem; font-weight: 700; letter-spacing: .2em; }
 .filt { display: flex; align-items: center; gap: 18px; margin: 26px 0 0; }
 .filt button { font-family: var(--sans); font-size: .66rem; text-transform: uppercase; letter-spacing: .2em; color: var(--muted); background: none; border: 0; border-bottom: 1px solid transparent; border-radius: 0; padding: 8px 0 6px; cursor: pointer; }
@@ -300,13 +300,13 @@ h2 small { flex-basis: 100%; font-weight: 400; letter-spacing: 0; text-transform
 .exbtn { display: flex; gap: 18px; margin-top: 6px; }
 .exsub { font-family: var(--sans); font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
 .adjform .pehead { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-family: var(--serif, inherit); }
-.adjform .pehead b { font-weight: 600; }
+.adjform .pehead b { font-weight: 700; }
 .adjform input[type="date"] { -webkit-appearance: none; appearance: none; min-height: 38px; min-width: 0; padding-left: 6px; padding-right: 4px; }
 .adjform.gone { opacity: .5; border-color: var(--rule); }
 button.add.pe { display: block; background: none; border: 0; padding: 4px 0 14px; font-family: var(--sans); text-transform: uppercase; letter-spacing: .16em; font-size: .62rem; color: var(--ink); cursor: pointer; }
 .row.fin .rtags .ph { order: 0; margin-right: 0; }
 .row.fin .rhead { background: var(--bar); }      /* the grey title bar, as on the Projects rows (Lance, 24 Nov 2026) */
-.row.fin .rtags .bal { order: 1; margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+.row.fin .rtags .bal { order: 1; margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
 .row.fin .rtags .bal.late { color: var(--long); }
 #totop { position: fixed; right: env(safe-area-inset-right, 0px); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); z-index: 60; width: 26px; height: 46px; padding: 0; border-right: 0; opacity: .9;
   border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 8px rgba(43, 43, 43, .14); }
@@ -339,7 +339,7 @@ textarea.edit-area { width: 100%; box-sizing: border-box; min-height: 110px; fon
 .item { padding: 10px 0; }
 .item + .item { border-top: 1px solid var(--rule); }
 .item .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.item .head b { font-weight: 500; }
+.item .head b { font-weight: 700; }
 /* the date and time on every Needs you item (Lance, 22 Nov 2026: "hard to tell what's current or outdated") */
 .item .when { font-family: var(--sans); font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 2px 0 4px; }
 .item .head span { color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -355,7 +355,7 @@ textarea.edit-area { width: 100%; box-sizing: border-box; min-height: 110px; fon
 .li > .lin { flex: none; min-width: 1.2em; font-variant-numeric: tabular-nums; }
 .li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .item .body + .body { margin-top: 5px; }
-.item .body b { font-weight: 500; color: var(--ink); }
+.item .body b { font-weight: 700; color: var(--ink); }
 /* the things waiting on him: each in its own thin frame, its wait down the left edge */
 .need > .item { position: relative; margin-top: 10px; padding: 14px 14px 14px 20px; border: 1px solid var(--rule); }
 .need > .item + .item { border-top: 1px solid var(--rule); }
@@ -432,7 +432,7 @@ textarea.ruletext { display: block; width: 100%; min-height: 3em; padding: 6px 8
 .tl { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 2px 10px; padding: 9px 0; }
 .tl + .tl { border-top: 1px solid var(--rule); }
 .tl .d { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
-.tl .p { font-weight: 500; }
+.tl .p { font-weight: 700; }
 .tl .n { color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .more { padding: 10px 0 4px; }
 .blank { color: var(--muted); padding: 90px 0; text-align: center; font-weight: 300; letter-spacing: .3em; text-transform: uppercase; font-size: .8rem; }
@@ -445,14 +445,14 @@ textarea.ruletext { display: block; width: 100%; min-height: 3em; padding: 6px 8
 /* the bar is a quiet warm grey; the one black bar on the screen is the project that is open */
 .row.need .rhead { background: var(--bar); color: var(--ink); border-bottom-color: var(--rule); }
 .row[aria-current="true"] .rhead { background: var(--ink); color: var(--on-ink); border-bottom-color: var(--ink); }
-.row .no, .row .addr { font-size: 15.5px; font-weight: 500; line-height: 1.35; color: inherit; margin: 0; vertical-align: baseline; }
+.row .no, .row .addr { font-size: 15.5px; font-weight: 700; line-height: 1.35; color: inherit; margin: 0; vertical-align: baseline; }
 .row .no { letter-spacing: .05em; flex: none; min-width: 2.9em; font-variant-numeric: tabular-nums; }
-.row .addr { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+.row .addr { font-weight: 400; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
 /* Who has something for him on this job, at the right of the bar: Jake, Drew, Cora, always in that order, only the
    ones who have something, closed up to the right edge. The address gives way (Lance, 23 Nov 2026: "It's okay
    if the address stops short"). */
 .rhead .tm { flex: none; align-self: center; display: flex; gap: 5px; }
-.rhead .tm .badge { min-width: 22px; padding: 3px 0 2px; font-size: .68rem; font-weight: 500; }
+.rhead .tm .badge { min-width: 22px; padding: 3px 0 2px; font-size: .68rem; font-weight: 700; }
 .rtags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 11px 14px 0 17px; }
 .rtags .ph { margin: 0; }
 .rtags .when { padding: 0 0 0 4px; }
@@ -508,6 +508,9 @@ textarea.ruletext { display: block; width: 100%; min-height: 3em; padding: 6px 8
 #teamslot { display: none; }
 .teambar span, .teambar a { height: 42px; box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; justify-content: center; }
 .brand a { display: inline-flex; align-items: baseline; }
+/* THE LOGO AT THE TOP (Lance, 5 Dec 2026: "put the logo at the top"): the website's own, symbol and word */
+img.logo { display: block; height: 18px; width: auto; }
+#login img.logo { height: 26px; margin: 0 auto 8px; }
 /* A wide screen: the general chat | the list | the job, under one fixed top row. Each of the three scrolls by itself
    and the page never does, so the wheel only moves what the mouse is over (Lance, 22 Nov 2026). */
 @media (min-width: 1500px) {
@@ -543,7 +546,7 @@ label.clip input { display: none; }
 .attrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; } .attrow:empty { display: none; }
 .attrow .px { position: relative; width: 68px; height: 68px; border: 1px solid var(--rule); background: var(--soft) center / cover no-repeat; display: flex; align-items: flex-end; }
 .attrow .px.doc { width: 132px; flex-direction: column; align-items: flex-start; justify-content: center; padding: 6px 8px; gap: 2px; }
-.attrow .px.doc b { font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .12em; }
+.attrow .px.doc b { font-family: var(--sans); font-weight: 700; font-size: 11px; letter-spacing: .12em; }
 .attrow .px.doc u { text-decoration: none; font-size: 11px; line-height: 1.25; color: var(--muted); max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .attrow .px i { font-style: normal; font-size: 10px; line-height: 1.2; padding: 2px 4px; background: var(--bg); color: var(--muted); }
 .attrow .px.doc i { position: absolute; left: 0; bottom: 0; }
@@ -554,7 +557,7 @@ label.clip input { display: none; }
 img.pic { display: block; max-width: min(100%, 280px); max-height: 220px; min-width: 60px; min-height: 40px; margin: 8px 0 4px; border: 1px solid var(--rule); background: var(--soft); cursor: zoom-in; }
 a.filechip { display: flex; align-items: center; gap: 10px; max-width: min(100%, 320px); margin: 8px 0 4px; padding: 9px 12px; border: 1px solid var(--rule); background: var(--bg) left center / 0 no-repeat; color: var(--ink);
   text-decoration: none; text-transform: none; letter-spacing: 0; font-size: 14px; line-height: 1.3; cursor: pointer; }
-a.filechip b { flex: none; font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .12em; padding: 4px 6px; border: 1px solid var(--ink); }
+a.filechip b { flex: none; font-family: var(--sans); font-weight: 700; font-size: 11px; letter-spacing: .12em; padding: 4px 6px; border: 1px solid var(--ink); }
 a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview { position: fixed; inset: 0; z-index: 300; background: rgba(43, 43, 43, .93); display: flex; align-items: center; justify-content: center; padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 14px calc(14px + env(safe-area-inset-left, 0px)); }
 #attview .card { background: var(--bg); max-width: min(96vw, 1100px); max-height: 94vh; overflow: auto; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -566,14 +569,14 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261205-192833";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261205-200714";</script>
 </head>
 <body>
 
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
 
 <form id="login" hidden>
-  <b>Plansman</b>
+  <img class="logo" src="plansman-logo.png" width="1200" height="150" alt="PLANSMAN">
   <p>Dashboard. Enter your password.</p>
   <input class="offscreen" type="text" name="username" autocomplete="username" value="plansman" tabindex="-1" aria-hidden="true" readonly>
   <input id="pin" type="password" name="password" autocomplete="current-password" aria-label="Password">
@@ -583,7 +586,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 
 <div class="shell" id="shell" hidden>
   <div class="pane" id="list">
-    <div class="brand"><a href="#projects" aria-label="Plansman: back to the projects"><b>Plansman</b></a><span id="read"></span></div>
+    <div class="brand"><a href="#projects" aria-label="Plansman: back to the projects"><img class="logo" src="plansman-logo.png" width="1200" height="150" alt="PLANSMAN"></a><span id="read"></span></div>
     <div id="notice" hidden></div>
     <div id="notify" hidden></div>
     <nav class="nav" aria-label="Views"><a href="#chat" id="nav-chat">Chat<i id="chat-dot" hidden></i></a><a href="#projects" id="nav-projects">Projects</a><a href="#financials" id="nav-financials">Financials</a><a href="admin.html" id="nav-admin">Admin</a></nav>
