@@ -7,17 +7,16 @@
 <meta name="color-scheme" content="light only">
 <title>Plansman Dashboard</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="manifest" href="manifest.webmanifest?v=pm2"><link rel="apple-touch-icon" href="icon-180.png?v=pm2">
-<link rel="icon" href="favicon.svg?v=pm2" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=pm2" sizes="32x32" type="image/png">
+<link rel="manifest" href="manifest.webmanifest?v=pm3"><link rel="apple-touch-icon" href="icon-180.png?v=pm3">
+<link rel="icon" href="favicon.svg?v=pm3" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=pm3" sizes="32x32" type="image/png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="P4"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
 <style>
 /* The look follows Lance's design brief for the high-end wing (19 Nov 2026): quiet, editorial, precise.
-   Colour   Volcanic Black #1B1B19 on a backdrop a step lighter and less cream than the brief's Plaster White
-            (#FCFBF9, at his word: "a little lighter not so creamy"); a pale Limestone for the selected row;
-            Weathered Oak #B2906B and Pacific Sage #4F6B66 as the two sparing accents. Never pure white.
+   Colour   PLANSMAN.com's, since 5 Dec 2026 (the note above :root): charcoal #2B2B2B on white, the cool tint #F5F7F8, the
+            logo's blue #0196D6 as the one accent, green and red for ready and late, amber between.
             Light only: there is no dark mode ("i dont like darkmode so abandon that").
    Type     Jost: thin, wide-tracked capitals for the brand, headings and labels; regular weight for working
             text. One family only (Lance, 19 Nov 2026: "the amount of fonts on this screen is obnoxious"): no serif. Nothing heavier
@@ -27,18 +26,25 @@
             single horizontal line as a horizon (the phase path), title-block metadata (the facts under the
             address are set as a drawing title block).
    Where this departs from the brief, on purpose, because it is a working queue:
-     - one colour the brief does not have, a muted red (--long), so a long wait can be told from an oak one
+     - one colour the brief does not have, a muted red (--long), so a long wait can be told from an amber one
      - a 3px colour edge on each row: the single non-hairline element, the fastest thing to scan
      - working text stays at regular weight and full black; light type is kept for headings
    Layout: one column on a phone (list, then a project page); two panes side by side on a wide screen. */
+/* THE COLOURS ARE PLANSMAN.COM'S (Lance, 5 Dec 2026: "change the color scheme of P4 to match the new PLANSMAN website. Don't
+   change any fonts just develop a color scheme for all elements that matches the aesthetic of PLANSMAN.com"). Read from the
+   website's own stylesheet: charcoal ink #2B2B2B on white, grey #626262, rules #DADDE0, the cool tint #F5F7F8, and ONE accent,
+   the logo's blue #0196D6 (#0F7FAF where it is text). Its green and red say ready and late. The buttons stay dark (his word,
+   "the black buttons stay black"): charcoal now, as the website's ink. Amber stays for what is in between, and Drew's and
+   Cora's own colours stay theirs (23 Nov 2026); Jake's is the website's blue. */
 :root {
   color-scheme: light only;      /* no dark mode: Lance does not like it */
-  --bg: #FCFBF9; --soft: #F4F2ED; --sand: #ECE8DE; --bar: #E7E5E0; --ink: #1B1B19; --muted: #6E695F; --rule: rgba(27, 27, 25, .2);
-  --oak: #B2906B; --oak-ink: #7A5E3C; --sage: #4F6B66; --long: #9A3B2E;
+  --bg: #FFFFFF; --soft: #F5F7F8; --sand: #E6F1F7; --bar: #ECEFF1; --ink: #2B2B2B; --muted: #626262; --rule: #DADDE0;
+  --blue: #0196D6; --blue-ink: #0F7FAF;
+  --oak: #B98325; --oak-ink: #85590F; --sage: #27763A; --long: #B3261E;
   --lead: #8A6712; --lead-bg: rgba(226, 180, 60, .2); --lead-line: #C9A43A;      /* a lead's phase bubble (Lance, 24 Nov 2026: red ours, green out of our court, yellow a lead) */
-  --jake: #0873A4; --drew: #007B71; --cora: #CB2F68;      /* each one's own color (Lance, 23 Nov 2026): on that one's count, wherever it shows */
-  --new-bg: rgba(79, 107, 102, .11); --old-bg: rgba(178, 144, 107, .17); --long-bg: rgba(154, 59, 46, .1);
-  --on-ink: #FCFBF9; --surface: #FCFBF9; --line: var(--rule); --late: var(--long); --ok-ink: var(--sage);
+  --jake: #0F7FAF; --drew: #007B71; --cora: #CB2F68;      /* each one's own color (Lance, 23 Nov 2026): on that one's count, wherever it shows */
+  --new-bg: rgba(39, 118, 58, .09); --old-bg: rgba(185, 131, 37, .14); --long-bg: rgba(179, 38, 30, .08);
+  --on-ink: #FFFFFF; --surface: #FFFFFF; --line: var(--rule); --late: var(--long); --ok-ink: var(--sage);
   --sans: "Jost", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
   --serif: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
 }
@@ -53,14 +59,14 @@ body {
    top"). The home-screen app was set to stay clear of the phone status area (status bar style "default"), and on that phone iOS then keeps
    an empty band above the page. Now the style is "black-translucent": the page is given all of the screen and makes room itself, by the
    insets the phone reports, wherever the clock and battery really are (the top on an upright phone, a column at the side on the Duo). That
-   style draws the clock in WHITE, so in the home-screen app the room made for it is Volcanic Black. In a browser none of this shows.
+   style draws the clock in WHITE, so in the home-screen app the room made for it is the charcoal ink. In a browser none of this shows.
    The same block is in dashboard.html, drafting.html and admin.html: change all three. */
 html.app::before, html.app body::before, html.app body::after { content: ""; position: fixed; z-index: 1000; background: var(--ink); pointer-events: none; }
 html.app::before { top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); }
 html.app body::before { top: 0; bottom: 0; left: 0; width: env(safe-area-inset-left, 0px); }
 html.app body::after { top: 0; bottom: 0; right: 0; width: env(safe-area-inset-right, 0px); }
 a { color: inherit; text-decoration: none; }
-a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 1px solid var(--blue); outline-offset: 3px; }
 .shell { max-width: 1360px; margin: 0 auto; display: grid; gap: 24px; }
 .pane { min-width: 0; }
 /* small, wide-spaced capitals: every label on the page */
@@ -134,7 +140,7 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; }
 .msg .item .rule, .need .item .rule { font-size: 15.5px; }
 .nav { display: flex; gap: 26px; margin-top: 22px; border-bottom: 1px solid var(--rule); }
 .nav a { padding: 8px 0 11px; border-bottom: 1px solid transparent; margin-bottom: -1px; }
-.nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--blue); }
 /* Admin sits apart, at the right end of the tabs (Lance's drawing, 23 Nov 2026): it is a page of settings (app/admin.html:
    Knowledge, password, sign out), not one of the lists. A new setting goes on that page, not here. */
 #nav-admin { margin-left: auto; }
@@ -301,9 +307,9 @@ button.add.pe { display: block; background: none; border: 0; padding: 4px 0 14px
 .row.fin .rtags .ph { order: 0; margin-right: 0; }
 .row.fin .rhead { background: var(--bar); }      /* the grey title bar, as on the Projects rows (Lance, 24 Nov 2026) */
 .row.fin .rtags .bal { order: 1; margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
-.row.fin .rtags .bal.late { color: var(--red, #9a3b34); }
+.row.fin .rtags .bal.late { color: var(--long); }
 #totop { position: fixed; right: env(safe-area-inset-right, 0px); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); z-index: 60; width: 26px; height: 46px; padding: 0; border-right: 0; opacity: .9;
-  border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 8px rgba(27, 27, 25, .14); }
+  border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 8px rgba(43, 43, 43, .14); }
 #totop[hidden] { display: none; }
 #totop svg { width: 15px; height: 15px; }
 .sec h3.tooled { position: relative; }
@@ -550,7 +556,7 @@ a.filechip { display: flex; align-items: center; gap: 10px; max-width: min(100%,
   text-decoration: none; text-transform: none; letter-spacing: 0; font-size: 14px; line-height: 1.3; cursor: pointer; }
 a.filechip b { flex: none; font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .12em; padding: 4px 6px; border: 1px solid var(--ink); }
 a.filechip span { min-width: 0; overflow-wrap: anywhere; }
-#attview { position: fixed; inset: 0; z-index: 300; background: rgba(27, 27, 25, .93); display: flex; align-items: center; justify-content: center; padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 14px calc(14px + env(safe-area-inset-left, 0px)); }
+#attview { position: fixed; inset: 0; z-index: 300; background: rgba(43, 43, 43, .93); display: flex; align-items: center; justify-content: center; padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 14px calc(14px + env(safe-area-inset-left, 0px)); }
 #attview .card { background: var(--bg); max-width: min(96vw, 1100px); max-height: 94vh; overflow: auto; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 #attview .nm { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 #attview .body img, #attview .body video { display: block; max-width: 100%; max-height: 74vh; margin: 0 auto; background: #fff; }
@@ -560,7 +566,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261204-211736";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261205-192833";</script>
 </head>
 <body>
 

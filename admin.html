@@ -7,7 +7,7 @@
 <meta name="color-scheme" content="light only">
 <title>Plansman Admin</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" href="favicon.svg?v=pm2" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=pm2" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png?v=pm2">
+<link rel="icon" href="favicon.svg?v=pm3" type="image/svg+xml"><link rel="icon" href="favicon-32.png?v=pm3" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="icon-180.png?v=pm3">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap">
 <style>
@@ -29,11 +29,17 @@
    to me to view? I'd like to see it and be able to edit it myself. Could it be a page on P4 that I open and change there?"
    The whole base, opened the way it is filed (core/lessons.py structure): who it is for, subject, kind of drawing sheet,
    city and the other scopes, and the pages. What he changes here is his word and counts at once; nothing is deleted.
-   Same look as the dashboard: Volcanic Black on a near-white backdrop, Jost only, one hairline, square corners, light only. */
+   Same look as the dashboard: PLANSMAN.com's colours (charcoal on white, one blue), Jost only, one hairline, square corners, light only. */
+/* THE COLOURS ARE PLANSMAN.COM'S (Lance, 5 Dec 2026: "change the color scheme of P4 to match the new PLANSMAN website. Don't
+   change any fonts just develop a color scheme for all elements that matches the aesthetic of PLANSMAN.com"). Read from the
+   website's own stylesheet: charcoal ink #2B2B2B on white, grey #626262, rules #DADDE0, the cool tint #F5F7F8, and ONE accent,
+   the logo's blue #0196D6 (#0F7FAF where it is text). Its green and red say ready and late. The buttons stay dark (his word,
+   "the black buttons stay black"): charcoal now, as the website's ink. Amber stays for what is in between, and Drew's and
+   Cora's own colours stay theirs (23 Nov 2026); Jake's is the website's blue. */
 :root {
   color-scheme: light only;
-  --bg: #FCFBF9; --soft: #F4F2ED; --ink: #1B1B19; --muted: #6E695F; --rule: rgba(27, 27, 25, .2);
-  --oak: #B2906B; --sage: #4F6B66; --long: #9A3B2E; --on-ink: #FCFBF9;
+  --bg: #FFFFFF; --soft: #F5F7F8; --ink: #2B2B2B; --muted: #626262; --rule: #DADDE0; --blue: #0196D6; --blue-ink: #0F7FAF;
+  --oak: #B98325; --sage: #27763A; --long: #B3261E; --on-ink: #FFFFFF;
   --sans: "Jost", "Futura", "Century Gothic", "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; border-radius: 0; }
@@ -44,7 +50,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--s
    top"). The home-screen app was set to stay clear of the phone status area (status bar style "default"), and on that phone iOS then keeps
    an empty band above the page. Now the style is "black-translucent": the page is given all of the screen and makes room itself, by the
    insets the phone reports, wherever the clock and battery really are (the top on an upright phone, a column at the side on the Duo). That
-   style draws the clock in WHITE, so in the home-screen app the room made for it is Volcanic Black. In a browser none of this shows.
+   style draws the clock in WHITE, so in the home-screen app the room made for it is the charcoal ink. In a browser none of this shows.
    The same block is in dashboard.html, drafting.html and admin.html: change all three. */
 html.app::before, html.app body::before, html.app body::after { content: ""; position: fixed; z-index: 1000; background: var(--ink); pointer-events: none; }
 html.app::before { top: 0; left: 0; right: 0; height: env(safe-area-inset-top, 0px); }
@@ -108,9 +114,9 @@ code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size:
 .trail a + a::before { content: "›"; margin: 0 7px; color: var(--muted); }
 .trail a:last-child { color: var(--ink); }
 ul.tree, ul.kids, ul.items { list-style: none; margin: 0; padding: 0; }
-ul.kids, ul.items { margin-left: 5px; border-left: 1px solid rgba(27, 27, 25, .32); }
+ul.kids, ul.items { margin-left: 5px; border-left: 1px solid rgba(43, 43, 43, .32); }
 ul.kids > li, ul.items > li { position: relative; padding-left: 14px; }
-ul.kids > li::before, ul.items > li::before { content: ""; position: absolute; left: 0; top: 21px; width: 9px; border-top: 1px solid rgba(27, 27, 25, .32); }
+ul.kids > li::before, ul.items > li::before { content: ""; position: absolute; left: 0; top: 21px; width: 9px; border-top: 1px solid rgba(43, 43, 43, .32); }
 ul.items > li::before { top: 19px; }
 .frow { display: flex; align-items: baseline; gap: 9px; padding: 10px 0; }
 .frow i, .srow i { font-style: normal; width: 12px; flex: none; text-align: center; color: var(--muted); font-size: 15px; }
@@ -150,7 +156,7 @@ form.edit { padding: 0 0 6px; }
 form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 16px; }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261204-211736";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261205-192833";</script>
 </head>
 <body>
 <div id="gate" hidden></div>
