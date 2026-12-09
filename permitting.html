@@ -488,7 +488,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261208-165424";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261209-122911";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -1680,7 +1680,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   }
   function closeDoc() {
     clearTimeout(DOC.poll); if (DOC.seen) { DOC.seen.disconnect(); DOC.seen = null; }
-    var wasCalc = DOC.open && DOC.open.engr, wasSet = wasCalc === 'planset';
+    var wasCalc = DOC.open && DOC.open.engr, wasSet = !!(DOC.open && DOC.open.sheets);
     DOC.open = null; $('doc-open').hidden = true; $('d-wrap').innerHTML = ''; $('sheet-list').hidden = false;
     if (wasCalc) {                                              // back to the ENGR list, where he was
       $('d-secs').hidden = true; $('engr-list').hidden = false;
@@ -1704,7 +1704,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (!text) { $('d-msg').textContent = 'Write the correction first.'; return; }
     $('d-msg').textContent = 'Sending\u2026'; $('d-send').disabled = true;
     var o = DOC.open;
-    rpc('office_drew_say', { p_token: token, p_proj: NO, p_who: o.to, p_body: (o.engr === 'planset' ? 'About the full plan set "' + o.path + '" on this job (the first row of the Sheets list):\n' : o.engr ? 'About the ' + o.what + ' "' + o.path + '" on this job (the DOCS tab):\n' : 'About the document "' + o.path + '" in this job\u2019s PERMITTING folder:\n') + text }).then(function (d) {
+    rpc('office_drew_say', { p_token: token, p_proj: NO, p_who: o.to, p_body: (o.engr === 'planset' ? 'About the full plan set "' + o.path + '" on this job (the first row of the Sheets list):\n' : o.engr === 'plot' || o.engr === 'tempplot' ? 'About the file "' + o.path + '" in this job\u2019s ' + (o.engr === 'plot' ? 'PLOTS' : 'PLOTS\\TEMP PLOTS') + ' folder (on the Sheets list):\n' : o.sheets && o.engr ? 'About the ' + o.what + ' "' + o.path + '" on this job (on the Sheets list):\n' : o.engr ? 'About the ' + o.what + ' "' + o.path + '" on this job (the DOCS tab):\n' : 'About the document "' + o.path + '" in this job\u2019s PERMITTING folder:\n') + text }).then(function (d) {
       if (d && d.ok && d.saved) {
         $('d-text').value = ''; grow($('d-text')); ATT.clear('doc');
         $('d-msg').textContent = o.to === WHO ? 'Given to ' + o.toName + '. The answer is under the ' + o.toName + ' tab.' : 'Given to ' + o.toName + '. His answer is in his window: the ' + o.toName + ' button at the top.';
@@ -1822,15 +1822,16 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       $('d-msg').textContent = d && d.ok && d.saved ? 'Saved.' : (d && d.why) || 'Not saved. Try again.';
     }).catch(function () { $('d-msg').textContent = 'Not saved. Try again.'; });
   });
-  function openCalc(id) {
-    var x = EN.byId[id] || (SH.full && SH.full.id === id ? SH.full : null);
+  function openCalc(id, fromSheets) {                             // fromSheets: opened from a row of the Sheets list, and goes back there
+    var x = (fromSheets && SH.docs && SH.docs[id]) || EN.byId[id] || (SH.full && SH.full.id === id ? SH.full : null);
     if (!x) return;
-    var what = x.area === 'calc' ? 'calc' : x.area === 'calcset' ? 'calc package' : x.area === 'planset' ? 'plan set' : x.area === 'doc' ? 'letter' : 'Title 24 file';
+    fromSheets = !!fromSheets || x.area === 'planset';
+    var what = x.area === 'calc' ? 'calc' : x.area === 'calcset' ? 'calc package' : x.area === 'planset' ? 'plan set' : x.area === 'doc' ? 'letter' : x.area === 'plot' || x.area === 'tempplot' ? 'plot' : 'Title 24 file';
     EN.at = $('stage-engr').scrollTop;                          // where he was in the list, to come back to
-    DOC.open = { id: id, path: x.path, name: x.name, to: 'drew', toName: 'Drew', engr: x.area, what: what }; clearTimeout(DOC.poll);
+    DOC.open = { id: id, path: x.path, name: x.name, to: 'drew', toName: 'Drew', engr: x.area, what: what, sheets: fromSheets }; clearTimeout(DOC.poll);
     $('d-text').placeholder = 'A correction for Drew on this ' + what + ': the page or item, and what it should say';
     $('d-text').setAttribute('aria-label', $('d-text').placeholder);
-    $('d-back').textContent = x.area === 'planset' ? 'Sheets' : 'Docs';      // the set is opened from the Sheets list, and goes back there
+    $('d-back').textContent = fromSheets ? 'Sheets' : 'Docs';      // what is opened from the Sheets list goes back there
     showEngr(); $('engr-list').hidden = true; $('doc-open').hidden = false;
     $('d-title').textContent = x.name; $('d-msg').textContent = ''; $('d-scroll').scrollTop = 0; docZoom(1);
     drawSecs(x);
@@ -1890,6 +1891,10 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       ((both[1] && both[1].sheets) || []).forEach(function (x) { plotted[x.sheet] = x; });
       var full = both[1] && both[1].set;
       if (full) { full.sections = []; if (!EN.byId[full.id]) EN.byId[full.id] = full; SH.full = full; }
+      // every other file in PLOTS (top) and every file in TEMP PLOTS that is not a sheet (temp): db/112
+      var top = ((both[1] && both[1].top) || []).filter(function (x) { return !full || x.id !== full.id; }), temp = (both[1] && both[1].temp) || [];
+      SH.docs = {}; if (full) SH.docs[full.id] = full;
+      top.concat(temp).forEach(function (x) { x.sections = []; SH.docs[x.id] = x; });
       SH.list = d.checkins || [];
       // One group per sheet, in the order of the set. In a group there is ONE thing to open: the sheet as last
       // plotted (for something with no plot, the model or a page of Cora's: the latest picture). Opening it is what
@@ -1944,6 +1949,16 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       }).join('');
       // THE FULL SET IS THE FIRST ROW (Lance, 8 Dec 2026: "the full set is not listed at the top"): PLOTS\<no> PLANS.pdf, which
       // every plot keeps up to date (station/plots.py keep_sets). A tap opens all of it in the document viewer.
+      // ANYTHING SAVED IN PLOTS IS AT THE TOP, ANYTHING IN TEMP PLOTS IS BELOW (Lance, 9 Dec 2026: "They should just carry
+      // their name and sheet title"). A file shows under its own name; one in TEMP PLOTS whose name ends in a sheet
+      // number has that sheet's title beside it. A sheet named his way is a row of its own above (it opens to be marked).
+      var bare = function (n) { return String(n).replace(/\.pdf$/i, ''); };
+      var frow = function (x, title) {
+        return '<button class="srow sone sfile" type="button" data-calc="' + x.id + '"><b>' + esc(bare(x.name)) + '</b><span>' + esc(title || '') +
+          (title ? ' \u00b7 ' : '') + (x.pages ? x.pages + (x.pages === 1 ? ' page \u00b7 ' : ' pages \u00b7 ') : '') + (x.modified ? 'saved ' + esc(stamp(x.modified)) : '') + '</span></button>';
+      };
+      html += temp.map(function (x) { return frow(x, label[x.sheet_kind]); }).join('');
+      html = top.map(function (x) { return frow(x, x.area === 'calcset' ? 'Calc package' : ''); }).join('') + html;
       if (full) html = '<button class="srow sone sfull" type="button" data-calc="' + full.id + '"><b>FULL SET</b><span>' + esc(full.name) +
         (full.pages ? ' \u00b7 ' + full.pages + (full.pages === 1 ? ' page' : ' pages') : '') + (full.modified ? ' \u00b7 saved ' + esc(stamp(full.modified)) : '') + '</span></button>' + html;
       SH.row = row; SH.mine = mine;
@@ -1953,7 +1968,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
           score.map(function (s) { return '<tr><td>' + esc(s.label) + '</td><td class="n">' + s.shown + '</td><td class="n">' + s.drawn_on + '</td><td class="n">' + s.marks + '</td></tr>'; }).join('') +
           '</table><p style="margin:8px 0 0">Fewer marks per sheet over the weeks is the measure. Corrections you only typed are not counted as marks.</p></details>';
       }
-      $('sheet-list').innerHTML = order.length || full ? html
+      $('sheet-list').innerHTML = order.length || full || top.length || temp.length ? html
         : '<p class="none">No check-ins on this job yet. ' + T.name + ' posts one when ' + (WHO === 'cora' ? 'she wants' : 'he wants') + ' you to look at something.</p>';
     }).catch(function () {});
   }
@@ -2203,7 +2218,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   document.addEventListener('click', function (e) {
     var dd = e.target.closest && e.target.closest('[data-doc]'); if (dd) { e.preventDefault(); openDoc(+dd.getAttribute('data-doc')); return; }
     var c = e.target.closest && e.target.closest('[data-cur]'); if (c) { e.preventDefault(); openCurrent(c.getAttribute('data-cur')); return; }
-    var fs = e.target.closest && e.target.closest('[data-calc]'); if (fs) { e.preventDefault(); SH.setAt = $('stage-sheets').scrollTop; openCalc(+fs.getAttribute('data-calc')); return; }
+    var fs = e.target.closest && e.target.closest('[data-calc]'); if (fs) { e.preventDefault(); if (fs.closest('#sheet-list')) { SH.setAt = $('stage-sheets').scrollTop; openCalc(+fs.getAttribute('data-calc'), true); } return; }
     var a = e.target.closest && e.target.closest('[data-sheet]');
     if (a) {
       // "Open check-in" under what Drew just said is how he goes to ANSWER it (Lance, 3 Dec 2026, with S-2.0 open from that
