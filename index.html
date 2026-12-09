@@ -86,6 +86,7 @@ a.go.drafting { display: inline-block; font-family: var(--sans); text-transform:
 .later input { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 0; min-width: 0; }
 a.flink { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; cursor: pointer; }
 /* the button that opens a form of his own to fill in and sign (db/098): the black button of a box, as a link */
+.theirlink { color: var(--muted, #626262); text-decoration: underline; }
 a.formgo { display: inline-block; margin: 8px 0 2px; padding: 11px 18px; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink, #fff); background: var(--ink); border: 1px solid var(--ink); text-decoration: none; cursor: pointer; }
 button.text { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 input, textarea { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--rule); }
@@ -569,7 +570,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261208-122747";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261208-165424";</script>
 </head>
 <body>
 
@@ -638,6 +639,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   function signLinks(h) {
     return String(h).replace(/https:\/\/www\.plansman\.com\/sign\/\?t=[A-Za-z0-9_\-]{30,200}/g, function (u) { return '<a class="formgo" href="' + u + '" target="_blank" rel="noopener">Fill in and sign</a>'; });
   }
+  // THE OTHER PERSON'S SIGNING LINK IS NOT HIS BUTTON (Lance, 8 Dec 2026, shown a black "Fill in and sign" button in the
+  // contract email he had just sent for 26-89: "I never need to sign my own proposals. My signature should already be on
+  // there"). It was: the button was the CLIENT'S link, drawn as if it were a form of his own, and a tap on it would have
+  // opened the client's page as the client. In the text of a message to or from someone else (a draft, what was sent,
+  // the mail history) the link is plain words and opens nothing; "See what they will see" under the draft is his way in.
+  function theirLinks(h) { return String(h).replace(/https:\/\/www\.plansman\.com\/sign\/\?t=[A-Za-z0-9_\-]{30,200}/g, '<span class="theirlink">their own link to plansman.com/sign</span>'); }
   // WHAT A DRAFT COMMITS TO (db/099), shown before he sends it: that it REPEATS (his Send on it is his Send for the
   // series; it stops by itself when the person answers), and what it PROMISES (who keeps each one, by what day; one
   // on his own time is marked as his). The same code on both pages.
@@ -1222,7 +1229,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       answersHtml(d, onItem ? String(d.item_key || '').split(':')[1] : '') +       // on the email's own item its summary is already said above
       (onItem || d.channel !== 'email' ? '' : '<div class="subj">' + esc(d.subject) + '</div>');
     if (editing) h += '<textarea data-draft-text="' + d.id + '" aria-label="The email text">' + esc(state.draftText[d.id] != null ? state.draftText[d.id] : d.body) + '</textarea>';
-    else h += '<div class="txt">' + para(d.body) + '</div>';
+    else h += '<div class="txt">' + para(d.body, true) + '</div>';
     var fileLine = function (label, list) {
       return list.length ? '<div class="body"><b>' + label + ' </b>' + list.map(function (a) {
         return fileName(a) + ' <span class="note">(' + esc(a.size_text || a.size || '') + (a.modified ? ', last changed ' + esc(day(a.modified)) : '') + ')</span>' +
@@ -1905,15 +1912,15 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     });
     return s;
   }
-  function para(t) { return ATT.show(signLinks(listy(esc(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>'), '<br>'))); }      // a picture he sent shows as the picture
+  function para(t, theirs) { return ATT.show((theirs ? theirLinks : signLinks)(listy(esc(t).replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>'), '<br>'))); }      // a picture he sent shows as the picture
   function shadowItem(x) {
     var h = '<div class="item"><div class="head"><b>' + esc(x.from || 'Message') + ': ' + esc(x.subject || '') + '</b><span>' + esc(day(x.received)) + '</span></div>';
     h += '<div class="body">' + esc(x.what_happened) + '</div>';
     h += '<div class="body"><b>' + (x.needs_lance ? 'Needs you. ' : 'Does not need you. ') + '</b>' + esc(x.why) + '</div>';
     h += '<div class="body"><b>Next: </b>' + esc(x.next_step) + '</div>';
     if (x.phase_suggestion) h += '<div class="body"><b>Phase would become: </b>' + esc(x.phase_suggestion) + '</div>';
-    if (x.draft_reply) h += '<div class="draft"><div class="lbl">Draft reply (not sent)</div>' + para(x.draft_reply) + '</div>';
-    if (x.actual_reply) h += '<div class="draft real"><div class="lbl">What you sent, ' + esc(day(x.actual_reply_at)) + '</div>' + para(x.actual_reply) + '</div>';
+    if (x.draft_reply) h += '<div class="draft"><div class="lbl">Draft reply (not sent)</div>' + para(x.draft_reply, true) + '</div>';
+    if (x.actual_reply) h += '<div class="draft real"><div class="lbl">What you sent, ' + esc(day(x.actual_reply_at)) + '</div>' + para(x.actual_reply, true) + '</div>';
     if (x.missing && x.missing.length) h += '<div class="body note">Jake could not find: ' + esc(x.missing.join('; ')) + '</div>';
     return h + '</div>';
   }
@@ -2346,7 +2353,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         : '<span class="p">' + esc(e.who) + '</span>' +
           (e.n ? '<div class="n' + (open ? (e.pre ? ' pre' : '') : ' clip') + (e.late ? ' late' : '') + '">' + esc(e.n) + '</div>' : '') +
           (e.gist ? '<div class="gist' + (open ? '' : ' clip') + '">' + esc(e.gist) + '</div>' : '') +
-          (open && e.mail ? '<div class="mailbody">' + (full ? para((e.call ? callWords(full.body) : ownWords(full.body)) || '(no text)') +
+          (open && e.mail ? '<div class="mailbody">' + (full ? para((e.call ? callWords(full.body) : ownWords(full.body)) || '(no text)', true) +
             ((full.files || []).length ? '<div class="note" style="margin-top:8px">Files: ' + esc(full.files.join(', ')) + '</div>' : '') +
             (full.thread ? '<div style="margin-top:10px"><a class="open" target="_blank" rel="noopener" href="https://mail.google.com/mail/?authuser=' + encodeURIComponent(full.mailbox || '') + '#all/' + encodeURIComponent(full.thread) + '">Open in Gmail</a></div>' : '')
             : '<span class="note">Opening…</span>') + '</div>' : '');

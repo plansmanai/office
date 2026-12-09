@@ -457,6 +457,7 @@ label.clip input { display: none; }
 .later input { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 0; min-width: 0; }
 a.flink { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; cursor: pointer; }
 /* the button that opens a form of his own to fill in and sign (db/098): the black button of a box, as a link */
+.theirlink { color: var(--muted, #626262); text-decoration: underline; }
 a.formgo { display: inline-block; margin: 8px 0 2px; padding: 11px 18px; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink, #fff); background: var(--ink); border: 1px solid var(--ink); text-decoration: none; cursor: pointer; }
 .dr a.off { margin-left: 6px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; color: var(--ink); }
 @media (hover: hover) { label.clip:hover { border-color: var(--ink); } }
@@ -487,7 +488,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261208-122747";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261208-165424";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -595,6 +596,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   function signLinks(h) {
     return String(h).replace(/https:\/\/www\.plansman\.com\/sign\/\?t=[A-Za-z0-9_\-]{30,200}/g, function (u) { return '<a class="formgo" href="' + u + '" target="_blank" rel="noopener">Fill in and sign</a>'; });
   }
+  // THE OTHER PERSON'S SIGNING LINK IS NOT HIS BUTTON (Lance, 8 Dec 2026, shown a black "Fill in and sign" button in the
+  // contract email he had just sent for 26-89: "I never need to sign my own proposals. My signature should already be on
+  // there"). It was: the button was the CLIENT'S link, drawn as if it were a form of his own, and a tap on it would have
+  // opened the client's page as the client. In the text of a message to or from someone else (a draft, what was sent,
+  // the mail history) the link is plain words and opens nothing; "See what they will see" under the draft is his way in.
+  function theirLinks(h) { return String(h).replace(/https:\/\/www\.plansman\.com\/sign\/\?t=[A-Za-z0-9_\-]{30,200}/g, '<span class="theirlink">their own link to plansman.com/sign</span>'); }
   // WHAT A DRAFT COMMITS TO (db/099), shown before he sends it: that it REPEATS (his Send on it is his Send for the
   // series; it stops by itself when the person answers), and what it PROMISES (who keeps each one, by what day; one
   // on his own time is marked as his). The same code on both pages.
@@ -1045,7 +1052,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       var open = d.state === 'draft' || d.state === 'failed', stale = d.state === 'stale', editing = open && drEdit === d.id, files = d.attachments || [];
       var h = '<div class="dr"><div class="lbl">' + T.name + ' drafted · ' + what + ' · written ' + esc(stamp(d.created_at)) + '</div>' + answersHtml(d) +
         (d.channel === 'email' && d.subject ? '<div class="subj">' + esc(d.subject) + '</div>' : '');
-      h += editing ? '<textarea data-dr-text="' + d.id + '" aria-label="The text">' + esc(drText[d.id] != null ? drText[d.id] : d.body) + '</textarea>' : '<div class="txt">' + esc(d.body) + '</div>';
+      h += editing ? '<textarea data-dr-text="' + d.id + '" aria-label="The text">' + esc(drText[d.id] != null ? drText[d.id] : d.body) + '</textarea>' : '<div class="txt">' + theirLinks(esc(d.body)) + '</div>';
       var fileLine = function (label, list) { return list.length ? '<div class="note"><b>' + label + ' </b>' + list.map(function (a) { return fileName(a) + ' (' + esc(a.size_text || a.size || '') + ')' +
         (a.upload && open ? ' <a class="off" data-dr-off="' + d.id + '" data-upload="' + a.upload + '">Take off</a>' : ''); }).join('; ') + '</div>' : ''; };
       // a file too large to email goes as a link to it on Google Drive, made when he taps Send (anyone with the link can look)
