@@ -119,6 +119,15 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; }
 #ask { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 max(10px, env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--rule); }
 #ask-text { width: 100%; min-height: 58px; max-height: 40vh; resize: none; padding: 10px 11px; display: block; }
 #ask .bar { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
+/* THE DRIVING SWITCH (Lance, 10 Dec 2026): large, few, and readable at a glance */
+#drive-btn { white-space: nowrap; background: none; color: var(--ink); border: 1px solid var(--ink); padding: 11px 14px; cursor: pointer; font: inherit; font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; border-radius: 0; }
+#drive-btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+#drive { border: 1px solid var(--ink); padding: 12px 14px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+#drive b { flex: 1 1 100%; font-size: .62rem; letter-spacing: .18em; }
+#drive p { flex: 1 1 100%; margin: 0; font-size: 19px; line-height: 1.3; }
+#drive button { flex: 1 1 0; min-height: 56px; padding: 0 10px; border: 1px solid var(--ink); background: none; color: var(--ink); cursor: pointer; font: inherit; font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; border-radius: 0; white-space: nowrap; }
+#drive button.go { background: var(--ink); color: var(--on-ink); }
+#drive.hot { border-color: #B3261E; box-shadow: inset 0 0 0 2px #B3261E; }
 #ask .bar span { color: var(--muted); font-size: 13px; flex: 1; min-width: 0; }
 #pend-btn, #job-pend { margin-left: auto; white-space: nowrap; background: none; color: var(--ink); border: 1px solid var(--ink); padding: 11px 14px; cursor: pointer;
   font-family: var(--sans); text-transform: uppercase; letter-spacing: .18em; font-size: .66rem; }
@@ -543,6 +552,15 @@ img.logo { display: block; height: 18px; width: auto; }
 label.clip { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 42px; height: 42px; min-height: 0; padding: 0; margin: 0; border: 1px solid var(--rule); color: var(--ink);
   background: transparent; cursor: pointer; }
 label.clip input { display: none; }
+/* THE MICROPHONE, beside every paperclip (Lance, 10 Dec 2026: "it should show up as like a little microphone on each
+   one of the little chat boxes"). A tap records, a second tap adds the recording to the box as a file. */
+.clipset { display: inline-flex; gap: 8px; flex: none; align-items: center; }
+button.mic { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; width: 42px; height: 42px; min-height: 0; padding: 0; margin: 0; border: 1px solid var(--rule); color: var(--ink);
+  background: transparent; cursor: pointer; border-radius: 0; font: inherit; }
+button.mic.on { width: auto; padding: 0 10px; background: #B3261E; border-color: #B3261E; color: #fff; }
+button.mic em { font-style: normal; font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { button.mic:hover { border-color: var(--ink); } }
+.heard { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
 @media (hover: hover) { label.clip:hover { border-color: var(--ink); } }
 .attrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; } .attrow:empty { display: none; }
 .attrow .px { position: relative; width: 68px; height: 68px; border: 1px solid var(--rule); background: var(--soft) center / cover no-repeat; display: flex; align-items: flex-end; }
@@ -570,7 +588,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261209-122911";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261210-132027";</script>
 </head>
 <body>
 
@@ -594,9 +612,10 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     <div id="chatview" hidden>
       <div class="chat" id="chatlog"></div>
       <form id="ask" hidden>
+        <div id="drive" hidden><b>DRIVING</b><p id="drive-say"></p><button type="button" class="go" id="drive-send">Send now</button><button type="button" id="drive-pause"></button><button type="button" id="drive-off">Stop</button></div>
         <textarea id="ask-text" placeholder="Message Jake" aria-label="Message Jake"></textarea>
         <div class="attrow" data-att-row="chat"></div>
-        <div class="bar"><button class="go" id="ask-btn" type="submit">Send</button><span id="chat-clip"></span><span id="ask-note">Enter sends. Shift+Enter starts a new line.</span><button type="button" id="pend-btn" hidden>Pending</button></div>
+        <div class="bar"><button class="go" id="ask-btn" type="submit">Send</button><span id="chat-clip"></span><button type="button" id="drive-btn" aria-pressed="false" hidden>Driving</button><span id="ask-note">Enter sends. Shift+Enter starts a new line.</span><button type="button" id="pend-btn" hidden>Pending</button></div>
       </form>
     </div>
     <div id="listview">
@@ -2745,6 +2764,61 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var CLIP = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
       '<path d="M20.5 11.5l-8.6 8.6a5.2 5.2 0 0 1-7.4-7.4l9-9a3.5 3.5 0 0 1 5 5l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3"/></svg>';
     function list(key) { return boxes[key] || (boxes[key] = []); }
+    // THE MICROPHONE (Lance, 10 Dec 2026: "Can we add a speech-to-text option for Jake or any one of the bots ... it sends
+    // a recording to the computer, and they can work off of it"). A tap on it records; a second tap adds the recording to
+    // the box like any other file, and it goes with his message. P4 puts it into words when the message is handed to the
+    // team member (core\uploads.py, heard), and the words then show under the recording in the conversation. A draft has
+    // none: its paperclip puts a file ON the email.
+    var MIC = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
+    var rec = null;
+    function canHear() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+    // the kind of recording asked for: the one an iPhone makes anyway (AAC), which is also the one Gemini is sure to take
+    function recType() {
+      var k = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus'], i = 0;
+      try { for (; i < k.length; i++) if (MediaRecorder.isTypeSupported(k[i])) return { mimeType: k[i] }; } catch (e) {}
+      return undefined;
+    }
+    function voiceFile(chunks, type) {
+      type = String(type || 'audio/mp4').split(';')[0];
+      var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+      var name = 'Voice ' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) +
+        (/webm/.test(type) ? '.weba' : /ogg/.test(type) ? '.ogg' : /wav/.test(type) ? '.wav' : '.m4a');
+      var blob = new Blob(chunks, { type: type });
+      try { return new File([blob], name, { type: type }); } catch (e) { blob.name = name; return blob; }
+    }
+    function micIn(key) {
+      var on = rec && rec.key === key, s = on ? Math.floor((Date.now() - rec.t0) / 1000) : 0;
+      return MIC + (on ? '<em>' + Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60) + '</em>' : '');
+    }
+    function micPaint() {
+      [].forEach.call(document.querySelectorAll('button[data-mic]'), function (el) {
+        var key = el.getAttribute('data-mic'), on = !!(rec && rec.key === key);
+        el.className = 'mic' + (on ? ' on' : ''); el.innerHTML = micIn(key);
+        el.setAttribute('aria-label', on ? 'Stop, and add the recording' : 'Record a voice message');
+      });
+    }
+    function micStop() {
+      var r = rec;
+      if (!r) return;
+      rec = null; clearInterval(r.tick);
+      try { r.mr.stop(); } catch (e) { r.stream.getTracks().forEach(function (t) { t.stop(); }); }
+      micPaint();
+    }
+    function micStart(key, proj) {
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var mr = new MediaRecorder(stream, recType()), r = { key: key, mr: mr, stream: stream, chunks: [], t0: Date.now() };
+        mr.ondataavailable = function (e) { if (e.data && e.data.size) r.chunks.push(e.data); };
+        mr.onstop = function () {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          if (r.chunks.length) add(key, proj, [voiceFile(r.chunks, mr.mimeType)]);
+        };
+        if (rec) micStop();
+        rec = r; mr.start(); r.tick = setInterval(micPaint, 500); micPaint();
+      }).catch(function () {
+        list(key).push({ name: 'Voice message', mime: 'audio/mp4', bytes: 0, err: 'this device did not give the page its microphone' }); paint(key);
+      });
+    }
     function e2(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
     function size(n) { return n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
     function tag(name, mime) {
@@ -2869,6 +2943,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     });
     document.addEventListener('click', function (e) {
       var t = e.target, x = t && t.getAttribute ? t.getAttribute('data-att-x') : null;
+      var mb = t && t.closest ? t.closest('button[data-mic]') : null;
+      if (mb) { e.preventDefault(); var mk = mb.getAttribute('data-mic'), was = rec && rec.key === mk; if (rec) micStop(); if (!was) micStart(mk, mb.getAttribute('data-proj')); return; }
       if (x != null) { var l = list(x), it = l[+t.getAttribute('data-i')]; if (it) it.gone = true; l.splice(+t.getAttribute('data-i'), 1); paint(x); return; }
       var v = document.getElementById('attview');
       if (v && (t === v || (t.getAttribute && t.getAttribute('data-att-close') != null))) { v.parentNode.removeChild(v); return; }
@@ -2901,7 +2977,10 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       if (asked[id]) return;
       asked[id] = 1;
       rpc('office_upload_get', { p_token: token, p_id: +id }).then(function (d) {
+        var was = meta[id] || {};
         meta[id] = d && d.ok && d.found ? d : { id: id, name: 'Attachment (not in the record)', mime: '', bytes: 0 };
+        meta[id].at = Date.now(); meta[id].n = (was.n || 0) + 1;
+        [].forEach.call(document.querySelectorAll('[data-heard="' + id + '"]'), function (el) { el.parentNode.removeChild(el); });
         [].forEach.call(document.querySelectorAll('[data-att-open="' + id + '"]'), function (el) { el.outerHTML = one(id); });
       }).catch(function () { delete asked[id]; });
     }
@@ -2910,14 +2989,26 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       if (!m) return '<a class="filechip" href="#" data-att-open="' + id + '"><b>…</b><span>Attachment</span></a>';
       if (isPic(m)) return '<img class="pic" data-att-open="' + id + '" alt="' + e2(m.name || 'A picture you sent') + '" src="' + m.thumb + '">';
       return '<a class="filechip" href="#" data-att-open="' + id + '"' + (m.thumb ? ' style="background-image:url(' + m.thumb + ')"' : '') + '><b>' + e2(tag(m.name, m.mime)) + '</b><span>' + e2(m.name || 'Attachment') +
-        (m.bytes ? ' · ' + size(m.bytes) : '') + '</span></a>';
+        (m.bytes ? ' · ' + size(m.bytes) : '') + '</span></a>' + (m.words ? '<span class="heard" data-heard="' + id + '">' + e2(m.words) + '</span>' : '');
+    }
+    // a recording's words are written a little after it is sent (when the message reaches the team member): looked for
+    // again, a few times, each time the conversation is drawn
+    function again(id) {
+      var m = meta[id];
+      if (m && /^audio\//.test(m.mime || '') && !m.words && (m.n || 0) < 12 && Date.now() - (m.at || 0) > 10000) { delete asked[id]; want(id); }
     }
     var MARK = /\s*\[(?:file|picture):(\d+)\]/g;
     return {
       row: function (key) { return '<div class="attrow" data-att-row="' + e2(key) + '">' + inner(key) + '</div>'; },
       clip: function (key, proj) {
-        return '<label class="clip" title="Attach a file" aria-label="Attach a file">' + CLIP + '<input type="file" multiple data-att="' + e2(key) + '" data-proj="' + e2(proj || 'office') + '"></label>';
+        var clip = '<label class="clip" title="Attach a file" aria-label="Attach a file">' + CLIP + '<input type="file" multiple data-att="' + e2(key) + '" data-proj="' + e2(proj || 'office') + '"></label>';
+        if (/^d:/.test(key) || !canHear()) return clip;
+        var on = !!(rec && rec.key === key);
+        return '<div class="clipset">' + clip + '<button type="button" class="mic' + (on ? ' on' : '') + '" data-mic="' + e2(key) + '" data-proj="' + e2(proj || 'office') + '" title="Record a voice message" aria-label="' +
+          (on ? 'Stop, and add the recording' : 'Record a voice message') + '">' + micIn(key) + '</button></div>';
       },
+      canHear: canHear, voiceFile: voiceFile, recType: recType,
+      up: function (proj, f) { return sendAll({ name: f.name, mime: f.type, bytes: f.size }, proj || 'office', f, '\u0000'); },      // one file sent with no box (the driving switch): the promise of its id
       // his words with a marker for each file in the box; null while one is still going up (the box says so and waits)
       join: function (key, text) {
         var l = list(key);
@@ -2927,7 +3018,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       WAIT: 'A file is still going up. Send again in a moment.',
       done: function (prefix, fn) { hooks.push({ prefix: prefix, fn: fn }); },      // files of boxes whose key starts so are handed to fn(key, file) as each arrives
       clear: function (key) { boxes[key] = []; paint(key); },
-      show: function (h) { return String(h).replace(MARK, function (_m, id) { if (!meta[id]) want(id); return one(id); }); },      // in escaped text: markers become the pictures and files
+      show: function (h) { return String(h).replace(MARK, function (_m, id) { if (!meta[id]) want(id); else again(id); return one(id); }); },      // in escaped text: markers become the pictures and files
       quiet: function (t) { return String(t == null ? '' : t).replace(MARK, ' (attachment)'); }                                   // in one plain line
     };
   })();
@@ -3562,7 +3653,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     };
     drawFoot();
     $('login').hidden = true; $('shell').hidden = false;
-    $('ask').hidden = !CFG;
+    $('ask').hidden = !CFG; DRIVE.paint();
     route();
     if (pending()) watchReplies();
   }
@@ -3584,6 +3675,129 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     }).catch(function () { b.disabled = false; $('ask-note').textContent = 'Could not reach the dashboard. Your words are still here.'; });
   });
   $('pend-btn').addEventListener('click', function () { state.chatPending = !state.chatPending; state.chatStick = true; render(); });
+  // THE DRIVING SWITCH, on Jake's Chat (Lance, 10 Dec 2026: "I like the driving switch so that I can have more
+  // conversational communication with the team ... when I stop talking, it will automatically send"; and: "I tend to
+  // delay my speech a little bit, and so I don't want it to be too quick in terms of when it sends it off").
+  // With it on the page listens. When he has spoken and then been quiet for the pause he chose (4 seconds unless he
+  // changes it: 3, 4, 6 or 8, kept on the device), what he said goes to Jake as a recording, with a tone so he knows
+  // without looking. Jake's answer is read out loud, and the page listens again. "Send now" sends at once; a knock or a
+  // cough (under half a second of sound) is never sent. Listening stops while an answer is being read, so Jake is not
+  // recorded answering. The page must stay on the screen: a phone gives a page in the background no microphone, so the
+  // switch turns itself off when the page is put away.
+  var DRIVE = (function () {
+    var on = false, stream = null, ctx = null, an = null, buf = null, loop = null, mr = null, chunks = [], lock = null;
+    var heard = false, voiced = 0, run = 0, lastVoice = 0, recAt = 0, floor = 0.01, speaking = false, spokeAt = 0, sending = 0, waitFor = {}, queue = [], note = '';
+    var PAUSES = [3, 4, 6, 8], pause = 4;
+    try { pause = +(localStorage.getItem('p4-drive-pause') || 4) || 4; } catch (e) {}
+    function paint() {
+      var b = $('drive-btn'), box = $('drive'), now = Date.now(), quiet = heard ? (now - lastVoice) / 1000 : 0, waits = Object.keys(waitFor).length;
+      b.hidden = !CFG || !ATT.canHear() || !window.speechSynthesis; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      box.hidden = !on && !note;
+      $('drive-pause').textContent = 'Pause ' + pause + ' sec';
+      $('drive-send').hidden = $('drive-pause').hidden = $('drive-off').hidden = !on;
+      box.className = on && heard && !speaking ? 'hot' : '';
+      $('drive-say').textContent = !on ? note : speaking ? 'Jake is answering.' : heard ? (quiet > 1 ? 'Sending in ' + Math.max(1, Math.ceil(pause - quiet)) + '. Keep talking to go on.' : 'Hearing you.')
+        : sending ? 'Sending.' : waits ? 'Sent. Waiting for Jake. Go on talking if there is more.' : 'Listening. Just talk. It sends when you stop for ' + pause + ' seconds.';
+    }
+    function level() {
+      an.getFloatTimeDomainData(buf);
+      for (var s = 0, i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+      return Math.sqrt(s / buf.length);
+    }
+    function drop() { var m = mr; mr = null; if (m) { m.ondataavailable = null; m.onstop = null; try { m.stop(); } catch (e) {} } }
+    function fresh() {                      // a new recording: what was in the old one is let go
+      drop(); chunks = []; heard = false; voiced = 0; run = 0; recAt = Date.now();
+      var c = chunks;
+      try { mr = new MediaRecorder(stream, ATT.recType()); mr.ondataavailable = function (e) { if (e.data && e.data.size) c.push(e.data); }; mr.start(); } catch (e) { off('The microphone stopped.'); }
+    }
+    function tone(hz) {
+      try { var o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = hz; g.gain.value = .12; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + .14); } catch (e) {}
+    }
+    function send() {
+      var m = mr, c = chunks;
+      if (!m) return;
+      if (voiced < 5) { fresh(); return; }
+      mr = null; heard = false; sending++; tone(880);
+      m.onstop = function () {
+        var f = ATT.voiceFile(c, m.mimeType);
+        ATT.up('office', f).then(function (id) { return rpc('office_tell', { p_token: token, p_proj: 'office', p_text: '[file:' + id + ']' }); }).then(function (d) {
+          sending--;
+          if (d && d.ok && d.saved) { SAID.unshift(d.instruction); waitFor[d.instruction.id] = Date.now(); watchReplies(); render(); }
+          else queue.push('That one did not send.');
+          paint();
+        }).catch(function () { sending--; queue.push('That one did not send. I could not reach the dashboard.'); paint(); });
+      };
+      try { m.stop(); } catch (e) { sending--; }
+      fresh();
+    }
+    function plain(t) {
+      t = ATT.quiet(t).replace(/https?:\/\/\S+/g, ' a link ').replace(/[*_#`>|~]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (t.length > 1600) t = t.slice(0, 1600).replace(/\S*$/, '') + '. The rest is on the screen.';
+      return t;
+    }
+    function say(t) {
+      speaking = true; spokeAt = Date.now(); drop();
+      try {
+        window.speechSynthesis.cancel();
+        (t.match(/[^.!?\n]+[.!?]*\s*/g) || [t]).forEach(function (s) { if (s.trim()) window.speechSynthesis.speak(new SpeechSynthesisUtterance(s.trim())); });
+      } catch (e) { speaking = false; }
+      paint();
+    }
+    function tick() {
+      if (!on) return;
+      var now = Date.now(), ss = window.speechSynthesis;
+      if (speaking) {                      // the phone does not always say when it has finished: it is asked
+        if (now - spokeAt > 1200 && !ss.speaking && !ss.pending) { speaking = false; fresh(); }
+        paint(); return;
+      }
+      Object.keys(waitFor).forEach(function (id) {
+        var x = SAID.filter(function (s) { return String(s.id) === String(id); })[0];
+        if (x && x.reply) { queue.push(plain(x.reply) || 'Jake answered. It is on the screen.'); delete waitFor[id]; }
+        else if (now - waitFor[id] > 10 * 60 * 1000) { queue.push('Jake has not answered that one yet. It will be on the screen.'); delete waitFor[id]; }
+      });
+      if (!mr) fresh();
+      var v = level(), loud = v > Math.max(.012, floor * 2.8);
+      floor = loud ? floor * .9992 + v * .0008 : floor * .95 + v * .05;      // the road is learned; his voice is not taken for it
+      run = loud ? run + 1 : 0;
+      if (run >= 2) { voiced++; lastVoice = now; if (!heard) heard = true; }
+      if (heard && now - lastVoice > pause * 1000) send();
+      else if (heard && now - recAt > 5 * 60 * 1000) send();
+      else if (!heard && now - recAt > 20000) fresh();
+      if (!heard && queue.length) say(queue.shift());
+      paint();
+    }
+    function off(why) {
+      on = false; note = why || ''; clearInterval(loop); loop = null; drop();
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+      if (ctx) { try { ctx.close(); } catch (e) {} }
+      if (lock) { try { lock.release(); } catch (e) {} }
+      stream = ctx = an = lock = null; speaking = false; heard = false; queue = []; waitFor = {};
+      paint();
+    }
+    function start() {
+      note = '';
+      try { window.speechSynthesis.cancel(); window.speechSynthesis.speak(new SpeechSynthesisUtterance('Driving is on. Go ahead.')); } catch (e) {}      // said on his tap, which is what lets a phone speak later by itself
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (s) {
+        stream = s; ctx = new (window.AudioContext || window.webkitAudioContext)();
+        an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(s).connect(an); buf = new Float32Array(an.fftSize);
+        if (ctx.state === 'suspended') ctx.resume();
+        on = true; speaking = true; spokeAt = Date.now(); floor = .01;
+        if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {});      // the screen stays on
+        loop = setInterval(tick, 100); paint();
+      }).catch(function () { off('This device did not give the page its microphone.'); });
+    }
+    $('drive-btn').addEventListener('click', function () { if (on) off(); else start(); });
+    $('drive-off').addEventListener('click', function () { off(); });
+    $('drive-send').addEventListener('click', function () { if (speaking) { try { window.speechSynthesis.cancel(); } catch (e) {} return; } if (heard) { voiced = Math.max(voiced, 5); send(); paint(); } });
+    $('drive-pause').addEventListener('click', function () {
+      pause = PAUSES[(PAUSES.indexOf(pause) + 1) % PAUSES.length];
+      try { localStorage.setItem('p4-drive-pause', pause); } catch (e) {}
+      paint();
+    });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && on) off('Driving turned off when the page was put away. Tap Driving to go on.'); });
+    return { paint: paint };
+  })();
   $('ask-text').addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('ask').dispatchEvent(new Event('submit', { cancelable: true })); }
   });
