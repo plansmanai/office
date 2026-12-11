@@ -497,7 +497,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261211-085744";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261211-101348";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -1086,6 +1086,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
           else if (x.body !== s.body || x.created_at !== s.created) delete SAID[k];
         });
         got.sort(function (a, b) { return a.id - b.id; });
+        LOOKS = (d.waiting || []).filter(function (x) { return x.proj_no === NO && x.who === WHO && String(x.key).indexOf('sheet:') === 0; });
         DR = got; draw();
         ['drew', 'cora'].forEach(function (w) {              // what the other one (and this one) has waiting on him, on the bar
           var n = (d.waiting || []).filter(function (x) { return x.proj_no === NO && x.who === w; }).length +
@@ -1320,9 +1321,17 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   }
   // PENDING: every box in this conversation that still has buttons (a question, a request to submit, a login, a draft).
   // The button counts them and each tap brings the next one into view, the oldest first, round and round.
-  var PN = -1;
+  // AND EVERYTHING ELSE THE BAR COUNTS (Lance, 11 Dec 2026, with a 1 on Cora's name and no Pending button: "there are
+  // notifications that I can't clear. I don't have a pending button to jump to what Cora is supposedly waiting on").
+  // The number on a name counts what the record says is waiting; Pending counted only boxes with buttons in the
+  // conversation, so a sheet or a document shown for him to look at was counted above and could not be reached here.
+  // LOOKS is those (the record's own list, the same one the number is made from); a tap on one opens it, with its
+  // answer box, and opening it is what takes it off.
+  var PN = -1, LOOKS = [];
+  function lookSheet(x) { var t = String(x.key).split(':').slice(2).join(':'); return t === 'other' ? 'Other' : t; }
   function pendBoxes() {
     var out = [];
+    LOOKS.forEach(function (x) { out.push({ look: lookSheet(x) }); });
     Array.prototype.forEach.call($('said').querySelectorAll('.acts'), function (a) {
       if (!a.querySelector('button')) return;
       var e = a.closest('.msg') || a.parentNode;
@@ -1336,6 +1345,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (!all.length) return;
     PN = (PN + 1) % all.length;
     var e = all[PN];
+    if (e.look) { PN = -1; LOOKS = LOOKS.filter(function (x) { return lookSheet(x) !== e.look; }); pendDraw(); openCurrent(e.look); return; }
     END = false; endSet = Date.now();
     b.scrollTop += e.getBoundingClientRect().top - b.getBoundingClientRect().top - 44;
     e.classList.add('pendhit');
@@ -2329,9 +2339,16 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       // the sheet's history, to look at, with no box. So when it is the NEWEST thing the team has shown of that sheet,
       // the link opens the sheet itself, as last plotted, with the box, Looks right and Send markup; an older one still
       // opens as history, and says where to answer.
-      var id = +a.getAttribute('data-sheet'), me = SH.list.filter(function (c) { return c.id === id; })[0], sheet = me ? (me.sheet || 'Other') : null;
-      var newest = sheet ? Math.max.apply(null, SH.list.filter(function (c) { return (c.sheet || 'Other') === sheet && c.note !== 'The whole sheet as last plotted.'; }).map(function (c) { return c.id; })) : -1;
-      if (a.classList.contains('open') && sheet && id === newest) openCurrent(sheet); else openSheet(id);
+      var id = +a.getAttribute('data-sheet'), isOpen = a.classList.contains('open');
+      var go = function () {
+        var me = (SH.list || []).filter(function (c) { return c.id === id; })[0], sheet = me ? (me.sheet || 'Other') : null;
+        var newest = sheet ? Math.max.apply(null, SH.list.filter(function (c) { return (c.sheet || 'Other') === sheet && c.note !== 'The whole sheet as last plotted.'; }).map(function (c) { return c.id; })) : -1;
+        if (isOpen && sheet && id === newest) openCurrent(sheet); else openSheet(id);
+      };
+      // Cora's window keeps no list of check-ins (her middle tab is Documents), so the link always opened a page of
+      // history there, and looking at history takes nothing off: get the list first, then decide the same way
+      if ((SH.list || []).some(function (c) { return c.id === id; })) go();
+      else rpc('office_drew_checkins', { p_token: token, p_proj: NO, p_who: WHO }).then(function (d) { if (d && d.ok) SH.list = d.checkins || []; go(); }).catch(go);
     }
   });
   setInterval(function () { if (sheetsShowing() && !SH.open && !DOC.open) loadSheets(); }, 10000);
