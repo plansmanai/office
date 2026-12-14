@@ -157,7 +157,7 @@ form.edit { padding: 0 0 6px; }
 form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 16px; }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261211-101348";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261214-130128";</script>
 </head>
 <body>
 <div id="gate" hidden></div>
@@ -197,6 +197,7 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
       return d;
     });
   }
+  var READ = '';
   var main = $('main'), MAP = null, F = {}, KIDS = {}, RULES = {}, PAGE = null, seq = 0, CUR = '', SEC = {}, EDIT = null;
   var WHO = { everyone: 'Everyone', jake: 'Jake', drew: 'Drew', cora: 'Cora' };
   function names(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
@@ -245,9 +246,13 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
         '<div class="bar"><button class="go" type="submit">Save</button><button class="text" type="button" id="pw-cancel">Cancel</button></div>' +
         '<span class="muted" id="pw-msg" role="status">' + esc(pw.msg || 'A few words strung together is strong and easy to remember.') + '</span></form>'
       : (pw.msg ? '<p class="muted">' + esc(pw.msg) + '</p>' : '') + '<button class="text" type="button" id="pw">Change password</button>') + '</div>';
+    // WHEN THE SHEETS WERE LAST READ lives here, not at the top of every page (Lance, 14 Dec 2026: "The sheets read thing isn't super
+    // helpful. That can just live in the admin area if I want to check when it synced last").
+    h += '<h2>The record</h2><div class="set"><p class="muted">' + (READ ? 'Sheets last read ' + esc(READ) + '.' : 'Looking up when the sheets were last read…') + '</p></div>';
     h += '<h2>This device</h2><div class="set"><p class="muted">Signing out here leaves your other devices signed in.</p><button class="text" type="button" id="out">Sign out</button></div>';
     main.innerHTML = h;
     if (!MAP) needMap().then(function () { if (!location.hash.replace('#', '') && !pw.open) showAdmin(); }).catch(function () {});
+    if (!READ) call('office_drafts', {}).then(function (d) { READ = d.read_at || 'not known'; if (!location.hash.replace('#', '') && !pw.open) showAdmin(); }).catch(function () {});
     if (!LG) needLogins().then(function () { if (!location.hash.replace('#', '') && !pw.open) showAdmin(); }).catch(function () {});
   }
 

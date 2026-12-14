@@ -63,6 +63,12 @@ header .brand { display: none; }
 }
 .teambar span, .teambar a { height: 42px; box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; justify-content: center; }
 header .brand a { display: inline-flex; align-items: baseline; }
+/* THE SAME LOGO AS THE DASHBOARD AND ADMIN (Lance, 14 Dec 2026, of the word PLANSMAN typed here: "The PLANSMAN logo isn't consistent
+   throughout P4"). The same rule is in dashboard.html and admin.html. */
+img.logo { display: block; height: 18px; width: auto; }
+/* THE JOB'S NUMBER AND ADDRESS ARE THE WAY TO ANOTHER JOB (the same day: "I'm finding myself tapping on the address to try and go to
+   search to work on another job"): a tap goes to the dashboard's search box. */
+#jobfind { cursor: pointer; }
 /* The line under the job says something only when there is something to say: he is working (and on what), or he is
    not running. "Drew is here" said nothing and took a line of the phone (Lance, 23 Nov 2026: "remove the Drew is
    here"), so while he is simply there the line is gone. On a PC it sits on the live picture, only while he is not there. */
@@ -497,14 +503,14 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261211-101348";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261214-130128";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
 <header id="head" hidden><div class="hin">
-  <div class="brand"><a href="./#projects" aria-label="Plansman: back to the projects"><b>Plansman</b></a><span id="read"></span></div>
+  <div class="brand"><a href="./#projects" aria-label="Plansman: back to the projects"><img class="logo" src="plansman-logo.png" width="1200" height="150" alt="PLANSMAN"></a></div>
   <nav class="teambar" id="teambar" aria-label="The team on this job"><a id="tb-jake" href="./" data-team="1">Jake</a><a id="tb-drew" href="drafting.html" data-team="1">Drew</a><a id="tb-cora" href="permitting.html" data-team="1">Cora</a></nav>
-  <div class="jobrow"><h1><span class="no" id="no"></span><span id="addr"></span></h1>
+  <div class="jobrow"><h1 id="jobfind" role="link" tabindex="0" title="Find another job"><span class="no" id="no"></span><span id="addr"></span></h1>
   <span class="phase" id="phase" hidden></span>
   <span class="status"><i class="dot" id="dot"></i><span id="status">Connecting…</span></span></div>
 </div></header>
@@ -1073,7 +1079,6 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     }).catch(function () {});
     return rpc('office_drafts', { p_token: token }).then(function (d) {
       if (d && d.ok) {
-        if (d.read_at) $('read').textContent = 'Sheets read ' + d.read_at;
         var got = (d.drafts || []).filter(function (x) { return x.proj_no === NO && x.written_by === WHO; }), have = {};
         got.forEach(function (x) { have[x.id] = x; });
         // A draft he dropped or replied to here keeps its quiet line while the page is open, though the list no longer
@@ -1551,6 +1556,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   var HINT = window.matchMedia && window.matchMedia('(hover: none)').matches ? '' : 'Enter sends. Shift+Enter starts a new line.';
   $('note').textContent = HINT;
   window.addEventListener('resize', fitJob);
+  function findJob() { location.href = './#find'; }
+  $('jobfind').addEventListener('click', findJob);
+  $('jobfind').addEventListener('keydown', function (e) { if (e.key === 'Enter') findJob(); });
   if (window.ResizeObserver) { var fitW = 0; new ResizeObserver(function () { var w = $('no').parentNode.clientWidth; if (w !== fitW) { fitW = w; fitJob(); } }).observe($('no').parentNode); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitJob);
   // FULLS: a sheet or document that is open has the whole screen (the phone on its side, or any narrow screen). The same tests as in the styles.
