@@ -616,7 +616,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-204004";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-204341";</script>
 </head>
 <body>
 
@@ -2809,12 +2809,20 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     else if (b.hasAttribute('data-calday')) state.calDay = b.getAttribute('data-calday');
     else if (b.hasAttribute('data-calm')) state.calM = Math.max(0, (state.calM || 0) + (+b.getAttribute('data-calm')));
     else state.calDay = null;
+    keepTab();
     render();
     if (window.innerWidth < 960) window.scrollTo(0, 0); else { try { listBox().scrollTop = 0; } catch (x) {} }
   });
   var PAGES = ['chat', 'projects', 'calendar', 'financials'];        // left to right, the order of the tabs
   function route() {
     var hsh = (location.hash || '#projects').slice(1), prev = state.no;
+    // The page loaded again on a job (he came back from Drew's or Cora's window): the tab he opened the job from, and the
+    // day he had open on the calendar, are put back, so the list beside the job and the way back are where he was
+    // (Lance, 14 Dec 2026: "p4 doesn't show me on the calendar view anymore it just goes to the queue").
+    if (!state.routed && hsh.indexOf('p-') === 0) {
+      try { var tb = JSON.parse(sessionStorage.getItem('p4_tab') || 'null'); } catch (e) { tb = null; }
+      if (tb && PAGES.indexOf(tb.v) > 0) { state.view = state.lastList = tb.v; state.calDay = tb.d || null; state.calM = tb.m || 0; }
+    }
     if (hsh.indexOf('p-') === 0 && BY[hsh.slice(2)]) { state.no = hsh.slice(2); }
     else {
       var before = state.view, wasOpen = !!prev;
@@ -2847,7 +2855,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     }
     if (!state.no && state.view !== 'chat' && (prev || !state.routed || moved)) backToPlace();      // back on the list (or the page just opened on it): where he left it
     state.routed = true;
+    keepTab();
   }
+  function keepTab() { try { sessionStorage.setItem('p4_tab', JSON.stringify({ v: state.lastList || 'projects', d: state.calDay || null, m: state.calM || 0 })); } catch (e) {} }
   // The list's place, per list, kept for the session: the page's own scroll on a phone, the list's on a PC.
   function lastJob() { try { return localStorage.getItem('p4_last_job') || ''; } catch (e) { return ''; } }
   // His place on a job's page, written down when the page is left and good for two hours (the same as in Drew's and Cora's windows)
