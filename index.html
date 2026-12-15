@@ -177,7 +177,7 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; }
 .cal .d.today { background: var(--sand); } .cal .d.today .n { color: var(--blue-ink); font-weight: 700; }
 .cal .d.past { cursor: default; } .cal .d.past .n { opacity: .45; }
 .cal .d i { font-style: normal; font-size: 11.5px; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; max-width: 100%; overflow: hidden; }
-.cal .d i.o { font-weight: 700; } .cal .d i.x { color: var(--muted); } .cal .d i.m { color: var(--muted); font-size: 11px; }
+.cal .d i.o { font-weight: 700; } .cal .d i.x { color: var(--muted); } .cal .d i.m { color: var(--muted); font-size: 11px; } .cal .d i.l { color: var(--long); }
 .cal-key { margin-top: 10px; color: var(--muted); font-size: 12.5px; } .cal-key b { color: var(--ink); }
 button.cal-back { margin-top: 18px; padding: 9px 12px; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
 h2 { margin: 30px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--ink); }
@@ -615,7 +615,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-182715";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-183342";</script>
 </head>
 <body>
 
@@ -2751,8 +2751,10 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (key === 'behind') return calDated().filter(function (p) { return p.days < 0 && p.court === 'ours'; }).sort(byDays);
     if (key === 'notback') return calDated().filter(function (p) { return p.days < 0 && p.court !== 'ours'; }).sort(byDays);
     var t = calToday();
+    // WHAT IS PAST DUE SITS ON TODAY (Lance, 14 Dec 2026, of the "behind" button above the month: "it should push anything past due to
+    // the current date so that I can see what I'm behind on"): due today first, then what is behind, longest first.
     return calDated().filter(function (p) { if (p.days < 0) return false; var d = new Date(t); d.setDate(d.getDate() + p.days); return calIso(d) === key; })
-      .sort(function (a, b) { return (a.court === 'ours' ? 0 : 1) - (b.court === 'ours' ? 0 : 1); });
+      .sort(function (a, b) { return (a.court === 'ours' ? 0 : 1) - (b.court === 'ours' ? 0 : 1); }).concat(key === calIso(t) ? calOn('behind') : []);
   }
   function calRow(p) {
     var ns = openNeeds(p), ours = p.court === 'ours', w = oursWhen(p);
@@ -2767,6 +2769,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       if (day === 'behind') title = 'Behind';
       else if (day === 'notback') title = 'Expected, not back';
       else { var d = new Date(day + 'T12:00:00'); title = (day === calIso(t) ? 'Today, ' : '') + CAL_D[d.getDay()] + ' ' + d.getDate() + ' ' + CAL_M[d.getMonth()]; }
+      if (day === calIso(t)) {                             // today is two lists: what is due today, and what is behind
+        var due = list.filter(function (p) { return p.days >= 0; }), beh = list.filter(function (p) { return p.days < 0; });
+        return '<button type="button" class="cal-back" data-calback="1">‹ ' + esc(back) + '</button>' +
+          section(title, 'Dated today.', due.map(calRow)).replace('Nothing here.', 'Nothing is dated today.') +
+          (beh.length ? section('Behind', 'In our court and past its date. Longest first.', beh.map(calRow)) : '');
+      }
       return '<button type="button" class="cal-back" data-calback="1">‹ ' + esc(back) + '</button>' +
         section(title, day === 'behind' ? 'In our court and past its date. Longest first.' : day === 'notback' ? 'With the client or at the city, past the date an answer was expected.' : '', list.map(calRow))
           .replace('Nothing here.', 'Nothing is dated this day.');
@@ -2774,7 +2782,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var m = state.calM || 0, first = new Date(t.getFullYear(), t.getMonth() + m, 1, 12), days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
     var by = {};
     calDated().forEach(function (p) { if (p.days < 0) return; var d = new Date(t); d.setDate(d.getDate() + p.days); var k = calIso(d); (by[k] = by[k] || []).push(p); });
-    var nb = calOn('behind').length, nx = calOn('notback').length, h = '';
+    var late = calOn('behind'), nb = 0, nx = calOn('notback').length, h = '';
+    if (late.length) by[calIso(t)] = (by[calIso(t)] || []).concat(late);
     h += '<div class="cal-head"><button type="button" data-calm="-1" aria-label="The month before"' + (m <= 0 ? ' disabled' : '') + '>‹</button><b>' + CAL_M[first.getMonth()] + ' ' + first.getFullYear() +
          '</b><button type="button" data-calm="1" aria-label="The next month">›</button></div>';
     if (nb || nx) h += '<div class="cal-over">' + (nb ? '<button type="button" class="r" data-calday="behind"><b>' + nb + '</b>behind</button>' : '') +
@@ -2782,15 +2791,15 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     h += '<div class="cal">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(function (x) { return '<span class="wd">' + x + '</span>'; }).join('');
     for (var i = 0; i < first.getDay(); i++) h += '<span class="d blank"></span>';
     for (var n = 1; n <= days; n++) {
-      var k = calIso(new Date(first.getFullYear(), first.getMonth(), n, 12)), js = (by[k] || []).slice().sort(function (a, b) { return (a.court === 'ours' ? 0 : 1) - (b.court === 'ours' ? 0 : 1); });
+      var k = calIso(new Date(first.getFullYear(), first.getMonth(), n, 12)), js = (by[k] || []).slice().sort(function (a, b) { return (a.days < 0 ? 2 : a.court === 'ours' ? 0 : 1) - (b.days < 0 ? 2 : b.court === 'ours' ? 0 : 1); });
       var past = k < calIso(t), show = js.slice(0, js.length > 3 ? 2 : 3);
       h += '<button type="button" class="d' + (k === calIso(t) ? ' today' : '') + (past ? ' past' : '') + '"' + (past ? ' disabled' : ' data-calday="' + k + '"') +
            ' aria-label="' + n + ' ' + CAL_M[first.getMonth()] + (js.length ? ', ' + js.length + (js.length === 1 ? ' job' : ' jobs') : '') + '"><span class="n">' + n + '</span>' +
-           show.map(function (p) { return '<i class="' + (p.court === 'ours' ? 'o' : 'x') + '">' + esc(p.no) + '</i>'; }).join('') +
-           (js.length > show.length ? '<i class="m">+' + (js.length - show.length) + ' more</i>' : '') + '</button>';
+           show.map(function (p) { return '<i class="' + (p.days < 0 ? 'o l' : p.court === 'ours' ? 'o' : 'x') + '">' + esc(p.no) + '</i>'; }).join('') +
+           (js.length > show.length ? '<i class="m' + (js.slice(show.length).some(function (p) { return p.days < 0; }) ? ' l' : '') + '">+' + (js.length - show.length) + '</i>' : '') + '</button>';
     }
     for (var e = (first.getDay() + days) % 7; e && e < 7; e++) h += '<span class="d blank"></span>';
-    return h + '</div><p class="cal-key"><b>Bold</b> is ours to meet. Grey is when a client or a city was expected. Tap a day.</p>';
+    return h + '</div><p class="cal-key"><b>Bold</b> is ours to meet. <b style="color:var(--long)">Red</b> is past due, kept on today. Grey is when a client or a city was expected. Tap a day.</p>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-calday], [data-calm], [data-calback], #nav-calendar');
