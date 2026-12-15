@@ -521,6 +521,7 @@ textarea.ruletext { display: block; width: 100%; min-height: 3em; padding: 6px 8
 @media (min-width: 720px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .facts.f5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 /* five facts: Type, Client, Phase, Due date, Balance due. On a phone two above three. */
 @media (max-width: 719px) { .facts.f5 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .facts.f5 .fact { grid-column: span 2; } .facts.f5 .fact:nth-child(-n+2) { grid-column: span 3; } }
+.cal-rest { display: block; width: 100%; margin: 14px 0 0; padding: 11px 14px; text-align: left; background: none; border: 1px solid var(--rule); color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
 /* what is needed of him on the job, written out, under the header */
 .needsay { padding: 12px 14px 13px; border: 1px solid var(--ink); border-top: 0; }
 .needsay .k { font-size: .56rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
@@ -628,7 +629,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-212741";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-221327";</script>
 </head>
 <body>
 
@@ -2800,6 +2801,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   function calDated() { return P.filter(function (p) { return p.days != null && p.court !== 'done'; }); }
   function calOn(key) {
     if (key === 'behind') return calDated().filter(function (p) { return p.days < 0 && p.court === 'ours'; }).sort(byDays);
+    if (key === 'rest') return calDated().filter(function (p) { return p.days <= 0 && p.court === 'ours' && !openNeeds(p).length; }).sort(byDays);
     if (key === 'notback') return calDated().filter(function (p) { return p.days < 0 && p.court !== 'ours'; }).sort(byDays);
     var t = calToday();
     // WHAT IS PAST DUE SITS ON TODAY (Lance, 14 Dec 2026, of the "behind" button above the month: "it should push anything past due to
@@ -2822,6 +2824,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (day) {
       var list = calOn(day), title, back = CAL_M[new Date(t.getFullYear(), t.getMonth() + (state.calM || 0), 1).getMonth()];
       if (day === 'behind') title = 'Behind';
+      else if (day === 'rest') title = 'Nothing in front of you yet';
       else if (day === 'notback') title = 'Expected, not back';
       else { var d = new Date(day + 'T12:00:00'); title = (day === calIso(t) ? 'Today, ' : '') + CAL_D[d.getDay()] + ' ' + d.getDate() + ' ' + CAL_M[d.getMonth()]; }
       if (day === calIso(t)) {
@@ -2832,11 +2835,13 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         var due = list.filter(function (p) { return p.days >= 0 && !has[p.no]; }), beh = list.filter(function (p) { return p.days < 0 && !has[p.no]; });
         return '<button type="button" class="cal-back" data-calback="1">‹ ' + esc(back) + '</button>' +
           section(title, 'Needs you. Longest wait first.', nj.map(calRow)).replace('Nothing here.', 'Nothing is waiting on you.') +
-          (due.length ? section('Dated today', 'Nothing in them is in front of you.', due.map(calRow)) : '') +
-          (beh.length ? section('Past its date', 'In our court, with nothing in front of you yet. Jake is finding the next step of each.', beh.map(calRow)) : '');
+          // ONLY WHAT WAITS ON HIM IS LISTED (Lance, 14 Dec 2026: "P4 should only be listing things that are waiting on me"). A job in
+          // our court with nothing in front of him yet is Jake's to find the next step of: one quiet line, which opens them.
+          (due.length + beh.length ? '<button type="button" class="cal-rest" data-calday="rest">' + (due.length + beh.length) + (due.length + beh.length === 1 ? ' job' : ' jobs') +
+            ' in our court with nothing in front of you yet. Jake is finding the next step of each.</button>' : '');
       }
       return '<button type="button" class="cal-back" data-calback="1">‹ ' + esc(back) + '</button>' +
-        section(title, day === 'behind' ? 'In our court and past its date. Longest first.' : day === 'notback' ? 'With the client or at the city, past the date an answer was expected.' : '', list.map(calRow))
+        section(title, day === 'behind' ? 'In our court and past its date. Longest first.' : day === 'rest' ? 'In our court, at or past its date. Jake is finding the next step of each.' : day === 'notback' ? 'With the client or at the city, past the date an answer was expected.' : '', list.map(calRow))
           .replace('Nothing here.', 'Nothing is dated this day.');
     }
     var m = state.calM || 0, first = new Date(t.getFullYear(), t.getMonth() + m, 1, 12), days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -2846,7 +2851,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (late.length) by[calIso(t)] = (by[calIso(t)] || []).concat(late);
     if (m === 0) {                                         // today's square: what is in front of him first, then the dates
       var njs = calNeed(), seen = {}; njs.forEach(function (p) { seen[p.no] = 1; });
-      by[calIso(t)] = njs.concat((by[calIso(t)] || []).filter(function (p) { return !seen[p.no]; }));
+      by[calIso(t)] = njs;
       var NEEDY = seen;
     }
     h += '<div class="cal-head"><button type="button" data-calm="-1" aria-label="The month before"' + (m <= 0 ? ' disabled' : '') + '>‹</button><b>' + CAL_M[first.getMonth()] + ' ' + first.getFullYear() +
@@ -2865,7 +2870,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
            (js.length > show.length ? '<i class="m' + (js.slice(show.length).some(function (p) { return p.days < 0 && !(isT && NEEDY && NEEDY[p.no]); }) ? ' l' : '') + '">+' + (js.length - show.length) + '</i>' : '') + '</button>';
     }
     for (var e = (first.getDay() + days) % 7; e && e < 7; e++) h += '<span class="d blank"></span>';
-    return h + '</div><p class="cal-key">Today is everything waiting on you, then the dates. <b>Bold</b> is ours to meet. <b style="color:var(--long)">Red</b> is past its date with nothing in front of you yet. Grey is when a client or a city was expected. Tap a day.</p>';
+    return h + '</div><p class="cal-key">Today is everything waiting on you. <b>Bold</b> on a later day is a date of ours to meet. Grey is when a client or a city was expected. Tap a day.</p>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-calday], [data-calm], [data-calback], #nav-calendar');
