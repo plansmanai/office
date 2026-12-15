@@ -345,6 +345,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 #s-wrap { position: absolute; left: 0; top: 0; width: 100%; transform-origin: 0 0; will-change: transform; } #s-img { display: block; width: 100%; height: auto; background: #fff; }
 #s-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 #s-canvas.draw { touch-action: none; cursor: crosshair; }
+#s-canvas.panning, #s-canvas.draw.panning { cursor: grabbing; }
 #s-ink { display: block; width: 100%; height: 100%; pointer-events: none; }
 .sanswer { border-top: 1px solid var(--rule); padding: 10px 14px max(12px, env(safe-area-inset-bottom, 0px)); }
 .sanswer textarea { min-height: 48px; } .sanswer .bar { flex-wrap: wrap; gap: 10px; } .sanswer .bar button { min-height: 40px; }
@@ -503,7 +504,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261215-133711";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261215-143114";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -2253,7 +2254,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     }
     if (spent) return;
     e.preventDefault(); try { sc.setPointerCapture(e.pointerId); } catch (err) {}
-    if (SH.draw || e.pointerType === 'pen') { SH.cur = [frac(e)]; paint(); }
+    // THE MIDDLE MOUSE BUTTON MOVES THE SHEET, IN DRAW OR IN MOVE, as in AutoCAD (Lance, 15 Dec 2026: "The middle mouse button
+    // shouold be used to pan when marking up drews drawings"). The right button neither draws nor moves.
+    var mid = e.pointerType === 'mouse' && e.button === 1;
+    if (e.pointerType === 'mouse' && e.button === 2) return;
+    if (mid) cvs.classList.add('panning');
+    if (!mid && (SH.draw || e.pointerType === 'pen')) { SH.cur = [frac(e)]; paint(); }
     else pan = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: SH.x, sy: SH.y };      // Move: the sheet goes with the finger
   });
   sc.addEventListener('pointermove', function (e) {
@@ -2273,11 +2279,15 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   var endStroke = function (e) {
     delete fingers[e.pointerId];
     if (pan && pan.id === e.pointerId) pan = null;
+    cvs.classList.remove('panning');
     if (gest) { if (!two()) { gest = null; paint(); } }
     else if (SH.cur) { SH.strokes.push(SH.cur); SH.cur = null; paint(); }
     if (!Object.keys(fingers).length) spent = false;     // every finger is up: the next touch may draw again
   };
   sc.addEventListener('pointerup', endStroke); sc.addEventListener('pointercancel', endStroke);
+  // the browser's own middle-button scrolling (the round arrow) and its paste-on-middle-click stay out of the sheet
+  sc.addEventListener('mousedown', function (e) { if (e.button === 1) e.preventDefault(); });
+  sc.addEventListener('auxclick', function (e) { if (e.button === 1) e.preventDefault(); });
   $('s-fit').addEventListener('click', function () { fit(true); });
   $('s-draw').addEventListener('click', function () { SH.draw = !SH.draw; this.setAttribute('aria-pressed', SH.draw ? 'true' : 'false'); this.textContent = SH.draw ? 'Draw' : 'Move'; cvs.classList.toggle('draw', SH.draw); });
   $('s-undo').addEventListener('click', function () { SH.strokes.pop(); paint(); });
