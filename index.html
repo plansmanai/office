@@ -154,6 +154,32 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; }
 /* Admin sits apart, at the right end of the tabs (Lance's drawing, 23 Nov 2026): it is a page of settings (app/admin.html:
    Knowledge, password, sign out), not one of the lists. A new setting goes on that page, not here. */
 #nav-admin { margin-left: auto; }
+/* FIVE TABS ON A NARROW PHONE: Calendar was added between Projects and Financials (Lance, 14 Dec 2026), so the row is drawn tighter */
+@media (max-width: 480px) { .nav { gap: 13px; } .nav a { letter-spacing: .1em; } }
+/* THE CALENDAR (the same day; his words: "have a calendar of the month. Each date should list a project that's due that day. When I tap a
+   date it should open to a view of that day listing each project, its phase, and what needs to be done"). A month of squares, each with
+   the numbers of the jobs dated that day: bold where the date is ours to meet, grey where it is when a client or a city was expected. */
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+.cal-head b { font-weight: 400; letter-spacing: .2em; text-transform: uppercase; font-size: .8rem; }
+.cal-head button, .cal-over button, button.cal-back { appearance: none; -webkit-appearance: none; background: var(--bg); border: 1px solid var(--rule); color: var(--ink); font: inherit; cursor: pointer; border-radius: 0; }
+.cal-head button { width: 44px; height: 38px; font-size: 18px; line-height: 1; }
+.cal-head button[disabled] { opacity: .3; cursor: default; }
+.cal-over { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cal-over button { padding: 9px 12px; font-size: 13px; text-align: left; }
+.cal-over button.r { border-color: var(--long); color: var(--long); }
+.cal-over button b { font-weight: 700; margin-right: 6px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-top: 12px; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
+.cal .wd { text-align: center; font-size: .62rem; letter-spacing: .14em; color: var(--muted); padding: 7px 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.cal .d { appearance: none; -webkit-appearance: none; background: var(--bg); border: 0; border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0; min-height: 78px; padding: 5px 4px 6px;
+          display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; min-width: 0; overflow: hidden; }
+.cal .d.blank { cursor: default; background: var(--soft); }
+.cal .d .n { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cal .d.today { background: var(--sand); } .cal .d.today .n { color: var(--blue-ink); font-weight: 700; }
+.cal .d.past { cursor: default; } .cal .d.past .n { opacity: .45; }
+.cal .d i { font-style: normal; font-size: 11.5px; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; max-width: 100%; overflow: hidden; }
+.cal .d i.o { font-weight: 700; } .cal .d i.x { color: var(--muted); } .cal .d i.m { color: var(--muted); font-size: 11px; }
+.cal-key { margin-top: 10px; color: var(--muted); font-size: 12.5px; } .cal-key b { color: var(--ink); }
+button.cal-back { margin-top: 18px; padding: 9px 12px; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; }
 h2 { margin: 30px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--ink); }
 h2 .n { background: var(--ink); color: var(--on-ink); font-size: .64rem; letter-spacing: .08em; padding: 2px 7px 1px; font-variant-numeric: tabular-nums; }
 h2 small { flex-basis: 100%; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 13px; color: var(--muted); }
@@ -589,7 +615,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-182053";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-182715";</script>
 </head>
 <body>
 
@@ -609,7 +635,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     <div class="brand"><a href="#projects" aria-label="Plansman: back to the projects"><img class="logo" src="plansman-logo.png" width="1200" height="150" alt="PLANSMAN"></a></div>
     <div id="notice" hidden></div>
     <div id="notify" hidden></div>
-    <nav class="nav" aria-label="Views"><a href="#chat" id="nav-chat">Chat<i id="chat-dot" hidden></i></a><a href="#projects" id="nav-projects">Projects</a><a href="#financials" id="nav-financials">Financials</a><a href="admin.html" id="nav-admin">Admin</a></nav>
+    <nav class="nav" aria-label="Views"><a href="#chat" id="nav-chat">Chat<i id="chat-dot" hidden></i></a><a href="#projects" id="nav-projects">Projects</a><a href="#calendar" id="nav-calendar">Calendar</a><a href="#financials" id="nav-financials">Financials</a><a href="admin.html" id="nav-admin">Admin</a></nav>
     <div id="chatview" hidden>
       <div class="chat" id="chatlog"></div>
       <form id="ask" hidden>
@@ -2461,9 +2487,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       var mc = $('more-chat'); if (mc) mc.addEventListener('click', function () { state.chatAll = true; render(); });
     }
     if (!inChat) {
-      $('listbody').innerHTML = state.view === 'financials' ? financials(q) : q ? projects(P.filter(function (p) { return matches(p, q); })) : projectsTab();
+      $('listbody').innerHTML = state.view === 'financials' ? financials(q) : state.view === 'calendar' && !q ? calendar() : q ? projects(P.filter(function (p) { return matches(p, q); })) : projectsTab();
     }
-    ['chat', 'projects', 'financials'].forEach(function (v) { if (state.view === v && (!q || v === 'chat')) $('nav-' + v).setAttribute('aria-current', 'page'); else $('nav-' + v).removeAttribute('aria-current'); });
+    ['chat', 'projects', 'calendar', 'financials'].forEach(function (v) { if (state.view === v && (!q || v === 'chat')) $('nav-' + v).setAttribute('aria-current', 'page'); else $('nav-' + v).removeAttribute('aria-current'); });
     var waiting = chatItems().filter(chatPending).length, pb = $('pend-btn'), dot = $('chat-dot');
     dot.textContent = waiting ? waiting : ''; dot.className = waiting ? 'n' : '';
     dot.setAttribute('aria-label', waiting ? waiting + ' to resolve' : 'new');
@@ -2710,13 +2736,79 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (!t || !state.no) return;
     if ($('q').offsetParent) findFocus(); else location.hash = '#find';
   });
-  var PAGES = ['chat', 'projects', 'financials'];        // left to right, the order of the tabs
+  // THE CALENDAR TAB (Lance, 14 Dec 2026: "I also want to add a calendar feature for projects. Move financial over and add calendar. This
+  // should show starting today's date and have a calendar of the month. Each date should list a project that's due that day. When I tap a
+  // date it should open to a view of that day listing each project, its phase, and what needs to be done. Then if I tap each project it
+  // takes me to the summary of what's waiting to be completed within the job card"). A job's date is the one on its schedule (p.days, from
+  // today). In our court it is ours to meet ("due"); with the client or at the city it is when an answer was expected. Dates already past
+  // are not on a calendar that starts today, so they are two buttons above it: Behind (ours) and Expected, not back (theirs).
+  var CAL_M = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var CAL_D = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function calIso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function calToday() { var d = new Date(); d.setHours(12, 0, 0, 0); return d; }
+  function calDated() { return P.filter(function (p) { return p.days != null && p.court !== 'done'; }); }
+  function calOn(key) {
+    if (key === 'behind') return calDated().filter(function (p) { return p.days < 0 && p.court === 'ours'; }).sort(byDays);
+    if (key === 'notback') return calDated().filter(function (p) { return p.days < 0 && p.court !== 'ours'; }).sort(byDays);
+    var t = calToday();
+    return calDated().filter(function (p) { if (p.days < 0) return false; var d = new Date(t); d.setDate(d.getDate() + p.days); return calIso(d) === key; })
+      .sort(function (a, b) { return (a.court === 'ours' ? 0 : 1) - (b.court === 'ours' ? 0 : 1); });
+  }
+  function calRow(p) {
+    var ns = openNeeds(p), ours = p.court === 'ours', w = oursWhen(p);
+    var when = ours ? w.t : p.days < 0 ? 'expected ' + ago(-p.days) : p.days === 0 ? 'expected today' : 'expected in ' + p.days + (p.days === 1 ? ' day' : ' days');
+    var what = ns.length ? ns.map(function (n) { return n.summary || n.title; }).join(' · ') : [whoHasWhat(p), p.status].filter(Boolean).join(' · ');
+    return row(p, what, when, ours && w.late, p.phase || 'No phase', ns.length ? (bubsFor(ns) || ' ') : '', ns.length ? worstSev(ns) : (behind(p) ? 'r' : ''));
+  }
+  function calendar() {
+    var t = calToday(), day = state.calDay;
+    if (day) {
+      var list = calOn(day), title, back = CAL_M[new Date(t.getFullYear(), t.getMonth() + (state.calM || 0), 1).getMonth()];
+      if (day === 'behind') title = 'Behind';
+      else if (day === 'notback') title = 'Expected, not back';
+      else { var d = new Date(day + 'T12:00:00'); title = (day === calIso(t) ? 'Today, ' : '') + CAL_D[d.getDay()] + ' ' + d.getDate() + ' ' + CAL_M[d.getMonth()]; }
+      return '<button type="button" class="cal-back" data-calback="1">‹ ' + esc(back) + '</button>' +
+        section(title, day === 'behind' ? 'In our court and past its date. Longest first.' : day === 'notback' ? 'With the client or at the city, past the date an answer was expected.' : '', list.map(calRow))
+          .replace('Nothing here.', 'Nothing is dated this day.');
+    }
+    var m = state.calM || 0, first = new Date(t.getFullYear(), t.getMonth() + m, 1, 12), days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    var by = {};
+    calDated().forEach(function (p) { if (p.days < 0) return; var d = new Date(t); d.setDate(d.getDate() + p.days); var k = calIso(d); (by[k] = by[k] || []).push(p); });
+    var nb = calOn('behind').length, nx = calOn('notback').length, h = '';
+    h += '<div class="cal-head"><button type="button" data-calm="-1" aria-label="The month before"' + (m <= 0 ? ' disabled' : '') + '>‹</button><b>' + CAL_M[first.getMonth()] + ' ' + first.getFullYear() +
+         '</b><button type="button" data-calm="1" aria-label="The next month">›</button></div>';
+    if (nb || nx) h += '<div class="cal-over">' + (nb ? '<button type="button" class="r" data-calday="behind"><b>' + nb + '</b>behind</button>' : '') +
+         (nx ? '<button type="button" data-calday="notback"><b>' + nx + '</b>expected, not back</button>' : '') + '</div>';
+    h += '<div class="cal">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(function (x) { return '<span class="wd">' + x + '</span>'; }).join('');
+    for (var i = 0; i < first.getDay(); i++) h += '<span class="d blank"></span>';
+    for (var n = 1; n <= days; n++) {
+      var k = calIso(new Date(first.getFullYear(), first.getMonth(), n, 12)), js = (by[k] || []).slice().sort(function (a, b) { return (a.court === 'ours' ? 0 : 1) - (b.court === 'ours' ? 0 : 1); });
+      var past = k < calIso(t), show = js.slice(0, js.length > 3 ? 2 : 3);
+      h += '<button type="button" class="d' + (k === calIso(t) ? ' today' : '') + (past ? ' past' : '') + '"' + (past ? ' disabled' : ' data-calday="' + k + '"') +
+           ' aria-label="' + n + ' ' + CAL_M[first.getMonth()] + (js.length ? ', ' + js.length + (js.length === 1 ? ' job' : ' jobs') : '') + '"><span class="n">' + n + '</span>' +
+           show.map(function (p) { return '<i class="' + (p.court === 'ours' ? 'o' : 'x') + '">' + esc(p.no) + '</i>'; }).join('') +
+           (js.length > show.length ? '<i class="m">+' + (js.length - show.length) + ' more</i>' : '') + '</button>';
+    }
+    for (var e = (first.getDay() + days) % 7; e && e < 7; e++) h += '<span class="d blank"></span>';
+    return h + '</div><p class="cal-key"><b>Bold</b> is ours to meet. Grey is when a client or a city was expected. Tap a day.</p>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-calday], [data-calm], [data-calback], #nav-calendar');
+    if (!b) return;
+    if (b.id === 'nav-calendar') { if (state.view !== 'calendar' || location.hash !== '#calendar') { state.calDay = null; return; } state.calDay = null; state.calM = 0; }
+    else if (b.hasAttribute('data-calday')) state.calDay = b.getAttribute('data-calday');
+    else if (b.hasAttribute('data-calm')) state.calM = Math.max(0, (state.calM || 0) + (+b.getAttribute('data-calm')));
+    else state.calDay = null;
+    render();
+    if (window.innerWidth < 960) window.scrollTo(0, 0); else { try { listBox().scrollTop = 0; } catch (x) {} }
+  });
+  var PAGES = ['chat', 'projects', 'calendar', 'financials'];        // left to right, the order of the tabs
   function route() {
     var hsh = (location.hash || '#projects').slice(1), prev = state.no;
     if (hsh.indexOf('p-') === 0 && BY[hsh.slice(2)]) { state.no = hsh.slice(2); }
     else {
       var before = state.view, wasOpen = !!prev;
-      state.no = null; state.view = hsh === 'financials' ? 'financials' : hsh === 'chat' ? 'chat' : 'projects';      // an old link to #queue lands on Projects
+      state.no = null; state.view = hsh === 'financials' ? 'financials' : hsh === 'calendar' ? 'calendar' : hsh === 'chat' ? 'chat' : 'projects';      // an old link to #queue lands on Projects
       if (state.view !== 'chat') state.lastList = state.view; else state.chatStick = true;
       if (!wasOpen && before !== state.view) {
         if (before !== 'chat' && state.routed) keepPlace(before);      // each list keeps its own place while he is on another page
