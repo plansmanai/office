@@ -589,7 +589,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-130128";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-182053";</script>
 </head>
 <body>
 
@@ -3957,5 +3957,56 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 })();
 </script>
 
+<script>
+/* WHERE HE IS ON THE PAGE, NOTED FOR THE REVIEW OF HOW THE WORK FLOWS (Lance, 14 Dec 2026: "some analysis of projects, where I go, how I
+   bounce through"; db/114). ONE copy, put into every page by build.py. It notes: a page or a job opened, a view changed, the page put
+   away and brought back. Nothing he types, nothing he taps beyond that. It reads where he is from the address and the page itself, so a
+   page needs no hook of its own, and it never gets in the way: a note that cannot be sent is dropped. A test's browser is not him and
+   is not noted. */
+(function () {
+  var C = window.OFFICE;
+  if (!C || !window.fetch || (navigator.webdriver && !window.P4_MOVES)) return;
+  var Q = [], last = '', lastAt = 0;
+  function where() {
+    var p = location.pathname, pg = /drafting\.html$/.test(p) ? 'drew' : /permitting\.html$/.test(p) ? 'cora' : /admin\.html$/.test(p) ? 'admin' : 'jake';
+    var h = '', job = '', view = '';
+    try { h = decodeURIComponent((location.hash || '').replace(/^#/, '')); } catch (e) {}
+    if (pg === 'jake') { if (h.indexOf('p-') === 0) job = h.slice(2); else view = h || 'projects'; }
+    else if (pg === 'admin') view = h || 'front';
+    else {
+      job = h.split('!')[0];
+      var m = document.getElementById('main'), s = document.querySelector('.switch [aria-current="true"]');
+      view = window.innerWidth > 860 ? (s ? s.getAttribute('data-stage') : '') : (m ? m.getAttribute('data-show') : '');
+    }
+    return { page: pg, job: job, view: view || '' };
+  }
+  function add(what) {
+    var w = where(), key = what + '|' + w.page + '|' + w.job + '|' + w.view, now = Date.now();
+    if (key === last && now - lastAt < 1500) return;
+    last = key; lastAt = now;
+    Q.push({ t: now, what: what, page: w.page, job: w.job, view: w.view, w: window.innerWidth });
+    if (Q.length >= 40) flush();
+  }
+  function flush(bye) {
+    var t = null; try { t = localStorage.getItem('plansman_office_token'); } catch (e) {}
+    if (!Q.length || !t) return;
+    var b = Q; Q = [];
+    try {
+      fetch(C.url + '/rest/v1/rpc/office_moves_add', { method: 'POST', keepalive: !!bye,
+        headers: { apikey: C.key, Authorization: 'Bearer ' + C.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_token: t, p_moves: b }) }).catch(function () {});
+    } catch (e) {}
+  }
+  window.addEventListener('hashchange', function () { add('open'); });
+  document.addEventListener('visibilitychange', function () { add(document.hidden ? 'hide' : 'show'); if (document.hidden) flush(true); });
+  window.addEventListener('pagehide', function () { flush(true); });
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest && e.target.closest('[data-show], [data-stage]');
+    if (b) setTimeout(function () { add('view'); }, 50);
+  }, true);
+  setTimeout(function () { add('open'); }, 1200);          // once the page has drawn itself and knows its view
+  setInterval(flush, 15000);
+})();
+</script>
 </body>
 </html>
