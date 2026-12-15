@@ -518,7 +518,19 @@ textarea.ruletext { display: block; width: 100%; min-height: 3em; padding: 6px 8
 .rtags .when { order: 4; }
 /* two lines of summary and no sliver of a third: the space below is margin, not padding */
 .row .what { padding: 0; margin: 8px 14px 12px 17px; }
-@media (min-width: 720px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 720px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .facts.f5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* five facts: Type, Client, Phase, Due date, Balance due. On a phone two above three. */
+@media (max-width: 719px) { .facts.f5 { grid-template-columns: repeat(6, minmax(0, 1fr)); } .facts.f5 .fact { grid-column: span 2; } .facts.f5 .fact:nth-child(-n+2) { grid-column: span 3; } }
+/* what is needed of him on the job, written out, under the header */
+.needsay { padding: 12px 14px 13px; border: 1px solid var(--ink); border-top: 0; }
+.needsay .k { font-size: .56rem; letter-spacing: .2em; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+.needsay ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.needsay li { padding: 5px 0 5px 12px; border-left: 3px solid var(--rule); margin-top: 5px; font-size: 15.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.needsay li.sr { border-left-color: var(--long); } .needsay li.sa { border-left-color: var(--oak); } .needsay li.sg { border-left-color: var(--sage); }
+.needsay li .w { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.needsay .none { margin-top: 7px; font-size: 15.5px; color: var(--muted); }
+.needsay .stands { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); line-height: 1.4; }
+.needsay .stands b { font-size: .56rem; letter-spacing: .2em; text-transform: uppercase; margin-right: 6px; }
 /* on a phone the summary is compact, so Needs you and the Jake / Drew / Cora row are reached sooner (Lance, 21 Nov 2026) */
 @media (max-width: 719px) {
   .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 14px; }
@@ -616,7 +628,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-204341";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-211438";</script>
 </head>
 <body>
 
@@ -1732,6 +1744,41 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   }
   function openNeeds(p) { return actionNeeds(p).concat(decisionNeeds(p), questionNeeds(p), draftNeeds(p), ruleNeeds(p), teamNeeds(p), promiseNeeds(p), (p.needs || []).filter(function (n) { return !MARKS[n.key]; })); }
   function wait(n) { return n.days == null ? '' : n.days === 0 ? 'since today' : n.days + (n.days === 1 ? ' day' : ' days'); }
+  // WHAT IS NEEDED OF HIM, IN ONE PLAIN LINE (Lance, 14 Dec 2026: "P4 is not very clear about what is needed ... drew is
+  // waiting for you to review plans. or Cora drafted a permit email that needs your approval ... so i can real quickly see
+  // what I need to do on that job that day"). Made from the thing itself, so it is never out of date: the same line under a
+  // job's header, on its row in the list and on the calendar's day.
+  function needSay(n) {
+    var d, m, to;
+    if (n.kind === 'rule') return 'A rule is waiting for your OK';
+    if (n.kind === 'decision') return askName(n.dec) + ' asks: ' + (n.detail || '');
+    if (n.kind === 'question') return cap(n.agent || 'jake') + ' asks: ' + (n.detail || '');
+    if (n.kind === 'action') return 'Jake wants to change the schedule and is waiting for your OK';
+    if (n.kind === 'draft') {
+      d = n.draft || {}; to = (d.to_names || []).join(', ');
+      return d.channel === 'action' ? cap(d.written_by || 'jake') + ' has ready for your Send: ' + (d.subject || 'something to go out')
+        : cap(d.written_by || 'jake') + ' drafted ' + (d.channel === 'sms' ? 'a text' : 'an email') + (to ? ' to ' + to : '') + ' for your Send';
+    }
+    if (n.kind === 'team') {
+      m = /^(\w+) shows (.+)$/.exec(n.label || '');
+      if (m) return m[1] + ' is waiting on your review of ' + (m[2] === 'something' ? 'what ' + (m[1] === 'Cora' ? 'she' : 'he') + ' made' : m[2]);
+      if (/ asks$/.test(n.label || '')) return n.label + ': ' + (n.detail || n.title || '');
+      return n.title || n.label || '';
+    }
+    if (n.kind === 'promise') return (n.prom && n.prom.owner !== 'lance' ? cap(n.prom.owner) + ' is late on a promise: ' : 'You promised: ') + (n.title || '');
+    if (n.kind === 'email' || n.kind === 'text') return (n.title || '') + (n.detail ? ': ' + n.detail : '');
+    return n.title || n.summary || '';
+  }
+  function needSayAll(ns) { return ns.map(needSay).filter(Boolean).join(' · '); }
+  function needsWritten(p) {
+    var ns = openNeeds(p).slice().sort(function (a, b) { return (b.days == null ? -1 : b.days) - (a.days == null ? -1 : a.days); });
+    var none = p.court === 'client' ? 'Nothing. This job is waiting on the client.' : p.court === 'city' ? 'Nothing. This job is at the city.' :
+      p.court === 'ours' ? 'Nothing is in front of you yet. This job is in our court, so Jake is finding its next step.' : 'Nothing.';
+    return '<div class="needsay"><div class="k">Needs you</div>' +
+      (ns.length ? '<ul>' + ns.map(function (n) { var w = wait(n); return '<li class="s' + (n.days != null ? sev(n) : '') + '">' + esc(needSay(n)) + (w ? ' <span class="w">' + esc(w === 'since today' ? 'today' : w) + '</span>' : '') + '</li>'; }).join('') + '</ul>'
+        : '<div class="none">' + none + '</div>') +
+      (p.status ? '<div class="stands"><b>Where it stands</b> ' + esc(p.status) + '</div>' : '') + '</div>';
+  }
   function longest(ns) { var m = -1; ns.forEach(function (n) { if (n.days != null && n.days > m) m = n.days; }); return m; }
   function whoHasWhat(p) {
     var by = {}, order = [];
@@ -1750,7 +1797,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var needRows = need.map(function (x) {
       var p = x.p;
       var ready = x.ns.some(function (n) { var d = isMsg(n) && draftOn(p, n.key); return d && d.state === 'draft'; });
-      return row(p, x.ns.map(function (n) { return n.summary || n.title; }).concat(ready ? ['Draft ready'] : []).join(' · '), behind(p), !!behind(p), p.phase || 'No phase', bubsFor(x.ns) || ' ', worstSev(x.ns));
+      return row(p, x.ns.map(needSay).filter(Boolean).concat(ready ? ['Draft ready'] : []).join(' · '), behind(p), !!behind(p), p.phase || 'No phase', bubsFor(x.ns) || ' ', worstSev(x.ns));
     });
     // how the list divides by how long things have waited: one bar, three counts
     var cnt = { r: 0, a: 0, g: 0 };
@@ -2010,15 +2057,15 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     h += '<!--BAR--><div class="sheet">';              // Jake / Drew / Cora, pinned at the top of the job (filled in below, once the counts are known)
     var cut = p.address.indexOf(','), street = cut > 0 ? p.address.slice(0, cut) : p.address, city = cut > 0 ? p.address.slice(cut + 1).trim() : '';
     h += '<h1><span class="hno">' + esc(p.no) + '</span>' + esc(street) + '</h1>' + (city ? '<div class="city">' + esc(city) + '</div>' : '');
-    var pb = bubsFor(openNeeds(p)), bal = (p.money || {}).due;
+    var bal = (p.money || {}).due;
     function fact(k, v) { return '<div class="fact"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
-    h += pathBar(p) + '<div class="facts">' +
+    h += pathBar(p) + '<div class="facts f5">' +
       fact('Type', p.type ? esc(p.type) : '<span class="note">Not on record</span>') +
       fact('Client', who(p) ? esc(who(p)) : '<span class="note">Not on record</span>') +
       fact('Phase', phaseTag(p, (p.phase || 'No phase set') + (p.signed ? '' : ' · not signed'))) +
-      fact('Needs you', pb ? '<span class="bubs">' + pb + '</span>' : '<span class="note">Nothing</span>') +
-      fact('Balance due', bal == null ? '<span class="note">Not on record</span>' : usd(bal) || '$0') +
-      fact('Schedule date', p.due ? esc(p.due) + (behind(p) ? ' <span class="late">· ' + esc(behind(p)) + '</span>' : '') : '<span class="note">None</span>') + '</div>';
+      fact('Due date', p.due ? esc(p.due) + (behind(p) ? ' <span class="late">· ' + esc(behind(p)) + '</span>' : '') : '<span class="note">None</span>') +
+      fact('Balance due', bal == null ? '<span class="note">Not on record</span>' : usd(bal) || '$0') + '</div>';
+    h += needsWritten(p);
     h += '<!--TEAM-->';                                   // the Jake / Drew / Cora row and Jake's conversation go here, at the top
 
     // 1. ONE THREAD (Lance, 22 Nov 2026: "make the needs you just part of the messaging area ... have a button to show
@@ -2757,11 +2804,15 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     return calDated().filter(function (p) { if (p.days < 0) return false; var d = new Date(t); d.setDate(d.getDate() + p.days); return calIso(d) === key; })
       .sort(function (a, b) { return (a.court === 'ours' ? 0 : 1) - (b.court === 'ours' ? 0 : 1); }).concat(key === calIso(t) ? calOn('behind') : []);
   }
+  function calNeed() {
+    return P.map(function (p) { return { p: p, w: longest(openNeeds(p)), n: openNeeds(p).length }; }).filter(function (x) { return x.n; })
+      .sort(function (a, b) { return b.w - a.w; }).map(function (x) { return x.p; });
+  }
   function calRow(p) {
     var ns = openNeeds(p), ours = p.court === 'ours', w = oursWhen(p);
     var when = ours ? w.t : p.days < 0 ? 'expected ' + ago(-p.days) : p.days === 0 ? 'expected today' : 'expected in ' + p.days + (p.days === 1 ? ' day' : ' days');
-    var what = ns.length ? ns.map(function (n) { return n.summary || n.title; }).join(' · ') : [whoHasWhat(p), p.status].filter(Boolean).join(' · ');
-    return row(p, what, when, ours && w.late, p.phase || 'No phase', ns.length ? (bubsFor(ns) || ' ') : '', ns.length ? worstSev(ns) : (behind(p) ? 'r' : ''));
+    var what = ns.length ? needSayAll(ns) : [ours ? 'Nothing in front of you yet' : '', p.status].filter(Boolean).join(' · ');
+    return row(p, what, p.days == null ? '' : when, ours && w.late, p.phase || 'No phase', ns.length ? (bubsFor(ns) || ' ') : '', ns.length ? worstSev(ns) : (behind(p) ? 'r' : ''));
   }
   function calendar() {
     var t = calToday(), day = state.calDay;
@@ -2770,11 +2821,16 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       if (day === 'behind') title = 'Behind';
       else if (day === 'notback') title = 'Expected, not back';
       else { var d = new Date(day + 'T12:00:00'); title = (day === calIso(t) ? 'Today, ' : '') + CAL_D[d.getDay()] + ' ' + d.getDate() + ' ' + CAL_M[d.getMonth()]; }
-      if (day === calIso(t)) {                             // today is two lists: what is due today, and what is behind
-        var due = list.filter(function (p) { return p.days >= 0; }), beh = list.filter(function (p) { return p.days < 0; });
+      if (day === calIso(t)) {
+        // TODAY IS WHAT HE HAS TO HANDLE TODAY (Lance, 14 Dec 2026: "In my head that list of due today is anything that needs to
+        // get handled today"): every job with something in front of him, longest wait first, each saying what; then the jobs
+        // dated today and the jobs past their date that have nothing in front of him yet.
+        var nj = calNeed(), has = {}; nj.forEach(function (p) { has[p.no] = 1; });
+        var due = list.filter(function (p) { return p.days >= 0 && !has[p.no]; }), beh = list.filter(function (p) { return p.days < 0 && !has[p.no]; });
         return '<button type="button" class="cal-back" data-calback="1">‹ ' + esc(back) + '</button>' +
-          section(title, 'Dated today.', due.map(calRow)).replace('Nothing here.', 'Nothing is dated today.') +
-          (beh.length ? section('Behind', 'In our court and past its date. Longest first.', beh.map(calRow)) : '');
+          section(title, 'Needs you. Longest wait first.', nj.map(calRow)).replace('Nothing here.', 'Nothing is waiting on you.') +
+          (due.length ? section('Dated today', 'Nothing in them is in front of you.', due.map(calRow)) : '') +
+          (beh.length ? section('Past its date', 'In our court, with nothing in front of you yet. Jake is finding the next step of each.', beh.map(calRow)) : '');
       }
       return '<button type="button" class="cal-back" data-calback="1">‹ ' + esc(back) + '</button>' +
         section(title, day === 'behind' ? 'In our court and past its date. Longest first.' : day === 'notback' ? 'With the client or at the city, past the date an answer was expected.' : '', list.map(calRow))
@@ -2785,6 +2841,11 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     calDated().forEach(function (p) { if (p.days < 0) return; var d = new Date(t); d.setDate(d.getDate() + p.days); var k = calIso(d); (by[k] = by[k] || []).push(p); });
     var late = calOn('behind'), nb = 0, nx = calOn('notback').length, h = '';
     if (late.length) by[calIso(t)] = (by[calIso(t)] || []).concat(late);
+    if (m === 0) {                                         // today's square: what is in front of him first, then the dates
+      var njs = calNeed(), seen = {}; njs.forEach(function (p) { seen[p.no] = 1; });
+      by[calIso(t)] = njs.concat((by[calIso(t)] || []).filter(function (p) { return !seen[p.no]; }));
+      var NEEDY = seen;
+    }
     h += '<div class="cal-head"><button type="button" data-calm="-1" aria-label="The month before"' + (m <= 0 ? ' disabled' : '') + '>‹</button><b>' + CAL_M[first.getMonth()] + ' ' + first.getFullYear() +
          '</b><button type="button" data-calm="1" aria-label="The next month">›</button></div>';
     if (nb || nx) h += '<div class="cal-over">' + (nb ? '<button type="button" class="r" data-calday="behind"><b>' + nb + '</b>behind</button>' : '') +
@@ -2792,15 +2853,16 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     h += '<div class="cal">' + ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(function (x) { return '<span class="wd">' + x + '</span>'; }).join('');
     for (var i = 0; i < first.getDay(); i++) h += '<span class="d blank"></span>';
     for (var n = 1; n <= days; n++) {
-      var k = calIso(new Date(first.getFullYear(), first.getMonth(), n, 12)), js = (by[k] || []).slice().sort(function (a, b) { return (a.days < 0 ? 2 : a.court === 'ours' ? 0 : 1) - (b.days < 0 ? 2 : b.court === 'ours' ? 0 : 1); });
+      var k = calIso(new Date(first.getFullYear(), first.getMonth(), n, 12)), isT = k === calIso(t), rk = function (a) { return isT && NEEDY && NEEDY[a.no] ? -1 : a.days == null ? 1 : a.days < 0 ? 2 : a.court === 'ours' ? 0 : 1; };
+      var js = (by[k] || []).slice(); if (!(isT && NEEDY)) js.sort(function (a, b) { return rk(a) - rk(b); });
       var past = k < calIso(t), show = js.slice(0, js.length > 3 ? 2 : 3);
       h += '<button type="button" class="d' + (k === calIso(t) ? ' today' : '') + (past ? ' past' : '') + '"' + (past ? ' disabled' : ' data-calday="' + k + '"') +
            ' aria-label="' + n + ' ' + CAL_M[first.getMonth()] + (js.length ? ', ' + js.length + (js.length === 1 ? ' job' : ' jobs') : '') + '"><span class="n">' + n + '</span>' +
-           show.map(function (p) { return '<i class="' + (p.days < 0 ? 'o l' : p.court === 'ours' ? 'o' : 'x') + '">' + esc(p.no) + '</i>'; }).join('') +
-           (js.length > show.length ? '<i class="m' + (js.slice(show.length).some(function (p) { return p.days < 0; }) ? ' l' : '') + '">+' + (js.length - show.length) + '</i>' : '') + '</button>';
+           show.map(function (p) { var nd = isT && NEEDY && NEEDY[p.no]; return '<i class="' + (nd ? 'o' : p.days < 0 ? 'o l' : p.court === 'ours' ? 'o' : 'x') + '">' + esc(p.no) + '</i>'; }).join('') +
+           (js.length > show.length ? '<i class="m' + (js.slice(show.length).some(function (p) { return p.days < 0 && !(isT && NEEDY && NEEDY[p.no]); }) ? ' l' : '') + '">+' + (js.length - show.length) + '</i>' : '') + '</button>';
     }
     for (var e = (first.getDay() + days) % 7; e && e < 7; e++) h += '<span class="d blank"></span>';
-    return h + '</div><p class="cal-key"><b>Bold</b> is ours to meet. <b style="color:var(--long)">Red</b> is past due, kept on today. Grey is when a client or a city was expected. Tap a day.</p>';
+    return h + '</div><p class="cal-key">Today is everything waiting on you, then the dates. <b>Bold</b> is ours to meet. <b style="color:var(--long)">Red</b> is past its date with nothing in front of you yet. Grey is when a client or a city was expected. Tap a day.</p>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-calday], [data-calm], [data-calback], #nav-calendar');
