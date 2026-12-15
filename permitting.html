@@ -405,7 +405,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
   form { padding: 8px 12px max(8px, env(safe-area-inset-bottom, 0px)); }
 }
 /* the box he writes in: the words, the paperclip and Send in one row; what he attached and what the page says are under it, only when there
-   is something. A sheet's box has two buttons (Looks right, Send markup), so its row of buttons stays under its words. */
+   is something. A sheet's box has one button (Send markup), so its row of buttons stays under its words. */
 #doc-open .sanswer, #say { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 8px; align-items: end; }
 #doc-open .sanswer > textarea, #say > textarea { grid-column: 1; grid-row: 1; }
 #doc-open .sanswer > .attrow, #say > .attrow { grid-column: 1 / -1; grid-row: 2; }
@@ -503,7 +503,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261214-221327";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261215-133711";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -531,8 +531,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         <div id="s-scroll"><div id="s-wrap"><img id="s-img" alt=""><div id="s-canvas"><svg id="s-ink" preserveAspectRatio="none" aria-hidden="true"><g id="s-g" fill="none" stroke="#DC1E1E" stroke-linecap="round" stroke-linejoin="round"></g></svg></div></div></div>
         <div class="sanswer"><textarea id="s-text" rows="1" placeholder="What to change (optional if your marks say it)"></textarea>
           <div class="attrow" data-att-row="sheet"></div>
-          <!-- the box standard: the black button takes it (Looks right, when he was asked to look) and comes first; his markup is the reply -->
-          <div class="bar"><button class="go" type="button" id="s-ok">Looks right</button><button class="sec" type="button" id="s-send">Send markup</button><span id="sheet-clip"></span><span id="s-msg"></span></div></div>
+          <!-- one button, black: Send markup. "Looks right" was taken out on his word (15 Dec 2026: "Remove the looks good button. I don't need that. Just make the send markups button black"); opening the sheet is what settles a check-in -->
+          <div class="bar"><button class="go" type="button" id="s-send">Send markup</button><span id="sheet-clip"></span><span id="s-msg"></span></div></div>
         <div id="s-foot"><div id="s-note"></div><div id="s-hist"></div></div>
       </div>
       <div id="doc-open" hidden>
@@ -2207,12 +2207,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       $('s-note').innerHTML = listy(esc((d.says ? T.name + ', ' + stamp(d.says.at) + ': ' + d.says.title + (d.says.note ? '. ' + d.says.note : '') : '') +
         (d.plotted ? (d.says ? ' ' : '') + '(Plotted ' + stamp(d.plotted) + '.)' : '')), '\n');
       $('s-text').value = '';
-      document.querySelector('#sheet-open .sanswer').hidden = false; $('s-ok').hidden = !d.says; document.querySelector('#sheet-open .sbar .tools').hidden = false;
+      document.querySelector('#sheet-open .sanswer').hidden = false; document.querySelector('#sheet-open .sbar .tools').hidden = false;
       $('s-img').onload = function () { fit(true); };
       $('s-img').src = 'data:' + (d.mime || 'image/jpeg') + ';base64,' + d.image;
     }).catch(function () { $('s-title').textContent = 'Could not open it.'; });
   }
-  function closeSheet() { lifted(); clearTimeout(SH.wait); SH.tries = 0; $('s-ok').hidden = false; document.querySelector('#sheet-open .sanswer').hidden = false; document.querySelector('#sheet-open .sbar .tools').hidden = false; SH.open = null; $('s-hist').innerHTML = ''; $('sheet-open').hidden = true; $('sheet-list').hidden = false; loadSheets(); }
+  function closeSheet() { lifted(); clearTimeout(SH.wait); SH.tries = 0; document.querySelector('#sheet-open .sanswer').hidden = false; document.querySelector('#sheet-open .sbar .tools').hidden = false; SH.open = null; $('s-hist').innerHTML = ''; $('sheet-open').hidden = true; $('sheet-list').hidden = false; loadSheets(); }
   function frac(e) { var r = $('s-img').getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; }
   var cvs = $('s-canvas');
   cvs.classList.add('draw');
@@ -2335,7 +2335,6 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     }).catch(function (e) { $('s-msg').textContent = 'Not sent (' + e.message + '). Your marks are still here.'; });
   }
   $('s-send').addEventListener('click', function () { sendMark(false); });
-  $('s-ok').addEventListener('click', function () { sendMark(true); });
   document.addEventListener('click', function (e) {
     var dd = e.target.closest && e.target.closest('[data-doc]'); if (dd) { e.preventDefault(); openDoc(+dd.getAttribute('data-doc')); return; }
     var c = e.target.closest && e.target.closest('[data-cur]'); if (c) { e.preventDefault(); openCurrent(c.getAttribute('data-cur')); return; }
@@ -2345,7 +2344,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       // "Open check-in" under what Drew just said is how he goes to ANSWER it (Lance, 3 Dec 2026, with S-2.0 open from that
       // link and nothing to write in: "the chat box is missing on this sheets"). A check-in opened by itself is a page of
       // the sheet's history, to look at, with no box. So when it is the NEWEST thing the team has shown of that sheet,
-      // the link opens the sheet itself, as last plotted, with the box, Looks right and Send markup; an older one still
+      // the link opens the sheet itself, as last plotted, with the box and Send markup; an older one still
       // opens as history, and says where to answer.
       var id = +a.getAttribute('data-sheet'), isOpen = a.classList.contains('open');
       var go = function () {
