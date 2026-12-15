@@ -107,6 +107,7 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; }
 .brand span { color: var(--muted); font-size: 12px; text-align: right; }
 #notify { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--rule); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 #notify span { flex: 1; min-width: 180px; font-size: 14px; color: var(--muted); }
+#notice a.paylink { display: inline-block; margin-left: 6px; padding: 4px 12px; background: var(--long); color: #fff; text-decoration: none; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
 #notice { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--long); color: var(--long); font-size: 15.5px; }
 #q { width: 100%; margin-top: 16px; padding: 12px 13px; }
 /* the Chat page: the general conversation with Jake, newest at the bottom, the box under it */
@@ -615,7 +616,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-183342";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-204004";</script>
 </head>
 <body>
 
@@ -3783,6 +3784,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     P.forEach(function (p) { BY[p.no] = p; });
     laySchedule();                                     // a schedule change made since this read shows now, not at the next read
     $('notice').hidden = !data.notice; $('notice').textContent = data.notice || '';
+    if (data.notice && data.notice_link) { var nl = document.createElement('a'); nl.href = data.notice_link.url; nl.target = '_blank'; nl.rel = 'noopener'; nl.textContent = data.notice_link.label; nl.className = 'paylink'; $('notice').appendChild(document.createTextNode(' ')); $('notice').appendChild(nl); }
     $('nav-admin').hidden = !CFG;                      // Admin (app/admin.html) works on the live record, so it is on plansman.ai only
     // Changing the password and signing out moved to the Admin page (Lance, 23 Nov 2026: "an admin page. That has the
     // log out, the password change, and this inside of it like a settings section"). The foot is one quiet line now.
