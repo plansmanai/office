@@ -527,7 +527,7 @@ textarea.ruletext { display: block; width: 100%; min-height: 3em; padding: 6px 8
 .needsay ul { list-style: none; margin: 8px 0 0; padding: 0; }
 .needsay li { padding: 5px 0 5px 12px; border-left: 3px solid var(--rule); margin-top: 5px; font-size: 15.5px; line-height: 1.35; overflow-wrap: anywhere; }
 .needsay li.sr { border-left-color: var(--long); } .needsay li.sa { border-left-color: var(--oak); } .needsay li.sg { border-left-color: var(--sage); }
-.needsay li .w { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.needsay li .w { color: var(--muted); font-size: 14px; white-space: nowrap; } .needsay li .w.late { color: var(--long); }
 .needsay .none { margin-top: 7px; font-size: 15.5px; color: var(--muted); }
 .needsay .stands { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--rule); font-size: 14px; color: var(--muted); line-height: 1.4; }
 .needsay .stands b { font-size: .56rem; letter-spacing: .2em; text-transform: uppercase; margin-right: 6px; }
@@ -628,7 +628,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-211438";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261214-212741";</script>
 </head>
 <body>
 
@@ -860,10 +860,13 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // One clock everywhere: days WAITING. Lance, 19 Nov 2026: "i've never separated days waiting against due
   // date... everything should just be based on how long its been sitting". Colors by how long, in one place:
   // [amber from, red from], in days. A person waiting on a reply turns sooner than work does.
-  var SEV = { reply: [2, 4], other: [7, 14] };
+  // A REPLY TO A PERSON IS DUE THE DAY THEIR EMAIL OR TEXT CAME IN (Lance, 14 Dec 2026: "yes draft within the hour. responses are
+  // due same day"): amber that day, red and "late" from the next. A question of the team's and other waits keep their own.
+  var SEV = { msg: [0, 1], reply: [2, 4], other: [7, 14] };
+  function replyText(n) { return n.kind === 'email' || n.kind === 'text' ? (n.days === 0 ? 'Reply due today' : 'Reply ' + n.days + (n.days === 1 ? ' day' : ' days') + ' late') : 'Reply ' + dtext(n.days); }
   function isReply(n) { return n.kind === 'email' || n.kind === 'text' || n.kind === 'question' || n.kind === 'decision'; }
   function isMsg(n) { return n.kind === 'email' || n.kind === 'text'; }
-  function sev(n) { var t = SEV[isReply(n) ? 'reply' : 'other']; return n.days >= t[1] ? 'r' : n.days >= t[0] ? 'a' : 'g'; }
+  function sev(n) { var t = SEV[isMsg(n) ? 'msg' : isReply(n) ? 'reply' : 'other']; return n.days >= t[1] ? 'r' : n.days >= t[0] ? 'a' : 'g'; }
   function dtext(d) { return d === 0 ? 'today' : d + (d === 1 ? ' day' : ' days'); }
   function bub(n, label) { return '<span class="bub ' + sev(n) + (isReply(n) ? ' rp' : ' wt') + '">' + esc(label) + '</span>'; }
   // The bubbles for a project: the worst wait governs (and sets the order of the list); when a person is
@@ -876,7 +879,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     });
     if (!worst) return '';
     var h = isReply(worst) ? '' : bub(worst, 'Waiting ' + dtext(worst.days));
-    if (person) h += bub(person, 'Reply ' + dtext(person.days));
+    if (person) h += bub(person, replyText(person));
     return h;
   }
   // the most severe colour among the things waiting (a reply turns red sooner than work does)
@@ -1775,7 +1778,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var none = p.court === 'client' ? 'Nothing. This job is waiting on the client.' : p.court === 'city' ? 'Nothing. This job is at the city.' :
       p.court === 'ours' ? 'Nothing is in front of you yet. This job is in our court, so Jake is finding its next step.' : 'Nothing.';
     return '<div class="needsay"><div class="k">Needs you</div>' +
-      (ns.length ? '<ul>' + ns.map(function (n) { var w = wait(n); return '<li class="s' + (n.days != null ? sev(n) : '') + '">' + esc(needSay(n)) + (w ? ' <span class="w">' + esc(w === 'since today' ? 'today' : w) + '</span>' : '') + '</li>'; }).join('') + '</ul>'
+      (ns.length ? '<ul>' + ns.map(function (n) { var w = isMsg(n) && n.days != null ? (n.days === 0 ? 'due today' : n.days + (n.days === 1 ? ' day' : ' days') + ' late') : wait(n); return '<li class="s' + (n.days != null ? sev(n) : '') + '">' + esc(needSay(n)) + (w ? ' <span class="w' + (isMsg(n) && n.days > 0 ? ' late' : '') + '">' + esc(w === 'since today' ? 'today' : w) + '</span>' : '') + '</li>'; }).join('') + '</ul>'
         : '<div class="none">' + none + '</div>') +
       (p.status ? '<div class="stands"><b>Where it stands</b> ' + esc(p.status) + '</div>' : '') + '</div>';
   }
@@ -2089,7 +2092,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         n.kind === 'draft' ? draftLabel(n.draft) : n.kind === 'team' ? n.label :
         n.kind === 'promise' ? (n.prom.owner === 'lance' ? 'Promised on your time' : cap(n.prom.owner) + ' is late on a promise') : 'To do';
       var h3 = '<div class="item' + (n.days != null ? ' s' + sev(n) : '') + '">' +
-        labLine(label, n.kind === 'draft' ? '' : (n.at || n.since), n.days != null ? bub(n, (isReply(n) ? 'Reply ' : 'Waiting ') + dtext(n.days)) : '') +      // a draft's label has its own "written" time
+        labLine(label, n.kind === 'draft' ? '' : (n.at || n.since), n.days != null ? bub(n, isReply(n) ? replyText(n) : 'Waiting ' + dtext(n.days)) : '') +      // a draft's label has its own "written" time
         (todo ? '<div class="head"><b>' + esc(n.title) + '</b></div>' : ask ? '<div class="head"><b>' + esc(n.detail) + '</b></div>' : '');
       var drHere = isMsg(n) ? draftOn(p, n.key) : null;
       var words = textWords(n.kind === 'draft' ? (n.draft || {}).item_key : n.key);
