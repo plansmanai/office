@@ -451,7 +451,7 @@ textarea#text::placeholder, textarea#d-text::placeholder, textarea#s-text::place
   #sheet-open .sbar .tools { flex: 1 1 100%; min-width: 0; gap: 4px; } #sheet-open .sbar .tools button { flex: 1 1 0; min-width: 0; padding: 9px 2px; letter-spacing: .08em; }
   #sheet-open .sbar .tools select { flex: 1.2 1 0; min-width: 0; width: auto; padding: 8px 0; letter-spacing: .04em; }
   #s-back { display: block; }
-  #doc-open .sbar b { flex: 1 1 100%; }      /* a document's name is long: under its way back, not beside it */
+  #doc-open .sbar b { order: -1; flex: 1 1 100%; } #doc-open .sbar .tools { margin-left: auto; }      /* a document's name is long: a line of its own, over its way back, as on an upright phone */
   #sheet-open { grid-template-rows: auto auto minmax(0, 1fr); }
   #s-foot { grid-column: 2; grid-row: 3; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
   #s-note { padding: 8px 10px; font-size: 13px; line-height: 1.4; } #s-hist .srow { padding-left: 10px; padding-right: 10px; } #s-hist .shist { padding-left: 10px; }
@@ -524,10 +524,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 /* an upright phone: the sheet's number and its date have a line of their own over the tools (beside them they were cut off); the
    drawing's window takes its height from its width there, so it loses nothing */
-@media (max-width: 480px) and (orientation: portrait) { #sheet-open .sbar { flex-wrap: wrap; } #sheet-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #sheet-open .sbar .tools { margin-left: auto; } }
+@media (max-width: 480px) and (orientation: portrait) { #sheet-open .sbar { flex-wrap: wrap; } #sheet-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #sheet-open .sbar .tools { margin-left: auto; }
+  /* a document is laid out the same (Lance, 16 Dec 2026: "When I'm in a doc the screen layout is different then a sheet. I like the title at the top like the sheet") */
+  #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261216-095604";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261216-111736";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -560,7 +562,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         <div id="s-foot"><div id="s-note"></div><div id="s-hist"></div></div>
       </div>
       <div id="doc-open" hidden>
-        <div class="sbar"><button type="button" id="d-back">Documents</button><b id="d-title"></b></div>
+        <div class="sbar"><button type="button" id="d-back">Documents</button><b id="d-title"></b><span class="tools"><button type="button" id="d-fit">Fit</button></span></div>
         <div id="d-scroll"><div id="d-wrap"></div></div>
         <div id="d-secs" hidden></div>
         <div class="sanswer"><textarea id="d-text" rows="1" placeholder="A correction for this document: the item number and what it should say"></textarea>
@@ -1868,8 +1870,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var to = roundOf(x.folder) != null ? 'drew' : WHO, toName = to === 'drew' ? 'Drew' : T.name;
     DOC.at = $('stage-sheets').scrollTop;                       // where he was in the list, to come back to
     DOC.open = { id: id, path: x.path, name: x.name, to: to, toName: toName }; clearTimeout(DOC.poll);
-    $('d-text').placeholder = to === 'drew' ? 'A correction for Drew: the item number and what the response should say' : 'A note for ' + toName + ' about this document';
-    $('d-text').setAttribute('aria-label', $('d-text').placeholder);
+    $('d-text').placeholder = 'A note for ' + toName;            // short, so it is never cut off in the box on a phone; the long form is what a screen reader says
+    $('d-text').setAttribute('aria-label', to === 'drew' ? 'A correction for Drew: the item number and what the response should say' : 'A note for ' + toName + ' about this document');
     showSheets(); $('sheet-list').hidden = true; $('sheet-open').hidden = true; $('doc-open').hidden = false;
     $('d-title').textContent = x.name; $('d-msg').textContent = ''; $('d-scroll').scrollTop = 0; docZoom(1);
     $('d-wrap').innerHTML = '<p class="st">Opening\u2026</p>';
@@ -1922,6 +1924,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     }).catch(function (e) { $('d-msg').textContent = 'Not sent (' + e.message + '). Your words are still here.'; }).then(function () { $('d-send').disabled = false; });
   }
   $('d-back').addEventListener('click', closeDoc);
+  $('d-fit').addEventListener('click', function () {               // back to the width of the window, on the page he was reading
+    var box = $('d-scroll'), at = box.scrollTop / (box.scrollHeight || 1); docZoom(1); box.scrollLeft = 0; box.scrollTop = at * box.scrollHeight;
+  });
   $('d-send').addEventListener('click', sendDoc);
   // ---- ENGR (Drew's window only; db/092, station/engr.py). Lance, 25 Nov 2026: "We need to add another section between
   // sheets and Drew for ENGR ... I'd like to be able to see those docs in P4"; "sections appear as calcs are added in
@@ -2037,8 +2042,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var what = x.area === 'calc' ? 'calc' : x.area === 'calcset' ? 'calc package' : x.area === 'planset' ? 'plan set' : x.area === 'doc' ? 'letter' : x.area === 'plot' || x.area === 'tempplot' ? 'plot' : 'Title 24 file';
     EN.at = $('stage-engr').scrollTop;                          // where he was in the list, to come back to
     DOC.open = { id: id, path: x.path, name: x.name, to: 'drew', toName: 'Drew', engr: x.area, what: what, sheets: fromSheets }; clearTimeout(DOC.poll);
-    $('d-text').placeholder = 'A correction for Drew on this ' + what + ': the page or item, and what it should say';
-    $('d-text').setAttribute('aria-label', $('d-text').placeholder);
+    $('d-text').placeholder = 'A note for Drew';
+    $('d-text').setAttribute('aria-label', 'A correction for Drew on this ' + what + ': the page or item, and what it should say');
     $('d-back').textContent = fromSheets ? 'Sheets' : 'Docs';      // what is opened from the Sheets list goes back there
     showEngr(); $('engr-list').hidden = true; $('doc-open').hidden = false;
     $('d-title').textContent = x.name; $('d-msg').textContent = ''; $('d-scroll').scrollTop = 0; docZoom(1);
