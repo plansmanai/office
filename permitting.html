@@ -508,9 +508,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview a.go { display: inline-block; padding: 12px 18px; background: var(--ink); color: var(--on-ink); text-decoration: none; font-family: var(--sans); text-transform: uppercase; letter-spacing: .18em; font-size: .66rem; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 860px) { #say .bar { flex-wrap: wrap; } #say .bar #note { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
+/* an upright phone: the sheet's number and its date have a line of their own over the tools (beside them they were cut off); the
+   drawing's window takes its height from its width there, so it loses nothing */
+@media (max-width: 480px) and (orientation: portrait) { #sheet-open .sbar { flex-wrap: wrap; } #sheet-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #sheet-open .sbar .tools { margin-left: auto; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261215-143933";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261216-070521";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -727,7 +730,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   var MSGS = [], LAST = 0, BUSY = false, timer = null, sending = false, GOS = {}, LOGIN = {}, ASKS = {};      // ASKS: this one's own questions still open (db/065)
   // date and time, always, the same as on the dashboard: "21 Nov, 10:50 PM" (Lance, 22 Nov 2026: "It's hard to tell what's current or outdated")
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  function stamp(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.getDate() + ' ' + MONTHS[d.getMonth()] + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
+  function day(iso) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ''); return m ? (+m[3]) + ' ' + MONTHS[+m[2] - 1] + (+m[1] === new Date().getFullYear() ? '' : ' ' + m[1]) : (iso || ''); }
+  function stamp(iso) { var d = new Date(iso); return isNaN(d) ? '' : d.getDate() + ' ' + MONTHS[d.getMonth()] + (d.getFullYear() === new Date().getFullYear() ? '' : ' ' + d.getFullYear()) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
   function rpc(name, body, again) {
     return fetch(CFG.url + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: CFG.key, Authorization: 'Bearer ' + CFG.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) {
@@ -1147,7 +1151,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       var h = '<div class="dr"><div class="lbl">' + T.name + ' drafted · ' + what + ' · written ' + esc(stamp(d.created_at)) + '</div>' + answersHtml(d) +
         (d.channel === 'email' && d.subject ? '<div class="subj">' + esc(d.subject) + '</div>' : '');
       h += editing ? '<textarea data-dr-text="' + d.id + '" aria-label="The text">' + esc(drText[d.id] != null ? drText[d.id] : d.body) + '</textarea>' : '<div class="txt">' + theirLinks(esc(d.body)) + '</div>';
-      var fileLine = function (label, list) { return list.length ? '<div class="note"><b>' + label + ' </b>' + list.map(function (a) { return fileName(a) + ' (' + esc(a.size_text || a.size || '') + ')' +
+      var fileLine = function (label, list) { return list.length ? '<div class="note"><b>' + label + ' </b>' + list.map(function (a) { return fileName(a) + ' (' + esc(a.size_text || a.size || '') + (a.modified ? ', dated ' + esc(day(a.modified)) : '') + ')' +
         (a.upload && open ? ' <a class="off" data-dr-off="' + d.id + '" data-upload="' + a.upload + '">Take off</a>' : ''); }).join('; ') + '</div>' : ''; };
       // a file too large to email goes as a link to it on Google Drive, made when he taps Send (anyone with the link can look)
       if (files.length) h += fileLine('Attached:', files.filter(function (a) { return !a.link; })) + fileLine('Too large to attach, sent as a Google Drive link:', files.filter(function (a) { return a.link; }));
@@ -2010,6 +2014,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       at(DOC.zoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), (box.scrollLeft + x) / box.scrollWidth, (box.scrollTop + y) / box.scrollHeight, x, y);
     }, { passive: false });
   })();
+  // EVERY SHEET IS LABELLED WITH ITS DATE (Lance, 15 Dec 2026: "IT SHOULD JUST BE LABELLED WITH THE DATE IN P4"; db/117): the
+  // day and time it was plotted. A page known only from the full set, whose own date is not known, says which set it is in.
+  function sheetDate(plotted, set) { return plotted ? 'plotted ' + stamp(plotted) : set ? 'in the set of ' + stamp(set).split(',')[0] : ''; }
   function loadSheets() {
     if (WHO === 'cora') return loadDocs();                      // her middle tab is Documents; Drew's is his sheets
     Promise.all([rpc('office_drew_checkins', { p_token: token, p_proj: NO, p_who: WHO }),
@@ -2070,8 +2077,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         // The history is not under the row any more: it is inside the open sheet, at the bottom (drawHist).
         var tag = waiting ? 'Needs you' : top && (mine(top) || top.state === 'marked') ? 'With ' + T.name : '';
         var can = P || shown;
-        var what = label[G.kind] || (P && P.source === 'set' && !/^[A-Z]{1,2}-\d/.test(g) ? (/^CALGREEN/.test(g) ? 'CALGreen mandatory measures' : 'Added page') + ' \u00b7 page ' + ((P.page || 0) + 1) + ' of the set' : '');
-        return '<button class="srow sone" type="button"' + (can ? ' data-cur="' + esc(g) + '"' : ' disabled') + '><b>' + esc(g) + '</b><span>' + esc(what) +
+        var what = label[G.kind] || (P && P.source === 'set' && !/^[A-Z]{1,2}-\d/.test(g) ? (/^CALGREEN/.test(g) ? 'CALGreen mandatory measures' : 'Added page') + ' \u00b7 page ' + ((P.page || 0) + 1) + ' of the set' : ''), when = P ? sheetDate(P.plotted_at, P.pdf_modified) : '';
+        return '<button class="srow sone" type="button"' + (can ? ' data-cur="' + esc(g) + '"' : ' disabled') + '><b>' + esc(g) + '</b><span>' + esc([what, when].filter(Boolean).join(' \u00b7 ').replace(' of the set \u00b7 in the set of ', ' of the set of ')) +
           (waiting && shown ? '<small>' + T.name + ': ' + esc(shown.title) + '</small>' : '') + '</span>' +
           (tag ? '<em class="' + (waiting ? 'need' : 'q') + '">' + tag + '</em>' : '') + '</button>';
       }).join('');
@@ -2210,9 +2217,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       }
       SH.tries = 0;
       SH.open = { current: sheet }; SH.strokes = []; SH.hist = []; SH.cur = null; drawHist();
-      $('s-title').textContent = sheet === 'Other' ? 'The latest picture' : sheet + (d.plotted ? ', as last plotted' : '');
-      $('s-note').innerHTML = listy(esc((d.says ? T.name + ', ' + stamp(d.says.at) + ': ' + d.says.title + (d.says.note ? '. ' + d.says.note : '') : '') +
-        (d.plotted ? (d.says ? ' ' : '') + '(Plotted ' + stamp(d.plotted) + '.)' : '')), '\n');
+      $('s-title').textContent = sheet === 'Other' ? 'The latest picture' : sheet + (d.plotted || d.in_set ? ', ' + sheetDate(d.plotted, d.in_set) : '');
+      $('s-note').innerHTML = listy(esc((d.says ? T.name + ', ' + stamp(d.says.at) + ': ' + d.says.title + (d.says.note ? '. ' + d.says.note : '') : '')), '\n');
       $('s-text').value = '';
       document.querySelector('#sheet-open .sanswer').hidden = false; document.querySelector('#sheet-open .sbar .tools').hidden = false;
       $('s-img').onload = function () { fit(true); };
