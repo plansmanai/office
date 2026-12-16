@@ -631,7 +631,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261216-130621";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261216-130800";</script>
 </head>
 <body>
 
@@ -1674,12 +1674,21 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // "You answered Jake: ..." stays in its place.
   // THE BOX IS THE ONE LINE, WHAT TO WEIGH AS A LIST, AND THE GUESS (Lance, 16 Dec 2026: "These paragraph blobs are harder to
   // understand quickly"). The long wording of a question with one part is behind More; one with numbered parts shows them, he answers by number.
+  // EACH PICK IS BESIDE ITS OWN QUESTION: numbered questions with numbered picks are one list, not two to go back and forth between.
+  // null when the two do not match number for number; then the picks are shown as they were written.
+  function paired(what, guess) {
+    var pick = {}, n = 0, hit = 0, re = /^\s*(\d{1,2})[.)]\s+(\S.*)$/;
+    String(guess || '').split('\n').forEach(function (x) { var m = re.exec(x); if (m) { pick[m[1]] = m[2]; n++; } else if (x.trim()) n = -99; });
+    if (n < 2) return null;
+    var out = String(what || '').split('\n').map(function (x) { var m = re.exec(x); if (!m || !pick[m[1]]) return x; hit++; return x + ' **Pick: ' + pick[m[1]].replace(/\*/g, '') + '**'; });
+    return hit === n ? out.join('\n') : null;
+  }
   function decHead(d) { return d.line ? esc(d.line) : para(d.what); }
   function decAsk(d) {
-    var h = '', key = 'decision:' + d.id, parts = /\n/.test(String(d.what || '').trim());
-    if (d.line && parts) h += '<div class="body">' + para(d.what) + '</div>';
+    var h = '', key = 'decision:' + d.id, parts = /\n/.test(String(d.what || '').trim()), both = d.line && parts ? paired(d.what, d.guess) : null;
+    if (d.line && parts) h += '<div class="body">' + para(both || d.what) + '</div>';
     if (d.why) h += '<div class="body note">' + para(d.why) + '</div>';
-    if (d.guess) h += '<div class="body"><b>' + (d.agent === 'cora' ? 'Her' : 'His') + ' guess: </b>' + para(d.guess) + '</div>';
+    if (d.guess && !both) h += '<div class="body"><b>' + (d.agent === 'cora' ? 'Her' : 'His') + ' guess: </b>' + para(d.guess) + '</div>';
     if (d.line && !parts && d.what) h += (MO['q' + d.id] ? '<div class="body note">' + para(d.what) + '</div>' : '') + '<div class="body"><a class="mo" role="button" tabindex="0" data-mo="q' + d.id + '">' + (MO['q' + d.id] ? 'Less' : 'More') + '</a></div>';
     if (!theirsDec(d)) h += itemThread(aboutItem(key));      // what he and Jake said about it before Reply became the answer
     if (!CFG) return h;

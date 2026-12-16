@@ -529,7 +529,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261216-130621";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261216-130800";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -1429,14 +1429,23 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   }
   // A QUESTION'S BOX IS ITS ONE LINE, WHAT TO WEIGH AS A LIST, AND THE PICK (Lance, 16 Dec 2026: "These paragraph blobs are harder to
   // understand quickly"). Drawn from the question as it is NOW, not from the message that first carried it: one reworded since reads right.
+  // EACH PICK IS BESIDE ITS OWN QUESTION: numbered questions with numbered picks are one list, not two to go back and forth between.
+  // null when the two do not match number for number; then the picks are shown as they were written.
+  function paired(what, guess) {
+    var pick = {}, n = 0, hit = 0, re = /^\s*(\d{1,2})[.)]\s+(\S.*)$/;
+    String(guess || '').split('\n').forEach(function (x) { var m = re.exec(x); if (m) { pick[m[1]] = m[2]; n++; } else if (x.trim()) n = -99; });
+    if (n < 2) return null;
+    var out = String(what || '').split('\n').map(function (x) { var m = re.exec(x); if (!m || !pick[m[1]]) return x; hit++; return x + ' **Pick: ' + pick[m[1]].replace(/\*/g, '') + '**'; });
+    return hit === n ? out.join('\n') : null;
+  }
   function askWords(m) {
     var a = null, id = m.files && m.files.decision;
     ASKL.forEach(function (x) { if (x.id === id) a = x; });
     if (!a || !a.short || !a.what) return words1(m.body);
-    var parts = /\n/.test(a.what.trim()), k = 'q' + id, h = '<b>' + esc(a.line) + '</b>';
-    if (parts) h += '<div class="rest">' + words1(a.what) + '</div>';
+    var parts = /\n/.test(a.what.trim()), k = 'q' + id, h = '<b>' + esc(a.line) + '</b>', both = parts ? paired(a.what, a.guess) : null;
+    if (parts) h += '<div class="rest">' + words1(both || a.what) + '</div>';
     if (a.why) h += '<div class="rest">' + words1(a.why) + '</div>';
-    if (a.guess) h += '<div class="rest"><b>' + (WHO === 'cora' ? 'Her' : 'His') + ' pick:</b> ' + words1((/\n/.test(a.guess.trim()) ? '\n' : '') + a.guess) + '</div>';
+    if (a.guess && !both) h += '<div class="rest"><b>' + (WHO === 'cora' ? 'Her' : 'His') + ' pick:</b> ' + words1((/\n/.test(a.guess.trim()) ? '\n' : '') + a.guess) + '</div>';
     if (!parts) h += (MO[k] ? '<div class="rest">' + words1(a.what) + '</div>' : '') + '<a class="mo" role="button" tabindex="0" data-mo="' + k + '">' + (MO[k] ? 'Less' : 'More') + '</a>';
     return h;
   }
