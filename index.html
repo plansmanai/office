@@ -124,6 +124,8 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; }
 #drive-btn { white-space: nowrap; background: none; color: var(--ink); border: 1px solid var(--ink); padding: 11px 14px; cursor: pointer; font: inherit; font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; border-radius: 0; }
 #drive-btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 #drive { border: 1px solid var(--ink); padding: 12px 14px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.mo { display: inline-block; margin-top: 8px; padding: 4px 0; font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rest { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
 #drive b { flex: 1 1 100%; font-size: .62rem; letter-spacing: .18em; }
 #drive p { flex: 1 1 100%; margin: 0; font-size: 19px; line-height: 1.3; }
 #drive button { flex: 1 1 0; min-height: 56px; padding: 0 10px; border: 1px solid var(--ink); background: none; color: var(--ink); cursor: pointer; font: inherit; font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; border-radius: 0; white-space: nowrap; }
@@ -629,7 +631,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261216-070521";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261216-095604";</script>
 </head>
 <body>
 
@@ -952,10 +954,36 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     m = /^About "([\s\S]*?)" in Needs you \[need:[^\]]+\][\s\S]*?\n\nLance: ([\s\S]*)$/.exec(body || '');
     return m ? 'About "' + m[1] + '": ' + m[2] : (body || '');
   }
+  // SHORT, AND THE REST BEHIND "MORE" (Lance, 16 Dec 2026: "all of them are very long ... it takes me time just to read what
+  // they write"). An answer comes in two parts (core/brief.py): `short` is what he reads; the rest opens with a tap. A long
+  // one from before, or a note between teammates, has no short part of its own: its start is shown, ended at a line or a sentence.
+  var MO = {};
+  function wordsIn(t) { return (String(t || '').match(/\S+/g) || []).length; }
+  function shortOf(body, short) {
+    body = String(body || '').trim();
+    if (short) return String(short).trim();
+    if (wordsIn(body) <= 60) return body;
+    var re = /([.!?:])\s+|\n+/g, m, best = 0;
+    while ((m = re.exec(body))) { var e = m.index + (m[1] ? 1 : 0); if (wordsIn(body.slice(0, e)) > 45) break; best = e; }
+    if (!best) { m = /^(?:\S+\s+){45}/.exec(body); best = m ? m[0].length : body.length; }
+    return body.slice(0, best).trim();
+  }
+  function twoParts(key, body, short, draw1) {
+    body = String(body || '').trim();
+    var s = shortOf(body, short), rest = body.indexOf(s) === 0 ? body.slice(s.length).trim() : body;
+    if (!rest || rest === s) return draw1(body);
+    return draw1(s) + (MO[key] ? '<div class="rest">' + draw1(rest) + '</div>' : '') + '<a class="mo" role="button" tabindex="0" data-mo="' + key + '">' + (MO[key] ? 'Less' : 'More') + '</a>';
+  }
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('[data-mo]');
+    if (m) { var k = m.getAttribute('data-mo'); MO[k] = !MO[k]; render(); }
+  });
+  function replyWords(x) { return twoParts('i' + x.id, x.reply, x.reply_short, para); }
+  var NOWS = {};                                       // each job's one Now (db/118): where it stands and what is next, replaced each time
   function itemThread(list) {                          // list: newest first, as SAID is
     return list.slice().reverse().map(function (x) {
       return '<div class="body"><b>You: </b>' + esc(x.body.split('Lance: ').slice(-1)[0]) + '</div>' +
-        '<div class="body">' + (x.reply ? '<b>Jake: </b>' + para(x.reply) : '<span class="note">' + (x.state === 'working' ? 'Jake is working on it…' : 'Waiting for Jake to pick it up…') + '</span>') + '</div>' +
+        '<div class="body">' + (x.reply ? '<b>Jake: </b>' + replyWords(x) : '<span class="note">' + (x.state === 'working' ? 'Jake is working on it…' : 'Waiting for Jake to pick it up…') + '</span>') + '</div>' +
         DRAFTS.filter(function (d) { return d.instruction_id === x.id && d.state !== 'dropped'; }).map(function (d) { return draftBlock(d); }).join('');
     }).join('');
   }
@@ -1050,7 +1078,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       if (it.quiet) return '<div class="msg jake"><div class="cleared">' + quietHtml(it.quiet) + '</div></div>';
       if (it.note) {
         var n = it.note, p = n.proj_no && BY[n.proj_no];
-        return '<div class="msg jake"><div class="lbl">' + esc(cap(n.who || 'jake')) + ' · ' + esc(stamp(n.created_at)) + '</div><div class="txt"><b>' + esc(n.title) + '</b><br>' + para(n.body) + '</div>' +
+        return '<div class="msg jake"><div class="lbl">' + esc(cap(n.who || 'jake')) + ' · ' + esc(stamp(n.created_at)) + '</div><div class="txt"><b>' + esc(n.title) + '</b><br>' + twoParts('n' + n.id, n.body, null, para) + '</div>' +
           // what Drew or Cora sent opens in that one's own window on the job, where the thing itself is; Jake's opens the job's page
           (p ? (n.who === 'drew' || n.who === 'cora'
                 ? '<a class="open" href="' + (n.who === 'drew' ? 'drafting' : 'permitting') + '.html#' + encodeURIComponent(n.proj_no) + '" target="' + (n.who === 'drew' ? 'drafting-' : 'permitting-') + esc(n.proj_no) + '">Open ' + (n.who === 'drew' ? 'Drew' : 'Cora') + ' · ' + esc(n.proj_no) + '</a>'
@@ -1058,7 +1086,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       }
       var x = it.said, wait = chatPending(it);
       var h = '<div class="msg me"><div class="lbl">You · ' + esc(stamp(x.created_at)) + '</div><div class="txt">' + para(tidy(x.body)) + '</div></div>';
-      if (x.reply) h += '<div class="msg jake' + (x.state === 'failed' ? ' wait' : '') + (wait ? ' pend' : '') + '"><div class="lbl">Jake' + (x.replied_at ? ' · ' + esc(stamp(x.replied_at)) : '') + '</div><div class="txt">' + para(x.reply) + '</div>' +
+      if (x.reply) h += '<div class="msg jake' + (x.state === 'failed' ? ' wait' : '') + (wait ? ' pend' : '') + '"><div class="lbl">Jake' + (x.replied_at ? ' · ' + esc(stamp(x.replied_at)) : '') + '</div><div class="txt">' + replyWords(x) + '</div>' +
         DRAFTS.filter(function (d) { return d.instruction_id === x.id && d.state !== 'dropped'; }).map(function (d) { return draftBlock(d); }).join('') + quietUnder(x) + '</div>';
       else h += '<div class="msg jake wait"><div class="lbl">Jake</div><div class="txt">' + (x.state === 'working' ? 'Working on it…' : 'Picking it up…') + '</div></div>';
       return h;
@@ -1755,7 +1783,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   function needSay(n) {
     var d, m, to;
     if (n.kind === 'rule') return 'A rule is waiting for your OK';
-    if (n.kind === 'decision') return askName(n.dec) + ' asks: ' + (n.detail || '');
+    if (n.kind === 'decision') return askName(n.dec) + ' asks: ' + (n.dec.line || n.detail || '') + (n.dec.line && n.dec.guess && wordsIn(n.dec.guess) <= 14 ? ' (pick: ' + n.dec.guess + ')' : '');
     if (n.kind === 'question') return cap(n.agent || 'jake') + ' asks: ' + (n.detail || '');
     if (n.kind === 'action') return 'Jake wants to change the schedule and is waiting for your OK';
     if (n.kind === 'draft') {
@@ -1781,7 +1809,13 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     return '<div class="needsay"><div class="k">Needs you</div>' +
       (ns.length ? '<ul>' + ns.map(function (n) { var w = isMsg(n) && n.days != null ? (n.days === 0 ? 'due today' : n.days + (n.days === 1 ? ' day' : ' days') + ' late') : wait(n); return '<li class="s' + (n.days != null ? sev(n) : '') + '">' + esc(needSay(n)) + (w ? ' <span class="w' + (isMsg(n) && n.days > 0 ? ' late' : '') + '">' + esc(w === 'since today' ? 'today' : w) + '</span>' : '') + '</li>'; }).join('') + '</ul>'
         : '<div class="none">' + none + '</div>') +
-      (p.status ? '<div class="stands"><b>Where it stands</b> ' + esc(p.status) + '</div>' : '') + '</div>';
+      nowSays(p) + '</div>';
+  }
+  function nowSays(p) {
+    var n = NOWS[p.no];
+    if (!n || !n.stands || n.at == null) return p.status ? '<div class="stands"><b>Now</b> ' + esc(p.status) + '</div>' : '';
+    return '<div class="stands"><b>Now</b> ' + esc(n.stands) + ' <span class="note">' + esc((n.who && n.who !== 'jake' ? cap(n.who) + ', ' : '') + n.said) + '</span></div>' +
+      (n.next ? '<div class="stands"><b>Next</b> ' + esc(n.next) + '</div>' : '');
   }
   function longest(ns) { var m = -1; ns.forEach(function (n) { if (n.days != null && n.days > m) m = n.days; }); return m; }
   function whoHasWhat(p) {
@@ -2142,7 +2176,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       var mine = '<div class="msg me"><div class="lbl">You · ' + esc(stamp(x.created_at)) + '</div><div class="txt">' + para(tidy(x.body)) + '</div></div>';
       if (!x.reply) return mine + '<div class="msg jake wait"><div class="lbl">Jake</div><div class="txt">' + (x.state === 'working' ? 'Working on it…' : 'Picking it up…') + '</div></div>';
       // a draft still waiting on him is its own item in this thread, with its buttons; here only what went
-      return mine + '<div class="msg jake"><div class="lbl">Jake' + (x.replied_at ? ' · ' + esc(stamp(x.replied_at)) : '') + '</div><div class="txt">' + para(x.reply) + '</div>' +
+      return mine + '<div class="msg jake"><div class="lbl">Jake' + (x.replied_at ? ' · ' + esc(stamp(x.replied_at)) : '') + '</div><div class="txt">' + replyWords(x) + '</div>' +
         DRAFTS.filter(function (d) { return d.instruction_id === x.id && d.proj_no === p.no && d.state === 'sent'; }).map(function (d) { return draftBlock(d); }).join('') + '</div>';
     }
     var items = [], openKeys = {};
@@ -2165,13 +2199,16 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     items.sort(function (a, b) { return a.at - b.at; });
     // Pending is what waits on him AND what he has just said: a message he sends, and Jake's answer to it, stay in
     // view (22 Nov 2026: he asked Jake to save photos, the message "went away", he asked again and that went too;
-    // Jake had answered both, out of sight). Recent means not answered yet, or from the last 12 hours.
-    var fresh = Date.now() - 12 * 3600000;
+    // Jake had answered both, out of sight). Recent means not answered yet, or the newest.
+    // ONLY THE LATEST (16 Dec 2026: "it should always be the current accurate information which should supersede any outdated
+    // messages"): the newest exchange always shows, and one from the last ten minutes; the older ones are under "Show earlier".
+    var fresh = Date.now() - 10 * 60000, newest = 0;
+    items.forEach(function (it) { if (it.said && it.said.id > newest) newest = it.said.id; });
     // And what he has just settled: the box's one quiet line stays in view while the page is open, so nothing vanishes
     // under his thumb (the box standard, 23 Nov 2026). A draft that went shows on Jake's answer it came from.
     var inPending = function (it) {
       if (it.need) return true;
-      if (it.said) return !it.said.reply || it.at > fresh || ms(it.said.replied_at) > fresh ||
+      if (it.said) return !it.said.reply || (it.said.id === newest && it.at > Date.now() - 12 * 3600000) || it.at > fresh || ms(it.said.replied_at) > fresh ||
         DRAFTS.some(function (d) { return d.instruction_id === it.said.id && d.proj_no === p.no && d.state === 'sent' && sinceOpen(ms(d.sent_at)); });
       return sinceOpen(it.at);
     };
@@ -3253,7 +3290,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     return rpc('office_read', { p_token: token }).then(function (d) {
       if (!d || !d.ok) { token = null; try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} showLogin('Signed out. Enter your password again.'); return; }
       if (!d.data) { showLogin('Nothing has been published to the app yet.'); return; }
-      SAID = d.instructions || [];
+      SAID = d.instructions || []; NOWS = d.nows || {};
       start(d.data, 'Sheets read ' + d.read_at);
       rpc('office_marks', { p_token: token }).then(function (m) {
         if (!m || !m.ok) return;
@@ -3575,9 +3612,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     // an answer or a draft Jake made since the page last looked
     rpc('office_replies', { p_token: token }).then(function (d) {
       if (!d || !d.ok) return;
-      var before = JSON.stringify(SAID);
-      SAID = d.instructions || SAID;
-      if (JSON.stringify(SAID) !== before && !typing()) render();
+      var before = JSON.stringify([SAID, NOWS]);
+      SAID = d.instructions || SAID; NOWS = d.nows || NOWS;
+      if (JSON.stringify([SAID, NOWS]) !== before && !typing()) render();
     }).catch(function () {});
   }
   // Jake's decisions: read on load and every minute while the page is open

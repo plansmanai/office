@@ -146,11 +146,8 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
   display: flex; align-items: center; justify-content: center; cursor: pointer; }
 /* PENDING (Lance, 2 Dec 2026, with a question of Drew's from nine days before still counted on 26-59 and 150 messages up the
    thread: "Drew has a notification and I can't clear it ... can we have a pending button on their chats like the general chat
-   so that I can jump to those"). It sits over the conversation, costs the view no height, and each tap goes to the next
-   box that still has buttons. */
-#pend { position: absolute; right: 14px; top: 10px; z-index: 6; padding: 7px 11px 6px; border: 1px solid var(--ink); background: var(--ink); color: var(--on-ink);
-  font: inherit; font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; }
-#pend[hidden] { display: none; } #pend b { font-weight: 700; margin-left: 6px; }
+   so that I can jump to those"). Since 16 Dec 2026 that is the Needs you list in the Now box over the conversation: every
+   one of them is a line there, and a tap on the line goes to it. */
 #said .pendhit { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sbar .tools[hidden] { display: none; } .hnote { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
 #toend[hidden] { display: none; } #toend svg { width: 16px; height: 16px; }
@@ -170,6 +167,23 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 .dr .note.bad { color: var(--long); }
 .dr textarea.rp { min-height: 64px; }
 .dr.gone { border-color: var(--rule); padding: 8px 12px; color: var(--muted); font-size: 13.5px; }
+.mo { display: inline-block; margin-top: 8px; padding: 4px 0; font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rest { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+/* NOW: the job as it stands, over the conversation and replaced each time (Lance, 16 Dec 2026: "quickly be able to see the
+   latest, it should always be the current accurate information which should supersede any outdated messages"). */
+#now { flex: none; max-height: 46%; overflow-y: auto; border-bottom: 1px solid var(--ink); padding: 12px 18px 12px; background: #F5F7F8; }
+#now[hidden] { display: none; }
+#now p { margin: 0 0 7px; line-height: 1.42; } #now p:last-child, #now ol:last-child { margin-bottom: 0; }
+#now b.k { font-size: .58rem; letter-spacing: .18em; text-transform: uppercase; margin-right: 7px; }
+#now .when { color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+#now ol { list-style: none; margin: 3px 0 9px; padding: 0; counter-reset: n; }
+#now li { counter-increment: n; display: flex; gap: .5em; padding: 5px 0; line-height: 1.36; cursor: pointer; }
+#now li.still { cursor: default; }
+#now li::before { content: counter(n) "."; flex: none; min-width: 1.2em; }
+#now li > span { min-width: 0; overflow-wrap: anywhere; } #now li:not(.still) > span > u { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+#now li i { font-style: normal; color: var(--muted); }
+#earlier { align-self: center; border: 1px solid var(--rule); background: none; color: var(--muted); padding: 8px 14px 7px; font: inherit; font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+@media (max-height: 480px) { #now { max-height: 38%; padding: 8px 14px; } }
 .msg .lbl { color: var(--muted); font-size: .6rem; margin-bottom: 3px; }
 .msg .txt { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ls { display: block; white-space: normal; }
@@ -513,7 +527,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 480px) and (orientation: portrait) { #sheet-open .sbar { flex-wrap: wrap; } #sheet-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #sheet-open .sbar .tools { margin-left: auto; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261216-070521";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261216-095604";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -559,7 +573,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   </section>
   <div id="split" title="Drag to resize. Double-click to hide or show the chat."></div>
   <section class="talk">
-    <div class="saidbox"><div id="said"></div><button type="button" id="pend" aria-label="Go to the next thing waiting on you here" hidden>Pending<b></b></button><button type="button" id="toend" aria-label="To the latest message" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button></div>
+    <div id="now" hidden></div>
+    <div class="saidbox"><div id="said"></div><button type="button" id="toend" aria-label="To the latest message" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M12 4v15M5 12l7 7 7-7"/></svg></button></div>
     <form id="say"><textarea id="text" rows="1" placeholder="Talk to Drew" aria-label="Talk to Drew"></textarea>
       <div class="attrow" data-att-row="say"></div>
       <div class="bar"><button class="go" id="send" type="submit">Send</button><span id="say-clip"></span><span id="note"></span></div></form>
@@ -1265,14 +1280,102 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     $('toend').addEventListener('click', function () { END = true; toEnd(); });
     if (window.ResizeObserver) new ResizeObserver(function () { if (END) toEnd(); }).observe(b);   // shown (a tab), or resized
   })();
+  // SHORT, AND THE REST BEHIND "MORE" (Lance, 16 Dec 2026: "all of them are very long ... it takes me time just to read what
+  // they write"). An answer comes in two parts (core/brief.py): `short` is what he reads; the rest opens with a tap. A long
+  // one from before, or a note between teammates, has no short part of its own: its start is shown, ended at a line or a sentence.
+  var MO = {};
+  function wordsIn(t) { return (String(t || '').match(/\S+/g) || []).length; }
+  function shortOf(body, short) {
+    body = String(body || '').trim();
+    if (short) return String(short).trim();
+    if (wordsIn(body) <= 60) return body;
+    var re = /([.!?:])\s+|\n+/g, m, best = 0;
+    while ((m = re.exec(body))) { var e = m.index + (m[1] ? 1 : 0); if (wordsIn(body.slice(0, e)) > 45) break; best = e; }
+    if (!best) { m = /^(?:\S+\s+){45}/.exec(body); best = m ? m[0].length : body.length; }
+    return body.slice(0, best).trim();
+  }
+  function twoParts(key, body, short, draw1) {
+    body = String(body || '').trim();
+    var s = shortOf(body, short), rest = body.indexOf(s) === 0 ? body.slice(s.length).trim() : body;
+    if (!rest || rest === s) return draw1(body);
+    return draw1(s) + (MO[key] ? '<div class="rest">' + draw1(rest) + '</div>' : '') + '<a class="mo" role="button" tabindex="0" data-mo="' + key + '">' + (MO[key] ? 'Less' : 'More') + '</a>';
+  }
+  // ONLY THE LATEST IS IN VIEW. What he last wrote, the last answer, what is being done now, and any box that still has
+  // buttons, however old. Everything else is under "earlier", in order, one tap away; nothing is deleted.
+  var EARLY = false, NOWX = null, TODOS = [], ASKL = [], SEENKEY = 'plansman_seen_' + WHO + '_' + (location.hash || '').slice(1), SEEN = 0;
+  try { SEEN = +localStorage.getItem(SEENKEY) || 0; } catch (e) {}
+  function openBox(m) {
+    if (!m.files) return false;
+    if (m.kind === 'ask') return !!ASKS[m.files.decision] || !!SAID['ask:' + m.files.decision];
+    if (m.kind === 'login') return !!m.files.login && !m.files.login.saved && Date.now() - new Date(m.created_at).getTime() < 10 * 864e5;
+    if (m.kind === 'go') { var g = GOS[m.files.go]; return !!SAID['go:' + m.files.go] || (!!g && !g.answer && Date.now() - new Date(g.asked_at).getTime() <= 2 * 864e5); }
+    return false;
+  }
+  function latest(list) {
+    var his = 0, last = 0;
+    list.forEach(function (m) { if (m.who === 'lance') his = m.id; if (m.kind === 'reply') last = m.id; });
+    var from = Math.max(his, last), run = his > last;        // run: what he wrote last is not answered yet
+    if (run) list.forEach(function (m) { if (m.who === 'lance' && m.id > last && m.id < from) from = m.id; });      // two in a row: both are in view
+    return list.filter(function (m) {
+      if (m.id === his || m.id === last || openBox(m)) return true;
+      if (m.kind === 'progress') return BUSY && m.id > from;
+      return m.id > from && m.kind !== 'checkin';
+    });
+  }
+  function nowDraw() {
+    var L = [], el = $('now');
+    var add = function (at, text, pick, to) { L.push({ at: ms0(at), h: '<li' + (to ? ' data-to="' + esc(to) + '"' : ' class="still"') + '><span>' + (to ? '<u>' + esc(text) + '</u>' : esc(text)) + (pick ? ' <i>' + esc(pick) + '</i>' : '') + '</span></li>' }); };
+    TODOS.forEach(function (t) { add(t.at, t.what, t.detail || '', ''); });
+    ASKL.forEach(function (a) { if (!SAID['ask:' + a.id]) add(a.at, shortLine(a.line), a.guess && wordsIn(a.guess) <= 14 ? T.name + '’s pick: ' + a.guess : '', 'ask:' + a.id); });
+    LOOKS.forEach(function (x) { var s = lookSheet(x); add(x.since, 'Look at ' + (s === 'Other' ? x.detail || 'what ' + T.name + ' made' : s), '', 'look:' + s); });
+    MSGS.forEach(function (m) {
+      if (!openBox(m) || SAID[m.kind + ':' + (m.kind === 'go' ? m.files.go : m.id)]) return;
+      if (m.kind === 'go') add(m.created_at, 'Your word to ' + String(m.files.kind || (GOS[m.files.go] || {}).kind || 'go ahead'), '', 'go:' + m.files.go);
+      if (m.kind === 'login') add(m.created_at, 'The ' + (m.files.login.name || '') + ' login', '', 'login:' + m.id);
+    });
+    DR.forEach(function (d) {
+      if ((d.state !== 'draft' && d.state !== 'failed' && d.state !== 'stale') || SAID['dr:' + d.id]) return;
+      add(d.created_at, 'Send: ' + (d.channel === 'action' ? d.subject || 'something to go out' : (d.channel === 'sms' ? 'text' : 'email') + ' to ' + ((d.to_names || []).join(', ') || 'them')), '', 'dr:' + d.id);
+    });
+    L.sort(function (a, b) { return a.at - b.at; });
+    var n = NOWX || {}, h = '';
+    if (n.stands) h += '<p><b class="k">Now</b>' + esc(n.stands) + (n.said ? ' <span class="when">' + esc((n.who && n.who !== WHO ? n.who.charAt(0).toUpperCase() + n.who.slice(1) + ', ' : '') + n.said) + '</span>' : '') + '</p>';
+    if (NOWX !== null || L.length) h += L.length ? '<p style="margin-bottom:0"><b class="k">Needs you</b></p><ol>' + L.map(function (x) { return x.h; }).join('') + '</ol>' : n.stands ? '<p><b class="k">Needs you</b>Nothing here.</p>' : '';
+    if (n.next) h += '<p><b class="k">Next</b>' + esc(n.next) + '</p>';
+    if (el.getAttribute('data-h') === h) return;             // the same: left alone, so a tap or a scroll in it is not lost
+    el.setAttribute('data-h', h); el.innerHTML = h; el.hidden = !h;
+  }
+  function ms0(t) { var v = new Date(t || 0).getTime(); return isNaN(v) ? 0 : v; }
+  function shortLine(t) { t = String(t || '').split('\n')[0]; return wordsIn(t) <= 24 ? t : (/^(?:\S+\s+){22}/.exec(t) || [t])[0].trim() + '…'; }
+  $('now').addEventListener('click', function (e) {
+    var li = e.target.closest && e.target.closest('[data-to]'); if (!li) return;
+    var to = li.getAttribute('data-to'), i = to.indexOf(':'), kind = to.slice(0, i), id = to.slice(i + 1), b = $('said');
+    if (kind === 'look') { if (id === 'Other') { var x = LOOKS.filter(function (y) { return lookSheet(y) === id; })[0]; if (!x) return; } LOOKS = LOOKS.filter(function (y) { return lookSheet(y) !== id; }); nowDraw(); openCurrent(id); return; }
+    var t = b.querySelector(kind === 'ask' ? '[data-ask="' + id + '"]' : kind === 'go' ? '[data-go="' + id + '"]' : kind === 'login' ? '[data-login-save="' + id + '"]' : '[data-dr][data-id="' + id + '"]');
+    t = t && (t.closest('.msg') || t.closest('.dr')); if (!t) return;
+    END = false; endSet = Date.now();
+    b.scrollTop += t.getBoundingClientRect().top - b.getBoundingClientRect().top - 12;
+    t.classList.add('pendhit'); setTimeout(function () { t.classList.remove('pendhit'); }, 1600);
+  });
+  document.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('[data-mo]');
+    if (m) { var k = m.getAttribute('data-mo'); MO[k] = !MO[k]; END = false; draw(true); return; }
+    if (e.target.id === 'earlier') { EARLY = !EARLY; END = false; draw(true); }
+  });
   function draw(force) {
+    nowDraw();
     var box = $('said'), atEnd = END;
     if (!force && document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') && box.contains(document.activeElement)) return;   // he is typing a login or a reply, or editing a draft: leave it be
     // a line said while working that is then the answer itself is shown once, as the answer (22 Nov 2026: the same words twice)
     var finals = {};
     MSGS.forEach(function (m) { if (m.kind !== 'progress') finals[m.who + '|' + (m.body || '').trim()] = 1; });
     var LIST = MSGS.filter(function (m) { return !(m.kind === 'progress' && finals[m.who + '|' + (m.body || '').trim()]); });
-    var html = (LIST.length ? LIST.map(function (m) {
+    var SHOWN = latest(LIST), hid = LIST.length - SHOWN.length, has = {}, fresh = 0;
+    SHOWN.forEach(function (m) { has[m.id] = 1; });
+    if (SEEN) LIST.forEach(function (m) { if (m.kind === 'reply' && m.id > SEEN && !has[m.id]) fresh++; });      // an answer he has not had in front of him that a later one covered: said, never lost
+    if (EARLY) SHOWN = LIST;
+    var early = hid ? '<button type="button" id="earlier">' + (EARLY ? 'Only the latest' : hid + ' earlier' + (fresh ? ' · ' + fresh + ' new' : '')) + '</button>' : '';
+    var html = early + (LIST.length ? SHOWN.map(function (m) {
       var cls = m.who === 'lance' ? 'me' : m.kind === 'progress' ? 'drew work' : 'drew';
       if (m.state === 'failed') cls += ' failed';
       var who = m.who === 'lance' ? 'You' : m.who.charAt(0).toUpperCase() + m.who.slice(1);
@@ -1308,65 +1411,37 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       }
       if (key && BXN[key] && extra.indexOf('<button') >= 0) extra += line(esc(BXN[key]), true);      // why a tap was not saved, while the box still waits
       if (key && RP && RP.key === key && extra.indexOf('data-rp-text') >= 0) cls += ' rpo';
-      return '<div class="msg ' + cls + '">' + (m.kind === 'progress' ? '' : '<div class="lbl">' + who + is + ' · ' + esc(stamp(m.created_at)) + '</div>') +
-        '<div class="txt">' + ATT.show(signLinks(listy(esc(m.body).replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>'), '\n'))) + '</div>' + (m.files && m.files.checkin && m.who === WHO ? '<a class="open" data-sheet="' + m.files.checkin + '">Open check-in</a>' : '') + extra + '</div>';
+      return '<div class="msg ' + cls + '" data-k="' + m.id + '">' + (m.kind === 'progress' ? '' : '<div class="lbl">' + who + is + ' · ' + esc(stamp(m.created_at)) + '</div>') +
+        '<div class="txt">' + (m.kind === 'ask' || m.kind === 'go' || m.kind === 'login' || m.who === 'lance' || m.kind === 'progress' ? words1(m.body) : twoParts('m' + m.id, m.body, m.short, words1)) + '</div>' + (m.files && m.files.checkin && m.who === WHO ? '<a class="open" data-sheet="' + m.files.checkin + '">Open check-in</a>' : '') + extra + '</div>';
     }).join('') : DR.length ? '' : '<p class="empty">Nothing said here yet. ' + T.empty + '</p>') + draftsHtml();
     // WHAT HE IS READING STAYS WHERE IT IS (Lance, 2 Dec 2026: "as i scroll through chats with the bots it jumps me back").
     // The conversation was rebuilt whole every few seconds, changed or not: each rebuild made its pictures anew, the page
     // was shorter for an instant, and the place he had scrolled to was lost. Now it is rebuilt only when what it shows
     // has CHANGED, and then the message at the top of his view is put back exactly where it was (KEEP), again as each
     // picture comes in, until he scrolls himself.
-    if (html === DRAWN) { if (atEnd || sending) { END = true; toEnd(); } pendDraw(); return; }
+    if (html === DRAWN) { if (atEnd || sending) { END = true; toEnd(); } return; }
     var keep = atEnd || sending ? null : placeTake(box);
     box.innerHTML = html; DRAWN = html;
     if (atEnd || sending) { END = true; KEEP = null; toEnd(); }
     else if (keep) { KEEP = keep; placePut(box, keep); }
-    pendDraw();
   }
+  function words1(t) { return ATT.show(signLinks(listy(esc(t).replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>'), '\n'))); }
   var DRAWN = null, KEEP = null;
   function placeTake(box) {             // the first message in view, and how far down the view it starts
     var top = box.getBoundingClientRect().top, kids = box.children;
-    for (var i = 0; i < kids.length; i++) { var r = kids[i].getBoundingClientRect(); if (r.bottom > top + 1) return { i: i, off: r.top - top, at: Date.now() }; }
+    for (var i = 0; i < kids.length; i++) { var r = kids[i].getBoundingClientRect(); if (r.bottom > top + 1 && kids[i].id !== 'earlier') return { i: i, k: kids[i].getAttribute('data-k'), off: r.top - top, at: Date.now() }; }
     return null;
   }
   function placePut(box, k) {
-    var e = box.children[k.i];
+    var e = (k.k && box.querySelector('[data-k="' + k.k + '"]')) || box.children[k.i];
     if (!e) return;
     var d = e.getBoundingClientRect().top - box.getBoundingClientRect().top - k.off;
     if (Math.abs(d) > 1) { endSet = Date.now(); box.scrollTop += d; }
   }
-  // PENDING: every box in this conversation that still has buttons (a question, a request to submit, a login, a draft).
-  // The button counts them and each tap brings the next one into view, the oldest first, round and round.
-  // AND EVERYTHING ELSE THE BAR COUNTS (Lance, 11 Dec 2026, with a 1 on Cora's name and no Pending button: "there are
-  // notifications that I can't clear. I don't have a pending button to jump to what Cora is supposedly waiting on").
-  // The number on a name counts what the record says is waiting; Pending counted only boxes with buttons in the
-  // conversation, so a sheet or a document shown for him to look at was counted above and could not be reached here.
-  // LOOKS is those (the record's own list, the same one the number is made from); a tap on one opens it, with its
-  // answer box, and opening it is what takes it off.
-  var PN = -1, LOOKS = [];
+  // LOOKS: the sheets and documents this one is waiting for him to look at (the record's own list, the one the number on the
+  // name is made from). Each is a line in the Now box, and opening it is what takes it off.
+  var LOOKS = [];
   function lookSheet(x) { var t = String(x.key).split(':').slice(2).join(':'); return t === 'other' ? 'Other' : t; }
-  function pendBoxes() {
-    var out = [];
-    LOOKS.forEach(function (x) { out.push({ look: lookSheet(x) }); });
-    Array.prototype.forEach.call($('said').querySelectorAll('.acts'), function (a) {
-      if (!a.querySelector('button')) return;
-      var e = a.closest('.msg') || a.parentNode;
-      if (out.indexOf(e) < 0) out.push(e);
-    });
-    return out;
-  }
-  function pendDraw() { var n = pendBoxes().length, b = $('pend'); b.hidden = !n; b.querySelector('b').textContent = n || ''; }
-  $('pend').addEventListener('click', function () {
-    var all = pendBoxes(), b = $('said');
-    if (!all.length) return;
-    PN = (PN + 1) % all.length;
-    var e = all[PN];
-    if (e.look) { PN = -1; LOOKS = LOOKS.filter(function (x) { return lookSheet(x) !== e.look; }); pendDraw(); openCurrent(e.look); return; }
-    END = false; endSet = Date.now();
-    b.scrollTop += e.getBoundingClientRect().top - b.getBoundingClientRect().top - 44;
-    e.classList.add('pendhit');
-    setTimeout(function () { e.classList.remove('pendhit'); }, 1600);
-  });
   // A line that begins with a number ("1." "2)") or a dash is drawn as a list row with a hanging indent (Lance, 26 Nov
   // 2026: "humans do better with lists ... rather than large text strings"). h is escaped text; nl joins the other lines.
   // Numbered things written run together in ONE line are a list too (Lance, 11 Dec 2026, on a question of Cora's that
@@ -1432,6 +1507,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       }
       (d.gos || []).forEach(function (g) { GOS[g.id] = g; });
       if (d.asks) { ASKS = {}; d.asks.forEach(function (i) { ASKS[i] = 1; }); }
+      ASKL = d.asklines || []; TODOS = d.todos || []; NOWX = d.now || {};
       (d.messages || []).forEach(function (m) {
         var i = MSGS.findIndex(function (x) { return x.id === m.id; });
         if (i < 0) MSGS.push(m); else MSGS[i] = m;
@@ -2450,7 +2526,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         sz: SH.zoom, vx: SH.base ? SH.x / SH.base : null, vy: SH.base ? SH.y / SH.base : null, so: $('sheet-open').scrollTop, strokes: SH.open && SH.open.current ? SH.strokes : [], stext: $('s-text').value,
         doc: DOC.open ? { id: DOC.open.id, engr: DOC.open.engr || null } : null, dz: DOC.zoom, dx: ds.scrollLeft, dy: ds.scrollTop, dtext: $('d-text').value,
         list: $('stage-sheets').scrollTop, elist: $('stage-engr').scrollTop, folders: DOC.openFolders, groups: SH.openGroups,
-        said: END ? null : said.scrollTop, text: $('text').value }));
+        said: END ? null : said.scrollTop, early: EARLY, text: $('text').value }));
     } catch (e) {}
   }
   function placeBack() {
@@ -2470,6 +2546,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (p.folders) DOC.openFolders = p.folders;
     if (p.groups) SH.openGroups = p.groups;
     if (p.text && !$('text').value) $('text').value = p.text;
+    if (p.early && p.said != null) { EARLY = true; DRAWN = null; }
     if (p.said != null) until(function () { return MSGS.length && $('said').scrollHeight > $('said').clientHeight; }, function () { END = false; $('said').scrollTop = p.said; });
     var sheetBack = function () {
       until(function () { return SH.open && !SH.open.waiting && $('s-img').complete && $('s-img').naturalWidth; }, function () {
@@ -2501,6 +2578,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     }
   }
   window.addEventListener('pagehide', placeSave);
+  document.addEventListener('visibilitychange', function () { if (document.hidden && LAST) { try { localStorage.setItem(SEENKEY, String(LAST)); } catch (e) {} } });
+  window.addEventListener('pagehide', function () { if (LAST) { try { localStorage.setItem(SEENKEY, String(LAST)); } catch (e) {} } });
   document.addEventListener('visibilitychange', function () { if (document.hidden) placeSave(); });
   placeBack();
 })();
