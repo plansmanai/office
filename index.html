@@ -124,7 +124,7 @@ input:focus, textarea:focus { border-color: var(--ink); outline: none; }
 #drive-btn { white-space: nowrap; background: none; color: var(--ink); border: 1px solid var(--ink); padding: 11px 14px; cursor: pointer; font: inherit; font-size: .62rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; border-radius: 0; }
 #drive-btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
 #drive { border: 1px solid var(--ink); padding: 12px 14px; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
-.mo { display: inline-block; margin-top: 8px; padding: 4px 0; font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mo { display: block; width: fit-content; margin-top: 8px; padding: 4px 0; font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .rest { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
 #drive b { flex: 1 1 100%; font-size: .62rem; letter-spacing: .18em; }
 #drive p { flex: 1 1 100%; margin: 0; font-size: 19px; line-height: 1.3; }
@@ -631,7 +631,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261216-111736";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261216-130621";</script>
 </head>
 <body>
 
@@ -1070,7 +1070,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         var d = it.dec;
         // the label line says who and what: "Drew asks", or "Jake did this" for something done and shown to be checked
         return '<div class="msg jake pend"><div class="lbl">' + esc(askName(d)) + (d.state === 'asked' ? ' asks' : ' did this') + ' · ' + esc(stamp(d.created_at)) + '</div>' +
-          (d.state === 'asked' ? '<div class="item"><div class="head"><b>' + para(d.what) + '</b></div>' + decAsk(d) + '</div>' : decShown(d)) + '</div>';
+          (d.state === 'asked' ? '<div class="item"><div class="head"><b>' + decHead(d) + '</b></div>' + decAsk(d) + '</div>' : decShown(d)) + '</div>';
       }
       if (it.loose) return looseBox(it.loose);
       if (it.rule) return '<div class="msg jake pend"><div class="lbl">' + esc(ruleLabel(it.rule)) + ' · ' + esc(stamp(it.rule.created_at)) + '</div>' + ruleItem(it.rule, true) + '</div>';
@@ -1672,10 +1672,15 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // whoever asked and closes the box, for Drew and Cora as for Jake (until 23 Nov 2026 a reply on Jake's question went
   // to Jake as a message and left the box open, and Drew's and Cora's had no Reply at all). The box does not vanish:
   // "You answered Jake: ..." stays in its place.
+  // THE BOX IS THE ONE LINE, WHAT TO WEIGH AS A LIST, AND THE GUESS (Lance, 16 Dec 2026: "These paragraph blobs are harder to
+  // understand quickly"). The long wording of a question with one part is behind More; one with numbered parts shows them, he answers by number.
+  function decHead(d) { return d.line ? esc(d.line) : para(d.what); }
   function decAsk(d) {
-    var h = '', key = 'decision:' + d.id;
+    var h = '', key = 'decision:' + d.id, parts = /\n/.test(String(d.what || '').trim());
+    if (d.line && parts) h += '<div class="body">' + para(d.what) + '</div>';
     if (d.why) h += '<div class="body note">' + para(d.why) + '</div>';
     if (d.guess) h += '<div class="body"><b>' + (d.agent === 'cora' ? 'Her' : 'His') + ' guess: </b>' + para(d.guess) + '</div>';
+    if (d.line && !parts && d.what) h += (MO['q' + d.id] ? '<div class="body note">' + para(d.what) + '</div>' : '') + '<div class="body"><a class="mo" role="button" tabindex="0" data-mo="q' + d.id + '">' + (MO['q' + d.id] ? 'Less' : 'More') + '</a></div>';
     if (!theirsDec(d)) h += itemThread(aboutItem(key));      // what he and Jake said about it before Reply became the answer
     if (!CFG) return h;
     if (state.needReply === key) return h + replyBox(key, 'Your answer to ' + askName(d), 'data-dec-text="' + d.id + '" data-dec-send="answer"', state.decText[d.id], 'data-dec="answer" data-id="' + d.id + '"', null, null, d.proj_no);
@@ -1798,7 +1803,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       return n.title || n.label || '';
     }
     if (n.kind === 'promise') return (n.prom && n.prom.owner !== 'lance' ? cap(n.prom.owner) + ' is late on a promise: ' : 'You promised: ') + (n.title || '');
-    if (n.kind === 'email' || n.kind === 'text') return (n.title || '') + (n.detail ? ': ' + n.detail : '');
+    if (n.kind === 'email' || n.kind === 'text') return (n.title || '') + (n.detail && !/\n/.test(n.detail) ? ': ' + n.detail : '');      // a list of details is in its box, not on the one line
     return n.title || n.summary || '';
   }
   function needSayAll(ns) { return ns.map(needSay).filter(Boolean).join(' · '); }
@@ -2128,14 +2133,14 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         n.kind === 'promise' ? (n.prom.owner === 'lance' ? 'Promised on your time' : cap(n.prom.owner) + ' is late on a promise') : 'To do';
       var h3 = '<div class="item' + (n.days != null ? ' s' + sev(n) : '') + '">' +
         labLine(label, n.kind === 'draft' ? '' : (n.at || n.since), n.days != null ? bub(n, isReply(n) ? replyText(n) : 'Waiting ' + dtext(n.days)) : '') +      // a draft's label has its own "written" time
-        (todo ? '<div class="head"><b>' + esc(n.title) + '</b></div>' : ask ? '<div class="head"><b>' + esc(n.detail) + '</b></div>' : '');
+        (todo ? '<div class="head"><b>' + esc(n.title) + '</b></div>' : ask ? '<div class="head"><b>' + (n.dec ? decHead(n.dec) : esc(n.detail)) + '</b></div>' : '');
       var drHere = isMsg(n) ? draftOn(p, n.key) : null;
       var words = textWords(n.kind === 'draft' ? (n.draft || {}).item_key : n.key);
       h3 += words;
       if (n.jake && !(drHere && drHere.note)) h3 += '<div class="body"><b>Jake: </b>' + para(n.jake) + '</div>';
       if (n.by) h3 += '<div class="body note">Needed by ' + esc(n.by) + '</div>';
       if (words && n.kind === 'text') { /* the text is there in its own words: no summary of it */ }
-      else if (!ask && (n.detail && n.kind !== 'note' || n.kind === 'note')) h3 += '<div class="body' + (n.jake ? ' note' : '') + '">' + esc(n.detail) + (n.snippet ? '<div class="note" style="margin-top:4px">' + esc(n.snippet) + '</div>' : '') + '</div>';
+      else if (!ask && (n.detail && n.kind !== 'note' || n.kind === 'note')) h3 += '<div class="body' + (n.jake ? ' note' : '') + '">' + (/\n/.test(n.detail || '') ? para(n.detail) : esc(n.detail)) + (n.snippet ? '<div class="note" style="margin-top:4px">' + esc(n.snippet) + '</div>' : '') + '</div>';
       var dr = n.kind === 'draft' ? n.draft : isMsg(n) ? draftOn(p, n.key) : null;
       if (dr) h3 += draftBlock(dr, isMsg(n), n.kind === 'draft');      // the draft carries its own row: Send, Reply, Drop, Edit
       if (isMsg(n)) h3 += quietOn(n.key);                   // a draft on this email or text that he dropped just now

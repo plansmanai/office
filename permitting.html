@@ -167,7 +167,7 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1
 .dr .note.bad { color: var(--long); }
 .dr textarea.rp { min-height: 64px; }
 .dr.gone { border-color: var(--rule); padding: 8px 12px; color: var(--muted); font-size: 13.5px; }
-.mo { display: inline-block; margin-top: 8px; padding: 4px 0; font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mo { display: block; width: fit-content; margin-top: 8px; padding: 4px 0; font-size: 13.5px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .rest { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
 /* NOW: the job as it stands, over the conversation and replaced each time (Lance, 16 Dec 2026: "quickly be able to see the
    latest, it should always be the current accurate information which should supersede any outdated messages"). */
@@ -529,7 +529,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261216-111736";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261216-130621";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -1326,7 +1326,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   }
   function nowDraw() {
     var L = [], el = $('now');
-    var add = function (at, text, pick, to) { L.push({ at: ms0(at), h: '<li' + (to ? ' data-to="' + esc(to) + '"' : ' class="still"') + '><span>' + (to ? '<u>' + esc(text) + '</u>' : esc(text)) + (pick ? ' <i>' + esc(pick) + '</i>' : '') + '</span></li>' }); };
+    var add = function (at, text, pick, to) { L.push({ at: ms0(at), h: '<li' + (to ? ' data-to="' + esc(to) + '"' : ' class="still"') + '><span>' + (to ? '<u>' + esc(text) + '</u>' : esc(text)) + (pick ? ' <i>' + (/\n/.test(pick) ? listy(esc(pick), '\n') : esc(pick)) + '</i>' : '') + '</span></li>' }); };
     TODOS.forEach(function (t) { add(t.at, t.what, t.detail || '', ''); });
     ASKL.forEach(function (a) { if (!SAID['ask:' + a.id]) add(a.at, shortLine(a.line), a.guess && wordsIn(a.guess) <= 14 ? T.name + '’s pick: ' + a.guess : '', 'ask:' + a.id); });
     LOOKS.forEach(function (x) { var s = lookSheet(x); add(x.since, 'Look at ' + (s === 'Other' ? x.detail || 'what ' + T.name + ' made' : s), '', 'look:' + s); });
@@ -1414,7 +1414,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       if (key && BXN[key] && extra.indexOf('<button') >= 0) extra += line(esc(BXN[key]), true);      // why a tap was not saved, while the box still waits
       if (key && RP && RP.key === key && extra.indexOf('data-rp-text') >= 0) cls += ' rpo';
       return '<div class="msg ' + cls + '" data-k="' + m.id + '">' + (m.kind === 'progress' ? '' : '<div class="lbl">' + who + is + ' · ' + esc(stamp(m.created_at)) + '</div>') +
-        '<div class="txt">' + (m.kind === 'ask' || m.kind === 'go' || m.kind === 'login' || m.who === 'lance' || m.kind === 'progress' ? words1(m.body) : twoParts('m' + m.id, m.body, m.short, words1)) + '</div>' + (m.files && m.files.checkin && m.who === WHO ? '<a class="open" data-sheet="' + m.files.checkin + '">Open check-in</a>' : '') + extra + '</div>';
+        '<div class="txt">' + (m.kind === 'ask' ? askWords(m) : m.kind === 'go' || m.kind === 'login' || m.who === 'lance' || m.kind === 'progress' ? words1(m.body) : twoParts('m' + m.id, m.body, m.short, words1)) + '</div>' + (m.files && m.files.checkin && m.who === WHO ? '<a class="open" data-sheet="' + m.files.checkin + '">Open check-in</a>' : '') + extra + '</div>';
     }).join('') : DR.length ? '' : '<p class="empty">Nothing said here yet. ' + T.empty + '</p>') + draftsHtml();
     // WHAT HE IS READING STAYS WHERE IT IS (Lance, 2 Dec 2026: "as i scroll through chats with the bots it jumps me back").
     // The conversation was rebuilt whole every few seconds, changed or not: each rebuild made its pictures anew, the page
@@ -1426,6 +1426,19 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     box.innerHTML = html; DRAWN = html;
     if (atEnd || sending) { END = true; KEEP = null; toEnd(); }
     else if (keep) { KEEP = keep; placePut(box, keep); }
+  }
+  // A QUESTION'S BOX IS ITS ONE LINE, WHAT TO WEIGH AS A LIST, AND THE PICK (Lance, 16 Dec 2026: "These paragraph blobs are harder to
+  // understand quickly"). Drawn from the question as it is NOW, not from the message that first carried it: one reworded since reads right.
+  function askWords(m) {
+    var a = null, id = m.files && m.files.decision;
+    ASKL.forEach(function (x) { if (x.id === id) a = x; });
+    if (!a || !a.short || !a.what) return words1(m.body);
+    var parts = /\n/.test(a.what.trim()), k = 'q' + id, h = '<b>' + esc(a.line) + '</b>';
+    if (parts) h += '<div class="rest">' + words1(a.what) + '</div>';
+    if (a.why) h += '<div class="rest">' + words1(a.why) + '</div>';
+    if (a.guess) h += '<div class="rest"><b>' + (WHO === 'cora' ? 'Her' : 'His') + ' pick:</b> ' + words1((/\n/.test(a.guess.trim()) ? '\n' : '') + a.guess) + '</div>';
+    if (!parts) h += (MO[k] ? '<div class="rest">' + words1(a.what) + '</div>' : '') + '<a class="mo" role="button" tabindex="0" data-mo="' + k + '">' + (MO[k] ? 'Less' : 'More') + '</a>';
+    return h;
   }
   function words1(t) { return ATT.show(signLinks(listy(esc(t).replace(/\*\*([^*]+?)\*\*/g, '<b>$1</b>'), '\n'))); }
   var DRAWN = null, KEEP = null;
