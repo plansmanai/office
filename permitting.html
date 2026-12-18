@@ -434,6 +434,24 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 #doc-open .sanswer > .bar > [id$="-clip"], #say > .bar > [id$="-clip"] { grid-column: 2; grid-row: 1; }
 #doc-open .sanswer > .bar > #d-msg, #say > .bar > #note { grid-column: 1 / -1; grid-row: 3; margin-top: 6px; }
 #note:empty, #d-msg:empty, #s-msg:empty { display: none; }
+/* ON A NARROW SCREEN THE BUTTONS GO UNDER THE WORDS (Lance, 18 Dec 2026, a phone where the paperclip, the microphone and Send left the
+   box a few words wide: "Due to these buttons my text box gets crunched ... Please stack them"). The box has the full width; the three
+   buttons are one row under it, at the right. */
+@media (max-width: 760px) {
+  #doc-open .sanswer > textarea, #say > textarea { grid-column: 1 / -1; }
+  #doc-open .sanswer > .bar > [id$="-clip"], #say > .bar > [id$="-clip"], #doc-open .sanswer > .bar > .clipset, #say > .bar > .clipset { grid-column: 2; grid-row: 2; margin-top: 6px; }
+  #doc-open .sanswer > .bar > .go, #say > .bar > .go { grid-column: 3; grid-row: 2; margin-top: 6px; }
+  #doc-open .sanswer > .attrow, #say > .attrow { grid-row: 3; }
+  #doc-open .sanswer > .bar > #d-msg, #say > .bar > #note { grid-row: 4; }
+}
+/* the same on a PC, where the conversation is a narrow column beside the view and its box was as crunched */
+@media (min-width: 861px) {
+  #say > textarea { grid-column: 1 / -1; }
+  #say > .bar > [id$="-clip"], #say > .bar > .clipset { grid-column: 2; grid-row: 2; margin-top: 6px; }
+  #say > .bar > .go { grid-column: 3; grid-row: 2; margin-top: 6px; }
+  #say > .attrow { grid-row: 3; }
+  #say > .bar > #note { grid-row: 4; }
+}
 textarea#text, textarea#d-text, textarea#s-text { min-height: 44px; }
 textarea#text::placeholder, textarea#d-text::placeholder, textarea#s-text::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (orientation: landscape) and (max-height: 560px) {
@@ -529,7 +547,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261217-222011";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261218-145908";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
