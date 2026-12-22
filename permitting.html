@@ -300,6 +300,10 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 #doc-open .sbar b { font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14.5px; }
 #d-scroll { flex: 1 1 0; min-height: 240px; overflow: auto; background: #E4E8EB; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
 #d-wrap { width: 100%; margin: 0 auto; }
+/* a page back and a page on, beside Fit: in the bar, so they take nothing from the view (Lance, 22 Dec 2026) */
+#d-nav { display: inline-flex; align-items: center; gap: 4px; } #d-nav[hidden] { display: none; }
+#doc-open .sbar #d-nav button { font-size: .7rem; letter-spacing: 0; padding: 7px 10px; line-height: 1; } #d-nav button:disabled { opacity: .3; cursor: default; }
+#d-at { font-size: 12.5px; color: var(--muted); min-width: 4.4em; text-align: center; white-space: nowrap; }
 #d-wrap .pg { position: relative; display: block; width: 100%; background: #fff; margin: 0 0 8px; }
 #d-wrap .pg:last-child { margin-bottom: 0; }
 #d-wrap .pg img { display: block; width: 100%; height: 100%; }
@@ -547,7 +551,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261221-231927";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261222-111029";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -580,7 +584,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         <div id="s-foot"><div id="s-note"></div><div id="s-hist"></div></div>
       </div>
       <div id="doc-open" hidden>
-        <div class="sbar"><button type="button" id="d-back">Documents</button><b id="d-title"></b><span class="tools"><button type="button" id="d-fit">Fit</button></span></div>
+        <div class="sbar"><button type="button" id="d-back">Documents</button><b id="d-title"></b><span class="tools"><span id="d-nav" hidden><button type="button" id="d-prev" aria-label="Previous page">&#9664;</button><span id="d-at"></span><button type="button" id="d-next" aria-label="Next page">&#9654;</button></span><button type="button" id="d-fit">Fit</button></span></div>
         <div id="d-scroll"><div id="d-wrap"></div></div>
         <div id="d-secs" hidden></div>
         <div class="sanswer"><textarea id="d-text" rows="1" placeholder="A correction for this document: the item number and what it should say"></textarea>
@@ -1899,6 +1903,28 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       pages.forEach(function (el) { DOC.seen.observe(el); });
     } else pages.forEach(load);
     pages.slice(0, 2).forEach(load);
+    docAtShow();
+  }
+  // WHICH PAGE HE IS ON, AND A PAGE BACK OR ON (Lance, 22 Dec 2026: "can we add a left and right arrow to scroll through
+  // individual pages"). The page he is on is the first one still showing at the top of the window; an arrow puts the top
+  // of the page before or after it there. The left and right keys do the same on a PC, when he is not typing.
+  function docPgs() { return [].slice.call($('d-wrap').querySelectorAll('.pg')); }
+  function docAt() {
+    var top = $('d-scroll').getBoundingClientRect().top, pages = docPgs();
+    for (var i = 0; i < pages.length; i++) if (pages[i].getBoundingClientRect().bottom > top + 12) return i;
+    return Math.max(0, pages.length - 1);
+  }
+  function docAtShow() {
+    var n = docPgs().length, i = n ? docAt() : 0;
+    $('d-nav').hidden = n < 2; $('d-at').textContent = n ? (i + 1) + ' of ' + n : '';
+    var box = $('d-scroll');                                   // at the foot of the document there is no further to go, even when several small pages show at once
+    $('d-prev').disabled = i <= 0; $('d-next').disabled = i >= n - 1 || box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
+  }
+  function docGo(by) {
+    var pages = docPgs(), box = $('d-scroll'), i = Math.max(0, Math.min(pages.length - 1, docAt() + by));
+    if (!pages.length) return;
+    box.scrollTop += pages[i].getBoundingClientRect().top - box.getBoundingClientRect().top;
+    docAtShow();
   }
   function openDoc(id) {
     var x = DOC.list.filter(function (y) { return y.id === id; })[0];
@@ -1914,7 +1940,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     $('d-text').setAttribute('aria-label', to === 'drew' ? 'A correction for Drew: the item number and what the response should say' : 'A note for ' + toName + ' about this document');
     showSheets(); $('sheet-list').hidden = true; $('sheet-open').hidden = true; $('doc-open').hidden = false;
     $('d-title').textContent = x.name; $('d-msg').textContent = ''; $('d-scroll').scrollTop = 0; docZoom(1);
-    $('d-wrap').innerHTML = '<p class="st">Opening\u2026</p>';
+    $('d-wrap').innerHTML = '<p class="st">Opening\u2026</p>'; $('d-nav').hidden = true;
     var tries = 0, ask = function () {
       rpc('office_doc', { p_token: token, p_id: id }).then(function (d) {
         if (!DOC.open || DOC.open.id !== id) return;
@@ -1964,6 +1990,14 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     }).catch(function (e) { $('d-msg').textContent = 'Not sent (' + e.message + '). Your words are still here.'; }).then(function () { $('d-send').disabled = false; });
   }
   $('d-back').addEventListener('click', closeDoc);
+  $('d-prev').addEventListener('click', function () { docGo(-1); });
+  $('d-next').addEventListener('click', function () { docGo(1); });
+  $('d-scroll').addEventListener('scroll', function () { if (DOC.atT) return; DOC.atT = setTimeout(function () { DOC.atT = null; if (DOC.open) docAtShow(); }, 80); }, { passive: true });
+  document.addEventListener('keydown', function (e) {
+    if (!DOC.open || $('doc-open').hidden || e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    var t = e.target; if (t && t.closest && t.closest('textarea, input, select, [contenteditable]')) return;
+    e.preventDefault(); docGo(e.key === 'ArrowLeft' ? -1 : 1);
+  });
   $('d-fit').addEventListener('click', function () {               // back to the width of the window, on the page he was reading
     var box = $('d-scroll'), at = box.scrollTop / (box.scrollHeight || 1); docZoom(1); box.scrollLeft = 0; box.scrollTop = at * box.scrollHeight;
   });
@@ -2088,7 +2122,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     showEngr(); $('engr-list').hidden = true; $('doc-open').hidden = false;
     $('d-title').textContent = x.name; $('d-msg').textContent = ''; $('d-scroll').scrollTop = 0; docZoom(1);
     drawSecs(x);
-    $('d-wrap').innerHTML = '<p class="st">Opening\u2026</p>';
+    $('d-wrap').innerHTML = '<p class="st">Opening\u2026</p>'; $('d-nav').hidden = true;
     var tries = 0, ask = function () {
       rpc('office_doc', { p_token: token, p_id: id }).then(function (d) {
         if (!DOC.open || DOC.open.id !== id) return;
