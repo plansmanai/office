@@ -67,8 +67,20 @@ header .brand a { display: inline-flex; align-items: baseline; }
    throughout P4"). The same rule is in dashboard.html and admin.html. */
 img.logo { display: block; height: 18px; width: auto; }
 /* THE JOB'S NUMBER AND ADDRESS ARE THE WAY TO ANOTHER JOB (the same day: "I'm finding myself tapping on the address to try and go to
-   search to work on another job"): a tap goes to the dashboard's search box. */
+   search to work on another job"). Since 22 Dec 2026 a tap turns them into a search box where they are ("now it just sends you back
+   to the main project list page where you can search. can you make this address switch to a search bar when tapped on"); what it
+   finds is listed under it, over the page, so nothing below moves. */
 #jobfind { cursor: pointer; }
+header .jobrow { position: relative; }
+#jobq-box { flex: 1 1 0; min-width: 0; position: static; } #jobq-box[hidden] { display: none; }
+#jobq { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 5px 8px; border: 1px solid var(--ink); border-radius: 0; background: var(--bg); color: var(--ink); -webkit-appearance: none; appearance: none; }
+#jobhits { position: absolute; left: 0; top: 100%; z-index: 60; width: min(100%, 520px); background: var(--bg); border: 1px solid var(--ink); border-top: 0; max-height: min(60vh, 420px); overflow: auto; box-shadow: 0 6px 14px rgba(0, 0, 0, .12); }
+@media (max-width: 860px) { #jobq-box { margin: -9px 0; } #jobhits { top: calc(100% + 9px); } }      /* the box is taller than the line of capitals it replaces; the header keeps its height, so nothing below moves */
+#jobhits:empty { display: none; }
+#jobhits button { display: flex; gap: 10px; align-items: baseline; width: 100%; text-align: left; font: inherit; font-size: 14.5px; background: none; border: 0; border-bottom: 1px solid var(--rule); padding: 9px 10px; cursor: pointer; color: var(--ink); }
+#jobhits button:last-child { border-bottom: 0; } #jobhits button.on, #jobhits button:hover { background: var(--tint, #F5F7F8); }
+#jobhits button b { font-weight: 700; flex: none; min-width: 3.6em; } #jobhits button span { flex: 1 1 0; min-width: 0; } #jobhits button i { font-style: normal; color: var(--muted); font-size: 12.5px; flex: none; }
+#jobhits p { margin: 0; padding: 9px 10px; color: var(--muted); font-size: 14px; }
 /* The line under the job says something only when there is something to say: he is working (and on what), or he is
    not running. "Drew is here" said nothing and took a line of the phone (Lance, 23 Nov 2026: "remove the Drew is
    here"), so while he is simply there the line is gone. On a PC it sits on the live picture, only while he is not there. */
@@ -551,14 +563,14 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261222-111029";</script>
+<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261222-112250";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
 <header id="head" hidden><div class="hin">
   <div class="brand"><a href="./#projects" aria-label="Plansman: back to the projects"><img class="logo" src="plansman-logo.png" width="1200" height="150" alt="PLANSMAN"></a></div>
   <nav class="teambar" id="teambar" aria-label="The team on this job"><a id="tb-jake" href="./" data-team="1">Jake</a><a id="tb-drew" href="drafting.html" data-team="1">Drew</a><a id="tb-cora" href="permitting.html" data-team="1">Cora</a></nav>
-  <div class="jobrow"><h1 id="jobfind" role="link" tabindex="0" title="Find another job"><span class="no" id="no"></span><span id="addr"></span></h1>
+  <div class="jobrow"><h1 id="jobfind" role="button" tabindex="0" title="Find another job"><span class="no" id="no"></span><span id="addr"></span></h1><div id="jobq-box" hidden><input id="jobq" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Job number, address, name or phone" aria-label="Find another job"><div id="jobhits" role="listbox"></div></div>
   <span class="phase" id="phase" hidden></span>
   <span class="status"><i class="dot" id="dot"></i><span id="status">Connecting…</span></span></div>
 </div></header>
@@ -1689,9 +1701,67 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   var HINT = window.matchMedia && window.matchMedia('(hover: none)').matches ? '' : 'Enter sends. Shift+Enter starts a new line.';
   $('note').textContent = HINT;
   window.addEventListener('resize', fitJob);
-  function findJob() { location.href = './#find'; }
+  // THE ADDRESS BECOMES A SEARCH BOX (Lance, 22 Dec 2026). A tap on the job's number and address puts a box in their place,
+  // with the keyboard up; what he types is matched the way the dashboard's search matches (office_find carries the same
+  // jobs, small: db/127), and a job he picks opens in THIS window (Drew's stays Drew's). Enter takes the first, the arrow
+  // keys move, Escape or a tap elsewhere puts the address back. "All projects" at the foot is the old way to the list.
+  var FIND = { jobs: null, asked: false, hits: [], on: 0 };
+  function ten(n) { return String(n || '').replace(/\D/g, '').slice(-10); }
+  function jobMatches(p, q) {                                   // the same rules as matches() in dashboard.html: change both together
+    var ppl = p.people || [], no = String(p.no || ''), m = /^(\d\d)-(\d+)(N?)$/.exec(no);
+    var hay = [no, m ? m[1] + m[2] + m[3] : '', m && m[2].length === 1 ? m[1] + '0' + m[2] + m[3] : '', m && m[3] ? 'nolan architecture' : '', p.address, p.contact, p.company, p.type, p.phase,
+      p.permit ? (p.permit.record || '') + ' ' + (p.permit.city || '') : '']
+      .concat(ppl.map(function (x) { return [x.name, x.company, x.role].concat(x.emails || [], x.addresses || [], x.websites || []).join(' '); })).join(' ').toLowerCase();
+    var phones = ppl.map(function (x) { return (x.phones || []).map(ten).join(' '); }).join(' ');
+    var digits = function (w) { var d = w.replace(/\D/g, ''); return d.length === 11 && d.charAt(0) === '1' ? d.slice(1) : d; };
+    q = String(q || '').toLowerCase().trim();
+    if (/^[\d\s().+-]+$/.test(q) && !/^\d\d-\d{1,3}n?$/.test(q)) {
+      var all = digits(q);
+      if (all.length >= 4 && phones.indexOf(all) >= 0) return true;
+    }
+    return q.split(/\s+/).filter(Boolean).every(function (w) {
+      if (/^\d\d-0+\d+n?$/.test(w)) return no.toLowerCase() === w.replace(/-0+/, '-');
+      if (hay.indexOf(w) >= 0) return true;
+      var d = digits(w);
+      return d.length >= 4 && /^[\d().+-]+$/.test(w) && phones.indexOf(d) >= 0;
+    });
+  }
+  function drawHits() {
+    var q = $('jobq').value.trim(), box = $('jobhits'), all = '<button type="button" data-all="1"><span>All projects</span></button>';
+    if (!FIND.jobs) { FIND.hits = []; box.innerHTML = '<p>' + (FIND.failed ? 'The list of jobs did not load.' : 'Getting the jobs\u2026') + '</p>' + all; return; }
+    if (!q) { FIND.hits = []; box.innerHTML = all; return; }
+    FIND.hits = FIND.jobs.filter(function (p) { return p.no !== NO && jobMatches(p, q); }).slice(0, 12);
+    FIND.on = Math.min(FIND.on, Math.max(0, FIND.hits.length - 1));
+    box.innerHTML = (FIND.hits.map(function (p, i) {
+      return '<button type="button" role="option" data-job="' + esc(p.no) + '"' + (i === FIND.on ? ' class="on"' : '') + '><b>' + esc(p.no) + '</b><span>' + esc(p.address || '') + '</span><i>' + esc(p.phase || '') + '</i></button>';
+    }).join('') || '<p>No job matches.</p>') + all;
+  }
+  function goJob(no) { location.hash = '#' + encodeURIComponent(no); location.reload(); }
+  function findJob() {
+    $('jobfind').hidden = true; $('jobq-box').hidden = false; FIND.on = 0;
+    var q = $('jobq'); q.value = ''; q.focus(); drawHits();     // taken in the tap itself, so a phone raises its keyboard
+    if (FIND.jobs || FIND.asked) return;
+    FIND.asked = true;
+    rpc('office_find', { p_token: token }).then(function (d) {
+      if (d && d.ok) FIND.jobs = d.jobs || []; else { FIND.failed = true; FIND.asked = false; }
+    }).catch(function () { FIND.failed = true; FIND.asked = false; }).then(function () { if (!$('jobq-box').hidden) drawHits(); });
+  }
+  function findShut() { $('jobq-box').hidden = true; $('jobhits').innerHTML = ''; $('jobfind').hidden = false; }
   $('jobfind').addEventListener('click', findJob);
-  $('jobfind').addEventListener('keydown', function (e) { if (e.key === 'Enter') findJob(); });
+  $('jobfind').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); findJob(); } });
+  $('jobq').addEventListener('input', function () { FIND.on = 0; drawHits(); });
+  $('jobq').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { findShut(); $('jobfind').focus(); }
+    else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); if (FIND.hits[FIND.on]) goJob(FIND.hits[FIND.on].no); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (FIND.hits.length) { FIND.on = (FIND.on + (e.key === 'ArrowDown' ? 1 : FIND.hits.length - 1)) % FIND.hits.length; drawHits(); } }
+    e.stopPropagation();                                        // the page's own keys (a document's page arrows) are not for this box
+  });
+  $('jobhits').addEventListener('mousedown', function (e) { e.preventDefault(); });      // a press on a row must not take the box's place before the click lands
+  $('jobhits').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button'); if (!b) return;
+    if (b.getAttribute('data-all')) location.href = './#find'; else goJob(b.getAttribute('data-job'));
+  });
+  $('jobq').addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== $('jobq')) findShut(); }, 180); });
   if (window.ResizeObserver) { var fitW = 0; new ResizeObserver(function () { var w = $('no').parentNode.clientWidth; if (w !== fitW) { fitW = w; fitJob(); } }).observe($('no').parentNode); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitJob);
   // FULLS: a sheet or document that is open has the whole screen (the phone on its side, or any narrow screen). The same tests as in the styles.
