@@ -157,7 +157,7 @@ form.edit { padding: 0 0 6px; }
 form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 16px; }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261219-025302";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261221-162118";</script>
 </head>
 <body>
 <div id="gate" hidden></div>
@@ -358,7 +358,7 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
   }
 
   // ---- Knowledge: the outline ----
-  // who has a folder in front of them, in his words (db/068: kb_folders.always_for; the rest is loaded by the task)
+  // who has a folder in front of them on every run (db/123: kb_folders.core_for, a small core; the rest is picked for the work in hand)
   function when(f) {
     var af = (f.always_for || []).map(function (w) { return WHO[w] || w; }), p = f.path;
     if (af.length === 3) return 'Always in front of Jake, Drew and Cora.';
@@ -367,7 +367,7 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
     if (/^kinds\/.+/.test(p)) return 'Loaded on a job of this kind.';
     if (/^jake\/people\/.+/.test(p)) return 'Loaded on a job this person is on.';
     if (!f.n) return '';
-    return 'Looked up when the task touches it.';
+    return 'Picked for the work when the work needs it.';
   }
   function trail(path) {
     var a = [], p = path;
@@ -415,6 +415,13 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
     (f.ref || []).forEach(function (p) { h += '<li class="add"><a class="lnk" href="#p/' + encodeURIComponent(p.slug) + '">Reference notes</a> <span class="muted">older detail, not in front of anyone</span></li>'; });
     return h;
   }
+  // what the background keeper of the knowledge changed lately (core/curator.py): for him to read, nothing to approve
+  function kept() {
+    var c = (MAP && MAP.changes) || [];
+    if (!c.length) return '<p class="muted" style="margin-top:28px">The knowledge is kept in order in the background, each night. Nothing has been changed yet.</p>';
+    return '<h3 style="margin:28px 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase">Kept in order in the background</h3><ul class="tree">' +
+      c.map(function (x) { return '<li class="item" style="padding:6px 0"><span class="muted">' + esc(x.at) + ' · ' + esc(x.what) + '</span><br>' + esc(x.line) + '</li>'; }).join('') + '</ul>';
+  }
   function node(f) {
     var cur = f.path === CUR, open = cur || CUR.indexOf(f.path + '/') === 0, kids = KIDS[f.path] || [];
     var h = '<li class="node' + (open ? ' open' : '') + (cur ? ' cur' : '') + '" data-path="' + esc(f.path) + '">' +
@@ -424,7 +431,7 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
   }
   function draw() {
     var y = window.scrollY;
-    main.innerHTML = trail(CUR) + '<ul class="tree">' + (KIDS[''] || []).map(node).join('') + '</ul>';
+    main.innerHTML = trail(CUR) + '<ul class="tree">' + (KIDS[''] || []).map(node).join('') + '</ul>' + (CUR ? '' : kept());
     var t = main.querySelector('form.edit textarea'); if (t) grow(t);
     return y;
   }
