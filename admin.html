@@ -157,7 +157,7 @@ form.edit { padding: 0 0 6px; }
 form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 16px; }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261222-112250";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261222-181924";</script>
 </head>
 <body>
 <div id="gate" hidden></div>
@@ -234,7 +234,7 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
     ++seq;
     var h = '<p class="back"><a href="./">‹ Dashboard</a></p><h1>Admin</h1>';
     h += '<h2>Knowledge</h2><ul class="list"><li><a href="#k"><div>What the team knows<small>' + (MAP ? MAP.active.toLocaleString('en-US') + ' line items, in folders. Read them, search them, change them.' : 'Read it, search it, change it.') + '</small></div></a></li></ul>';
-    h += '<h2>Logins</h2><ul class="list"><li><a href="#logins"><div>Website logins<small>' + (LG ? (LG.length === 1 ? '1 login' : LG.length + ' logins') + ': city portals and the like. ' : '') +
+    h += '<h2>Logins</h2><ul class="list"><li><a href="#logins"><div>Logins to your services<small>' + (LG ? (LG.length === 1 ? '1 login' : LG.length + ' logins') + ': Google, city portals, vendors. ' : '') +
       'See a password, change one, add one.</small></div></a></li></ul>';
     // He changes his password himself: his current one, the new one twice. It is checked and kept (as a one-way hash)
     // by the record; this page never keeps it. Changing it signs his other devices out and keeps this one.
@@ -290,7 +290,7 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
   }
   function drawLogins() {
     var h = '<p class="back"><a href="#">‹ Admin</a></p><h1>Logins</h1>' +
-      '<p class="muted">The websites Jake, Drew and Cora sign in to for you. Kept encrypted in the record, not on a PC, so a change of computer loses nothing. ' +
+      '<p class="muted">The websites and services Jake, Drew and Cora sign in to for you, by themselves. One named Google is your Google sign-in (job photos). Kept encrypted in the record, not on a PC, so a change of computer loses nothing. ' +
       'The team never sees a password: their browser types it into the page.</p>';
     h += LG.length ? LG.map(loginHtml).join('') : '<p class="muted" style="margin-top:16px">None saved yet.</p>';
     h += LEDIT === 'new' ? '<div class="rule lg">' + loginForm({}) + '</div>' : '<div class="bar"><button class="go" type="button" data-lg-add>Add a login</button></div>';
