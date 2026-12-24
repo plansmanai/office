@@ -133,7 +133,7 @@ header .status { margin-left: auto; font-size: 13px; color: var(--muted); displa
 header .dot { width: 8px; height: 8px; background: var(--rule); display: inline-block; }
 header .dot.on { background: var(--sage); } header .dot.busy { background: var(--oak); }
 .tabs { display: none; border-bottom: 1px solid var(--rule); }
-.tabs button { flex: 1; background: none; border: 0; padding: 12px 0 11px; color: var(--muted); border-bottom: 1px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.tabs button { flex: 1 1 auto; white-space: nowrap; background: none; border: 0; padding: 12px 2px 11px; color: var(--muted); border-bottom: 1px solid transparent; margin-bottom: -1px; cursor: pointer; }
 .tabs button[aria-current] { color: var(--ink); border-bottom-color: var(--blue); }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 440px; }
 .stage { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--rule); }
@@ -239,7 +239,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
   main { display: block; position: relative; }
   .stage, .talk { position: absolute; inset: 0; border-right: 0; }
   .stage .switch { display: none; }
-  main[data-show="drew"] .stage, main[data-show="live"] .talk, main[data-show="sheets"] .talk, main[data-show="engr"] .talk { display: none; }
+  main[data-show="drew"] .stage, main[data-show="live"] .talk, main[data-show="sheets"] .talk, main[data-show="engr"] .talk, main[data-show="pc"] .talk { display: none; }
   header .status { margin-left: 0; width: 100%; }
 }
 /* the conversation, the way Jake's chat looks: he is on the right on grey, Drew on the left in a thin frame */
@@ -263,7 +263,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 /* Sheets: check-ins at full size, drawn on with a finger, a mouse or a pencil */
 .view.sheets { display: block; padding: 0; text-align: left; background: var(--bg); color: var(--ink); overflow: auto; }
 .view.sheets[hidden] { display: none; }
-#sheet-list .none, #engr-list .none { color: var(--muted); padding: 28px 18px; margin: 0; max-width: none; }
+#sheet-list .none, #engr-list .none, #pc-list .none { color: var(--muted); padding: 28px 18px; margin: 0; max-width: none; }
 /* ENGR: the calcs by section, the package, the Title 24 */
 /* A WHOLE SECTION FOLDS ON A TAP OF ITS HEADING (Lance, 30 Nov 2026: "When i tab CALCS it should collapse the whole calc
    package so i don't have to collapse each section"). */
@@ -274,6 +274,36 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 .ehead { margin: 0; padding: 24px 18px 10px; font-family: var(--sans); font-weight: 700; letter-spacing: .22em; text-transform: uppercase; font-size: .68rem; color: var(--muted); border-bottom: 1px solid var(--ink); }
 .esteps { padding: 12px 18px; border-bottom: 1px solid var(--ink); }
 .esteps div { display: flex; gap: 12px; padding: 3px 0; } .esteps div span { color: var(--muted); min-width: 160px; } .esteps div b { font-weight: 700; }
+/* PLANCHECK (db/130; Lance, 23 Dec 2026: "an expandable list BC>DEPARTMENT>SHEET>COMMENT NUMBER & COMMENT. below each comment there will
+   be a space where we work on correcting them"). CLIENT first, then the rounds, newest first; General first inside each. A closed
+   comment has a green check and shows its response; a heading has one when everything under it is closed. Every comment has its own
+   box to write in, with Yes inside it ("Lets just make each area automatically a reply and inside the reply box there's a yes button"). */
+#pc-list { padding-bottom: 48px; }
+.pcr > summary, .pcd > summary, .pcs > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 10px; }
+.pcr > summary::-webkit-details-marker, .pcd > summary::-webkit-details-marker, .pcs > summary::-webkit-details-marker { display: none; }
+.pcr > summary { padding: 24px 18px 10px; border-bottom: 1px solid var(--ink); font-family: var(--sans); font-weight: 700; letter-spacing: .22em; text-transform: uppercase; font-size: .72rem; }
+.pcd > summary { padding: 14px 18px 8px; border-bottom: 1px solid var(--rule); font-family: var(--sans); font-weight: 700; letter-spacing: .18em; text-transform: uppercase; font-size: .66rem; color: var(--muted); }
+.pcs > summary { padding: 10px 18px 8px 30px; border-bottom: 1px solid var(--rule); font-weight: 700; font-size: 14.5px; }
+.pcs > summary a { color: var(--blue-ink); }
+.pcr summary .cnt { margin-left: auto; color: var(--muted); font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 13px; white-space: nowrap; }
+.pcr summary .cnt::after { content: "\2212"; padding-left: 12px; } .pcr details:not([open]) > summary .cnt::after, .pcr:not([open]) > summary .cnt::after { content: "+"; }
+.pcok { color: var(--sage); font-weight: 700; }
+.pcgo { padding: 12px 18px; border-bottom: 1px solid var(--rule); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } .pcgo span { color: var(--muted); font-size: 13.5px; }
+.pci { padding: 12px 18px 14px 30px; border-bottom: 1px solid var(--rule); }
+.pci .q { margin: 0; font-size: 15.5px; overflow-wrap: anywhere; max-width: none; } .pci .q b { margin-right: 8px; }
+.pci .tag { display: inline-block; font-family: var(--sans); text-transform: uppercase; letter-spacing: .16em; font-size: .58rem; border: 1px solid var(--rule); padding: 2px 6px; margin-left: 8px; color: var(--muted); vertical-align: 2px; white-space: nowrap; }
+.pci .tag.need { color: var(--on-ink); background: var(--blue); border-color: var(--blue); }
+.pci .plan { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: none; }
+.pcn { margin: 8px 0 0; padding: 8px 10px; background: var(--soft); font-size: 14.5px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.pcn.me { background: none; border-left: 2px solid var(--ink); }
+.pcn b { font-weight: 700; margin-right: 6px; } .pcn small { color: var(--muted); margin-left: 6px; }
+.pcresp { margin: 8px 0 0; padding: 8px 10px; border-left: 2px solid var(--sage); font-size: 14.5px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.pcresp .lbl { display: block; color: var(--sage); margin-bottom: 3px; } .pcresp a { color: var(--blue-ink); margin-right: 8px; }
+.pcbox { display: flex; gap: 8px; align-items: flex-end; margin-top: 10px; flex-wrap: wrap; }
+.pcbox textarea { flex: 1 1 130px; min-height: 40px; font-size: 16px; margin: 0; }
+.pcbox button { min-height: 40px; padding: 0 16px; }
+.pcbox .was { flex: 1 1 100%; color: var(--muted); font-size: 13px; } .pcbox .was.bad { color: var(--long); }
+@media (max-width: 480px) { .pci { padding-left: 18px; } .pcs > summary { padding-left: 18px; } }
 #d-secs { padding: 10px 14px; border-top: 1px solid var(--rule); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: var(--bg); }
 #d-secs[hidden] { display: none; }
 #d-secs small { width: 100%; color: var(--muted); font-size: 12.5px; }
@@ -563,7 +593,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261222-181924";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-193121";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -574,10 +604,10 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   <span class="phase" id="phase" hidden></span>
   <span class="status"><i class="dot" id="dot"></i><span id="status">Connecting…</span></span></div>
 </div></header>
-<nav class="tabs" id="tabs" hidden><button type="button" data-show="live">Live view</button><button type="button" data-show="sheets">Sheets</button><button type="button" data-show="engr">Docs</button><button type="button" data-show="drew" aria-current="true">Drew</button></nav>
+<nav class="tabs" id="tabs" hidden><button type="button" data-show="live">Live view</button><button type="button" data-show="sheets">Sheets</button><button type="button" data-show="engr">Docs</button><button type="button" data-show="pc">Plancheck</button><button type="button" data-show="drew" aria-current="true">Drew</button></nav>
 <main id="main" data-show="drew" hidden>
   <section class="stage">
-    <div class="switch"><button type="button" data-stage="live">Live view</button><button type="button" data-stage="sheets" aria-current="true">Sheets</button><button type="button" data-stage="engr">Docs</button></div>
+    <div class="switch"><button type="button" data-stage="live">Live view</button><button type="button" data-stage="sheets" aria-current="true">Sheets</button><button type="button" data-stage="engr">Docs</button><button type="button" data-stage="pc">Plancheck</button></div>
     <!-- THE WINDOW OPENS ON THE JOB'S PAPERS, NOT THE LIVE VIEW (Lance, 30 Nov 2026, on a wide phone: "When I switch to a different bot it
          defaults to the liveview: can it default to docs and chat"): Sheets for Drew, Documents for Cora, beside the conversation. The place he
          left on the job within two hours still wins (placeBack), and on an upright phone the window still opens on the conversation. -->
@@ -606,6 +636,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     </div>
     <!-- ENGR (Drew's window): the job's calcs by section, the combined package, and its Title 24 (db/092). An open calc uses the document viewer above, moved in here. -->
     <div class="view sheets" id="stage-engr" hidden><div id="engr-list"><p class="none">Reading this job’s calcs…</p></div></div>
+    <!-- PLANCHECK: every comment that came back, each with its own place to work it out (db/130) -->
+    <div class="view sheets" id="stage-pc" hidden><div id="pc-list"><p class="none">Reading the plancheck list…</p></div></div>
   </section>
   <div id="split" title="Drag to resize. Double-click to hide or show the chat."></div>
   <section class="talk">
@@ -1405,7 +1437,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     // a line said while working that is then the answer itself is shown once, as the answer (22 Nov 2026: the same words twice)
     var finals = {};
     MSGS.forEach(function (m) { if (m.kind !== 'progress') finals[m.who + '|' + (m.body || '').trim()] = 1; });
-    var LIST = MSGS.filter(function (m) { return !(m.kind === 'progress' && finals[m.who + '|' + (m.body || '').trim()]); });
+    var LIST = MSGS.filter(function (m) { return !(m.files && m.files.plancheck) && !(m.kind === 'progress' && finals[m.who + '|' + (m.body || '').trim()]); });
     var SHOWN = latest(LIST), hid = LIST.length - SHOWN.length, has = {}, fresh = 0;
     SHOWN.forEach(function (m) { has[m.id] = 1; });
     if (SEEN) LIST.forEach(function (m) { if (m.kind === 'reply' && m.id > SEEN && !has[m.id]) fresh++; });      // an answer he has not had in front of him that a later one covered: said, never lost
@@ -1848,7 +1880,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       var was = sheetsShowing(), wasE = engrShowing();
       Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.removeAttribute('aria-current'); });
       b.setAttribute('aria-current', 'true'); $('main').setAttribute('data-show', b.getAttribute('data-show'));
-      var s = b.getAttribute('data-show'); if (s !== 'drew') { $('stage-live').hidden = s !== 'live'; $('stage-sheets').hidden = s !== 'sheets'; $('stage-engr').hidden = s !== 'engr'; }
+      var s = b.getAttribute('data-show'); if (s !== 'drew') { $('stage-live').hidden = s !== 'live'; $('stage-sheets').hidden = s !== 'sheets'; $('stage-engr').hidden = s !== 'engr'; $('stage-pc').hidden = s !== 'pc'; }
+      if (s === 'pc') loadPc();
       if (s === 'engr') { if (wasE && DOC.open && !SH.staying) closeDoc(); else if (!DOC.open) loadEngr(); }      // already in a calc: back to the list
       if (s === 'sheets' && was && SH.open && !SH.staying) closeSheet();      // already on a sheet: back to the list of sheets
       if (s === 'sheets' && was && DOC.open && !SH.staying) closeDoc();       // already in a document: back to the documents, where he was
@@ -1860,7 +1893,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (x) { x.removeAttribute('aria-current'); });
       var was = sheetsShowing(), wasE = engrShowing();
       b.setAttribute('aria-current', 'true'); var s = b.getAttribute('data-stage');
-      $('stage-live').hidden = s !== 'live'; $('stage-sheets').hidden = s !== 'sheets'; $('stage-engr').hidden = s !== 'engr';
+      $('stage-live').hidden = s !== 'live'; $('stage-sheets').hidden = s !== 'sheets'; $('stage-engr').hidden = s !== 'engr'; $('stage-pc').hidden = s !== 'pc';
+      if (s === 'pc') loadPc();
       if (s === 'engr') { if (wasE && DOC.open && !SH.staying) closeDoc(); else if (!DOC.open) loadEngr(); }
       if (s === 'sheets' && was && SH.open && !SH.staying) closeSheet();
       if (s === 'sheets' && was && DOC.open && !SH.staying) closeDoc();
@@ -1904,6 +1938,112 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     SH.staying = false;
   }
   function sheetsShowing() { return !document.hidden && !$('stage-sheets').hidden && (window.innerWidth > 860 || $('main').getAttribute('data-show') === 'sheets'); }
+  // ---- PLANCHECK (db/130). The list is read when the tab is opened and every few seconds while it shows. What he has typed under a
+  // comment is kept through a redraw, and the list is not redrawn under his cursor.
+  var PC = { items: [], sig: '', open: {}, text: {}, busy: {}, note: {}, loaded: false };
+  function pcShowing() { return !document.hidden && !$('stage-pc').hidden && (window.innerWidth > 860 || $('main').getAttribute('data-show') === 'pc'); }
+  function loadPc() {
+    rpc('office_plancheck', { p_token: token, p_proj: NO }).then(function (d) {
+      if (!d || !d.ok) return;
+      var sig = JSON.stringify(d.items); PC.loaded = true;
+      if (sig === PC.sig) return;
+      PC.sig = sig; PC.items = d.items || []; drawPc();
+    }).catch(function () {});
+  }
+  setInterval(function () { if (pcShowing()) loadPc(); }, 6000);
+  function pcRank(r) { var m = /(\d+)/.exec(r); return r === 'CLIENT' ? 1e9 : m ? +m[1] : 0; }
+  function pcLeft(list) { return list.filter(function (i) { return i.state !== 'closed'; }).length; }
+  function pcCnt(list) { var n = pcLeft(list); return n ? '<span class="cnt">' + n + ' of ' + list.length + ' open</span>' : '<span class="cnt">' + list.length + '</span>'; }
+  function pcHead(list, words) { return (pcLeft(list) ? '' : '<span class="pcok" aria-label="All addressed">&#10003;</span>') + '<span>' + words + '</span>' + pcCnt(list); }
+  function pcIsOpen(k, list, first) { return k in PC.open ? PC.open[k] : (first || pcLeft(list) > 0); }
+  function pcSheet(sh) { return '<a href="#" data-pc-sheet="' + esc(sh) + '" title="Open this sheet">' + esc(sh) + '</a>'; }
+  function pcItem(i) {
+    var closed = i.state === 'closed', k = String(i.id);
+    var tag = closed ? '' : i.state === 'question' ? '<span class="tag need">Needs you</span>' : i.go ? '<span class="tag">Started</span>' : i.clear ? '<span class="tag">Clear fix</span>' : '';
+    var h = '<div class="pci' + (closed ? ' closed' : '') + '" data-pc-item="' + i.id + '"><p class="q">' + (closed ? '<span class="pcok" aria-label="Addressed">&#10003;</span> ' : '') + (i.no ? '<b>' + esc(i.no) + '</b>' : '') + esc(i.comment) + tag + '</p>';
+    if (i.plan && !closed) h += '<p class="plan">' + T.name + ' would: ' + esc(i.plan) + '</p>';
+    (i.notes || []).forEach(function (n) {
+      var me = n.who === 'lance';
+      h += '<div class="pcn' + (me ? ' me' : '') + '"><b>' + (me ? 'You' : esc(n.who.charAt(0).toUpperCase() + n.who.slice(1))) + (n.kind === 'ask' ? ' asks' : '') + '</b>' + esc(n.body) + '<small>' + stamp(n.at) + '</small></div>';
+    });
+    if (closed && i.response) h += '<div class="pcresp"><span class="lbl">Response</span>' + esc(i.response) + ((i.sheets || []).length ? '<div>' + i.sheets.map(pcSheet).join('') + '</div>' : '') + '</div>';
+    var busy = PC.busy[k], note = PC.note[k];
+    if (closed && !(k in PC.text)) h += '<div class="pcbox"><button class="sec" type="button" data-pc-reply="' + i.id + '">Reply</button></div>';
+    else h += '<div class="pcbox"><textarea rows="1" data-pc-text="' + i.id + '" placeholder="Reply about this comment" aria-label="Reply about this comment"' + (busy ? ' readonly' : '') + '>' + esc(PC.text[k] || '') + '</textarea>' +
+      (closed ? '' : '<button class="go" type="button" data-pc-yes="' + i.id + '"' + (busy ? ' disabled' : '') + '>Yes</button>') +
+      '<button class="sec" type="button" data-pc-send="' + i.id + '"' + (busy ? ' disabled' : '') + '>Send</button>' +
+      (busy ? '<span class="was">Sending…</span>' : note ? '<span class="was bad">' + esc(note) + '</span>' : '') + '</div>';
+    return h + '</div>';
+  }
+  function drawPc(force) {
+    var box = $('pc-list'), a = document.activeElement;
+    if (!force && a && a.tagName === 'TEXTAREA' && box.contains(a)) return;      // he is writing under a comment: leave the list as it is
+    if (!PC.items.length) { box.innerHTML = '<p class="none">' + (PC.loaded ? 'Nothing is on this job’s plancheck list yet. ' + T.name + ' puts every comment here when a round comes back, and what the client asks for under CLIENT.' : 'Reading the plancheck list…') + '</p>'; return; }
+    var top = box.parentNode.scrollTop, rounds = {}, order = [];
+    PC.items.forEach(function (i) { if (!rounds[i.round]) { rounds[i.round] = []; order.push(i.round); } rounds[i.round].push(i); });
+    order.sort(function (x, y) { return pcRank(y) - pcRank(x); });               // CLIENT, then the newest round first
+    var firstCity = order.filter(function (r) { return r !== 'CLIENT'; })[0];
+    box.innerHTML = order.map(function (r) {
+      var list = rounds[r], depts = {}, dord = [];
+      list.forEach(function (i) { var d = i.department || ''; if (!depts[d]) { depts[d] = []; dord.push(d); } depts[d].push(i); });
+      dord.sort(function (x, y) { return (x === '' ? 0 : 1) - (y === '' ? 0 : 1); });      // General first
+      var clear = list.filter(function (i) { return i.clear && i.state === 'open' && !i.go; }).length, gk = 'go:' + r;
+      var h = '<details class="pcr" data-pc-k="r:' + esc(r) + '"' + (pcIsOpen('r:' + r, list, r === firstCity) ? ' open' : '') + '><summary>' + pcHead(list, esc(r)) + '</summary>';
+      if (clear || PC.note[gk]) h += '<div class="pcgo">' + (clear ? '<button class="go" type="button" data-pc-go="' + esc(r) + '"' + (PC.busy[gk] ? ' disabled' : '') + '>Start the clear ones (' + clear + ')</button>' : '') +
+        '<span>' + esc(PC.note[gk] || 'Your go-ahead for the ones marked Clear fix. The rest wait for your answer.') + '</span></div>';
+      dord.forEach(function (d) {
+        var dl = depts[d], sheets = {}, sord = [], dk = 'd:' + r + '|' + d;
+        dl.forEach(function (i) { var sh = i.sheet || ''; if (!sheets[sh]) { sheets[sh] = []; sord.push(sh); } sheets[sh].push(i); });
+        sord.sort(function (x, y) { return (x === '' ? 0 : 1) - (y === '' ? 0 : 1); });
+        var inner = sord.map(function (sh) {
+          var sl = sheets[sh], sk = 's:' + r + '|' + d + '|' + sh;
+          if (d === '' && sh === '') return sl.map(pcItem).join('');      // a general comment sits right under General
+          return '<details class="pcs" data-pc-k="' + esc(sk) + '"' + (pcIsOpen(sk, sl) ? ' open' : '') + '><summary>' + pcHead(sl, sh ? pcSheet(sh) : 'General') + '</summary>' + sl.map(pcItem).join('') + '</details>';
+        }).join('');
+        // a round with no departments (CLIENT, or a city that names none) shows its sheets directly
+        h += dord.length === 1 && d === '' ? inner : '<details class="pcd" data-pc-k="' + esc(dk) + '"' + (pcIsOpen(dk, dl) ? ' open' : '') + '><summary>' + pcHead(dl, esc(d || 'General')) + '</summary>' + inner + '</details>';
+      });
+      return h + '</details>';
+    }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('textarea'), grow);
+    box.parentNode.scrollTop = top;
+  }
+  function pcSend(id, yes) {
+    var k = String(id), text = (PC.text[k] || '').trim();
+    if (PC.busy[k] || (!yes && !text)) return;
+    PC.busy[k] = 1; delete PC.note[k]; drawPc(true);
+    rpc('office_plancheck_say', { p_token: token, p_item: id, p_body: text, p_yes: !!yes, p_who: WHO }).then(function (d) {
+      if (d && d.ok && d.saved) delete PC.text[k]; else PC.note[k] = d && d.ok ? 'Not sent. Try again.' : 'Signed out. Open the dashboard and sign in.';
+    }).catch(function (e) { PC.note[k] = 'Not sent (' + e.message + '). Your words are still here.'; })
+      .then(function () { delete PC.busy[k]; if (document.activeElement && $('pc-list').contains(document.activeElement)) document.activeElement.blur(); PC.sig = ''; loadPc(); drawPc(true); loop(); });
+  }
+  $('pc-list').addEventListener('toggle', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-pc-k'); if (k) PC.open[k] = e.target.open; }, true);
+  $('pc-list').addEventListener('input', function (e) { var id = e.target.getAttribute && e.target.getAttribute('data-pc-text'); if (id) { PC.text[id] = e.target.value; grow(e.target); } });
+  $('pc-list').addEventListener('keydown', function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute('data-pc-text');
+    if (id && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); pcSend(+id, false); }
+  });
+  $('pc-list').addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('[data-pc-sheet]') : null;
+    if (a) {                                                   // the sheet itself, as it is plotted now
+      e.preventDefault(); var sh = a.getAttribute('data-pc-sheet');
+      if (WHO === 'drew') openCurrent(sh); else location.href = 'drafting.html#' + encodeURIComponent(NO + '!s' + sh);
+      return;
+    }
+    var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+    var y = b.getAttribute('data-pc-yes'), sd = b.getAttribute('data-pc-send'), rp = b.getAttribute('data-pc-reply'), go = b.getAttribute('data-pc-go');
+    if (y) return pcSend(+y, true);
+    if (sd) return pcSend(+sd, false);
+    if (rp) { PC.text[rp] = ''; drawPc(true); var t = document.querySelector('[data-pc-text="' + rp + '"]'); if (t) t.focus(); return; }
+    if (go) {
+      var gk = 'go:' + go; if (PC.busy[gk]) return;
+      PC.busy[gk] = 1; drawPc(true);
+      rpc('office_plancheck_go', { p_token: token, p_proj: NO, p_round: go, p_who: WHO }).then(function (d) {
+        PC.note[gk] = d && d.ok ? (d.started ? 'Started ' + d.started + '.' : 'Nothing to start.') : 'Signed out. Open the dashboard and sign in.';
+      }).catch(function (e2) { PC.note[gk] = 'Not started (' + e2.message + ').'; })
+        .then(function () { delete PC.busy[gk]; PC.sig = ''; loadPc(); drawPc(true); loop(); });
+    }
+  });
   // ---- DOCUMENTS (Cora's window only; db/077, station/docs.py). The middle tab of her window is the job's PERMITTING
   // folder: her working folder, where each round of the city's comments, the responses to them and everything else
   // kept for the permit is saved. The office PC reads the folder when this asks (a second or two), and makes a
