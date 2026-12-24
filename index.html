@@ -636,7 +636,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261223-203530";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261223-204012";</script>
 </head>
 <body>
 
@@ -663,7 +663,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         <div id="drive" hidden><b>DRIVING</b><p id="drive-say"></p><button type="button" class="go" id="drive-send">Send now</button><button type="button" id="drive-pause"></button><button type="button" id="drive-off">Stop</button></div>
         <textarea id="ask-text" placeholder="Message Jake" aria-label="Message Jake"></textarea>
         <div class="attrow" data-att-row="chat"></div>
-        <div class="bar"><button class="go" id="ask-btn" type="submit">Send</button><span id="chat-clip"></span><button type="button" id="drive-btn" aria-pressed="false" hidden>Driving</button><span id="ask-note">Enter sends. Shift+Enter starts a new line.</span><button type="button" id="pend-btn" hidden>Pending</button></div>
+        <div class="bar"><button class="go" id="ask-btn" type="submit">Send</button><span id="chat-clip"></span><button type="button" id="drive-btn" aria-pressed="false" hidden>Driving</button><span id="ask-note"></span><button type="button" id="pend-btn" hidden>Pending</button></div>
       </form>
     </div>
     <div id="listview">
@@ -2273,7 +2273,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         ATT.row('job:' + p.no) +
         '<div class="bar"><button class="go" id="tell-btn" type="submit"' + (state.sending ? ' disabled' : '') + '>' + (state.sending ? 'Sending…' : 'Send') + '</button>' +
         ATT.clip('job:' + p.no, p.no) +
-        '<span id="tell-msg">' + esc(state.tellMsg || 'Enter sends. Shift+Enter starts a new line.') + '</span>' +
+        '<span id="tell-msg">' + esc(state.tellMsg || '') + '</span>' +
         (pendingN ? '<button type="button" id="job-pend" aria-pressed="' + (all ? 'false' : 'true') + '">' + (all ? 'Pending ' + pendingN : 'Show all') + '</button>' : '') + '</div></form>';
     } else {
       tell += '<p class="note">Your instruction box goes here on the plansman.ai version. This private preview cannot save anything.</p>';
@@ -3958,7 +3958,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     b.disabled = true;
     rpc('office_tell', { p_token: token, p_proj: 'office', p_text: text }).then(function (d) {
       b.disabled = false;
-      if (d && d.ok && d.saved) { SAID.unshift(d.instruction); $('ask-text').value = ''; ATT.clear('chat'); $('ask-note').textContent = 'Enter sends. Shift+Enter starts a new line.'; watchReplies(); render(); }
+      if (d && d.ok && d.saved) { SAID.unshift(d.instruction); $('ask-text').value = ''; ATT.clear('chat'); $('ask-note').textContent = ''; watchReplies(); render(); }
       else { $('ask-note').textContent = d && d.ok ? 'Not sent: ' + (d.why || 'try again') + '.' : 'Signed out. Reload and sign in.'; }
     }).catch(function () { b.disabled = false; $('ask-note').textContent = 'Could not reach the dashboard. Your words are still here.'; });
   });
