@@ -30,6 +30,9 @@
 }
 * { box-sizing: border-box; border-radius: 0; }
 [hidden] { display: none !important; }
+/* THE PHONE'S BROWSER DOES NOT ENLARGE TEXT BY ITSELF (Lance, 23 Dec 2026, the Docs list larger than the Plancheck list on his Duo: "Can these sizes be
+   consistent. I like the plancheck size best"). Android and iPhone browsers inflate the text of a long list on their own; the sizes written here are the sizes shown. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15.5px; line-height: 1.5; -webkit-font-smoothing: antialiased;
   display: flex; flex-direction: column; padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
@@ -261,7 +264,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
   .talk { overflow: hidden; min-width: 0; }
 }
 /* Sheets: check-ins at full size, drawn on with a finger, a mouse or a pencil */
-.view.sheets { display: block; padding: 0; text-align: left; background: var(--bg); color: var(--ink); overflow: auto; }
+.view.sheets { display: block; padding: 0; text-align: left; background: var(--bg); color: var(--ink); overflow: auto; overflow-x: hidden; }
 .view.sheets[hidden] { display: none; }
 #sheet-list .none, #engr-list .none, #pc-list .none, #docs-list .none { color: var(--muted); padding: 28px 18px; margin: 0; max-width: none; }
 /* ENGR: the calcs by section, the package, the Title 24 */
@@ -317,7 +320,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 .sgroup > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; align-items: baseline; gap: 12px; }
 .sgroup > summary::-webkit-details-marker { display: none; }
 .sgroup > summary b { font-family: var(--sans); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: .78rem; }
-.sgroup > summary span { color: var(--muted); font-size: 13.5px; flex: 1; }
+.sgroup > summary span { color: var(--muted); font-size: 13.5px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .sgroup > summary em { font-style: normal; font-size: .62rem; letter-spacing: .16em; text-transform: uppercase; border: 1px solid var(--ink); padding: 8px 11px 7px; white-space: nowrap; cursor: pointer; }
 .sgroup > summary em.need { background: var(--ink); color: var(--on-ink); }
 .sgroup > summary span small { display: block; font-size: 13px; color: var(--ink); margin-top: 2px; }
@@ -617,7 +620,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-221255";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-222032";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>

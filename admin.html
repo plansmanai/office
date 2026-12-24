@@ -44,6 +44,8 @@
 }
 * { box-sizing: border-box; border-radius: 0; }
 [hidden] { display: none !important; }
+/* THE PHONE'S BROWSER DOES NOT ENLARGE TEXT BY ITSELF (Lance, 23 Dec 2026: "Can these sizes be consistent"): the sizes written here are the sizes shown. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15.5px; line-height: 1.5; -webkit-font-smoothing: antialiased;
   padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
 /* THE PAGE HAS THE WHOLE SCREEN (Lance, 30 Nov 2026, on his iPhone Duo: "Can it fill the whole screen? There is a large white space on
@@ -157,7 +159,7 @@ form.edit { padding: 0 0 6px; }
 form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 16px; }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-221255";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-222032";</script>
 </head>
 <body>
 <div id="gate" hidden></div>
