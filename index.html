@@ -636,7 +636,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261223-193121";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261223-200219";</script>
 </head>
 <body>
 
@@ -903,7 +903,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   //   3. one line saying what is needed
   function row(p, what, when, late, phase, bubs, stripe) {
     var need = !!(bubs && bubs.trim());
-    var tc = teamCounts(p), tm = tc.jake || tc.drew || tc.cora ? '<span class="tm">' + ['jake', 'drew', 'cora'].map(function (w) {
+    var tc = teamCounts(p), tm = tc.jake || tc.cora ? '<span class="tm">' + ['jake', 'cora'].map(function (w) {
       return tc[w] ? '<i class="badge ' + w + '" aria-label="' + cap(w) + ' has ' + tc[w] + ' waiting on you">' + tc[w] + '</i>' : ''; }).join('') + '</span>' : '';
     return '<a class="row' + (need ? ' need' : '') + (stripe ? ' s' + stripe : '') + '" href="#p-' + esc(p.no) + '"' + (state.no === p.no ? ' aria-current="true"' : '') + '>' +
       '<span class="rhead"><span class="no">' + esc(p.no) + '</span><span class="addr">' + esc(p.address) + '</span>' + tm + '</span>' +
@@ -1086,7 +1086,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         return '<div class="msg jake"><div class="lbl">' + esc(cap(n.who || 'jake')) + ' · ' + esc(stamp(n.created_at)) + '</div><div class="txt"><b>' + esc(n.title) + '</b><br>' + twoParts('n' + n.id, n.body, null, para) + '</div>' +
           // what Drew or Cora sent opens in that one's own window on the job, where the thing itself is; Jake's opens the job's page
           (p ? (n.who === 'drew' || n.who === 'cora'
-                ? '<a class="open" href="' + (n.who === 'drew' ? 'drafting' : 'permitting') + '.html#' + encodeURIComponent(n.proj_no) + '" target="' + (n.who === 'drew' ? 'drafting-' : 'permitting-') + esc(n.proj_no) + '">Open ' + (n.who === 'drew' ? 'Drew' : 'Cora') + ' · ' + esc(n.proj_no) + '</a>'
+                ? '<a class="open" href="' + 'permitting.html#' + encodeURIComponent(n.proj_no) + '" target="permitting-' + esc(n.proj_no) + '">Open Cora · ' + esc(n.proj_no) + '</a>'
                 : '<a class="open" href="#p-' + esc(n.proj_no) + '">Open ' + esc(n.proj_no) + '</a>') : '') + '</div>';
       }
       var x = it.said, wait = chatPending(it);
@@ -1113,7 +1113,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // Two things are spent on a job: the team's own cost (`p.spend`, from the record of every run, in the export) and
   // what he paid out (EXP, read from the record and saved at once). 'office' is general spending, on no job. P4 only:
   // nothing here is on a sheet, and nothing here changes a balance.
-  var EXP = [], EXP_GONE = {}, EXP_KIND = { fees: 'Fees', prints: 'Prints', consultants: 'Consultant', other: 'Other' }, TEAM_NAME = { jake: 'Jake', drew: 'Drew', cora: 'Cora' };
+  var EXP = [], EXP_GONE = {}, EXP_KIND = { fees: 'Fees', prints: 'Prints', consultants: 'Consultant', other: 'Other' }, TEAM_NAME = { jake: 'Jake', cora: 'Cora' };      // two people since 23 Dec 2026: what her drawing worker (key drew) did or cost is Cora's
   function loadExp() {
     if (!CFG || !token) return;
     rpc('office_expenses', { p_token: token }).then(function (d) {
@@ -1125,7 +1125,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   }
   function expOf(no) { return EXP.filter(function (x) { return x.proj_no === no; }); }
   function expName(x) { return x.kind === 'other' ? (x.label || 'Other') : EXP_KIND[x.kind] || x.kind; }
-  function teamRows(sp) { return ['jake', 'drew', 'cora'].map(function (a) { return [a, sp && +sp[a] || 0]; }).filter(function (x) { return x[1] > 0.004; }); }
+  function teamRows(sp) { return ['jake', 'cora'].map(function (a) { return [a, (sp && +sp[a] || 0) + (a === 'cora' ? sp && +sp.drew || 0 : 0)]; }).filter(function (x) { return x[1] > 0.004; }); }
   function sumOf(list, f) { var t = 0; list.forEach(function (x) { t += f(x); }); return t; }
   function spentOn(p) { return sumOf(teamRows(p.spend), function (x) { return x[1]; }) + sumOf(expOf(p.no), function (x) { return +x.amount || 0; }); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -1657,7 +1657,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   }
   function daysSince(iso) { if (!iso) return null;      // no date is no wait, not a wait since 1970 ("Waiting 20809 days", 21 Dec 2026)
     var t = new Date(iso).getTime(); return isNaN(t) ? null : Math.max(0, Math.floor((Date.now() - t) / 86400000)); }
-  function cap(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; }
+  function cap(w) { if (w === 'drew') w = 'cora'; return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; }      // her drawing worker's key reads Cora
   function questionNeeds(p) {
     return ASKS.questions.filter(function (q) { return q.proj_no === p.no && q.state === 'open'; }).map(function (q) {
       return { key: 'question:' + q.id, kind: 'question', qid: q.id, agent: q.agent, title: cap(q.agent) + ' asks', detail: q.body, why: q.why, days: daysSince(q.asked_at), at: q.asked_at };
@@ -1784,8 +1784,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // it answers is not counted twice). Drew's and Cora's windows show Jake's count too, and get it from the server:
   // db/071 office_jake_count counts the SAME things. Change one and you change the other.
   function teamCounts(p) {
-    var c = { jake: 0, drew: 0, cora: 0 }, open = openNeeds(p).filter(function (n) { return n.kind !== 'team'; });
-    teamNeeds(p).forEach(function (n) { if (c[n.who] != null) c[n.who]++; });
+    var c = { jake: 0, cora: 0 }, open = openNeeds(p).filter(function (n) { return n.kind !== 'team'; });
+    teamNeeds(p).forEach(function (n) { var w = n.who === 'drew' ? 'cora' : n.who; if (c[w] != null) c[w]++; });
     open.forEach(function (n) {
       if (n.kind === 'draft' && n.draft && SAID.some(function (x) {
         var m = /\[need:([^\]]+)\]/.exec(x.body || '');
@@ -2131,8 +2131,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     //    with its buttons, and takes a reply. Pending shows only those; Show all shows the whole conversation around
     //    them. Oldest first, the box at the bottom. The page opens on Pending.
     var others = p.tasks.filter(function (t) { return !isMine(t); });
-    var theirN = { drew: 0, cora: 0 };
-    teamNeeds(p).forEach(function (n) { theirN[n.who] = (theirN[n.who] || 0) + 1; });
+    var theirN = { cora: 0 };
+    teamNeeds(p).forEach(function (n) { theirN.cora++; });
     var open = openNeeds(p).filter(function (n) { return n.kind !== 'team'; }), done = (p.needs || []).filter(function (n) { return MARKS[n.key]; });
     var keyOf = function (x) { var m = /\[need:([^\]]+)\]/.exec(x.body || ''); return m ? m[1] : null; };
     var onItem = function (x) { var k = keyOf(x); return !!k && open.some(function (n) { return n.key === k; }); };
@@ -2172,7 +2172,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         if (CFG) h3 += btnRow([btn('go', 'Done', 'data-promise="kept" data-id="' + pr.id + '"'), btn('sec', 'Later', 'data-promise="later" data-id="' + pr.id + '"'),
           btn('dim', 'Not needed', 'data-promise="drop" data-id="' + pr.id + '"')]);
       } else if (n.kind === 'team') {                       // Drew's or Cora's: the thing itself, and the talk about it, is in that one's window
-        h3 += btnRow(['<a class="go drafting" href="' + (n.who === 'cora' ? 'permitting' : 'drafting') + '.html#' + encodeURIComponent(p.no) + '" target="' + (n.who === 'cora' ? 'permitting-' : 'drafting-') + esc(p.no) + '">Open ' + (n.who === 'cora' ? 'Cora' : 'Drew') + '</a>']);
+        h3 += btnRow(['<a class="go drafting" href="' + 'permitting.html#' + encodeURIComponent(p.no) + '" target="permitting-' + esc(p.no) + '">Open Cora</a>']);
       } else if (n.kind === 'question') {
         // An older question (table questions): no black button, so Reply comes first. Reply is his answer
         // (office_answer); Outdated answers it "Outdated: no longer needed." so it stops waiting.
@@ -2253,8 +2253,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var older = !all && !pendingN && rest ? '<button class="text more" id="job-more" type="button">Show ' + rest + ' earlier</button>' : '';
     var talk2 = (thread ? '' : older) +
       (thread ? '<div class="chat need">' + older + (earlier ? '<button class="text more" id="more-said" type="button">Show ' + earlier + ' earlier</button>' : '') + thread + '</div>'
-              : '<p class="note">' + (all ? 'Nothing here yet.' : theirN.drew || theirN.cora ? 'Nothing from Jake is waiting on you. ' +
-                  [theirN.drew ? 'Drew has ' + theirN.drew : '', theirN.cora ? 'Cora has ' + theirN.cora : ''].filter(Boolean).join(' and ') + ': open ' + (theirN.drew && theirN.cora ? 'them' : theirN.drew ? 'him' : 'her') + ' above.'
+              : '<p class="note">' + (all ? 'Nothing here yet.' : theirN.cora ? 'Nothing from Jake is waiting on you. Cora has ' + theirN.cora + ': open her above.'
                 : 'Nothing is waiting on you on this job.') + '</p>') +
       (state.markMsg ? '<p class="note">' + esc(state.markMsg) + '</p>' : '') + (state.decMsg ? '<p class="note">' + esc(state.decMsg) + '</p>' : '') +
       (state.ruleMsg ? '<p class="note">' + esc(state.ruleMsg) + '</p>' : '');
@@ -2288,8 +2287,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     // thread (what the Pending button counts).
     var bdg = function (n, w) { return n ? '<i class="badge ' + w + '" aria-label="' + n + ' waiting on you">' + n + '</i>' : ''; };
     h = h.replace('<!--BAR-->', '<nav class="teambar" aria-label="The team on this job"><span class="on">Jake' + bdg(pendingN, 'jake') + '</span>' +
-      (CFG ? '<a href="drafting.html#' + encodeURIComponent(p.no) + '" data-team="1">Drew' + bdg(theirN.drew, 'drew') + '</a><a href="permitting.html#' + encodeURIComponent(p.no) + '" data-team="1">Cora' + bdg(theirN.cora, 'cora') + '</a>'
-           : '<span>Drew</span><span>Cora</span>') + '</nav>');
+      (CFG ? '<a href="permitting.html#' + encodeURIComponent(p.no) + '" data-team="1">Cora' + bdg(theirN.cora, 'cora') + '</a>'
+           : '<span>Cora</span>') + '</nav>');
     h = h.replace('<!--TEAM-->', '<div class="sec lead tell">' + talk2 + box + '</div>');
     if (before) h += '<div class="sec">' + before + '</div>';      // the record of what he changed stays down here, below what needs him
 
@@ -4132,7 +4131,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (document.body.getAttribute('data-show') !== 'list') {      // on a job (Jake)
       if (!state.no) return;
       if (back) location.hash = '#' + (state.lastList || 'projects');
-      else location.replace('drafting.html#' + encodeURIComponent(state.no));
+      else location.replace('permitting.html#' + encodeURIComponent(state.no));
       return;
     }
     state.swipe = back ? 'slide-r' : 'slide-l';

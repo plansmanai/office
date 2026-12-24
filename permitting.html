@@ -239,7 +239,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
   main { display: block; position: relative; }
   .stage, .talk { position: absolute; inset: 0; border-right: 0; }
   .stage .switch { display: none; }
-  main[data-show="drew"] .stage, main[data-show="live"] .talk, main[data-show="sheets"] .talk, main[data-show="engr"] .talk, main[data-show="pc"] .talk { display: none; }
+  main[data-show="drew"] .stage, main[data-show="live"] .talk, main[data-show="sheets"] .talk, main[data-show="engr"] .talk, main[data-show="pc"] .talk, main[data-show="docs"] .talk { display: none; }
   header .status { margin-left: 0; width: 100%; }
 }
 /* the conversation, the way Jake's chat looks: he is on the right on grey, Drew on the left in a thin frame */
@@ -263,7 +263,7 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 /* Sheets: check-ins at full size, drawn on with a finger, a mouse or a pencil */
 .view.sheets { display: block; padding: 0; text-align: left; background: var(--bg); color: var(--ink); overflow: auto; }
 .view.sheets[hidden] { display: none; }
-#sheet-list .none, #engr-list .none, #pc-list .none { color: var(--muted); padding: 28px 18px; margin: 0; max-width: none; }
+#sheet-list .none, #engr-list .none, #pc-list .none, #docs-list .none { color: var(--muted); padding: 28px 18px; margin: 0; max-width: none; }
 /* ENGR: the calcs by section, the package, the Title 24 */
 /* A WHOLE SECTION FOLDS ON A TAP OF ITS HEADING (Lance, 30 Nov 2026: "When i tab CALCS it should collapse the whole calc
    package so i don't have to collapse each section"). */
@@ -593,21 +593,21 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.WHO = "cora"; window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-193121";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-200219";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
 <header id="head" hidden><div class="hin">
   <div class="brand"><a href="./#projects" aria-label="Plansman: back to the projects"><img class="logo" src="plansman-logo.png" width="1200" height="150" alt="PLANSMAN"></a></div>
-  <nav class="teambar" id="teambar" aria-label="The team on this job"><a id="tb-jake" href="./" data-team="1">Jake</a><a id="tb-drew" href="drafting.html" data-team="1">Drew</a><a id="tb-cora" href="permitting.html" data-team="1">Cora</a></nav>
+  <nav class="teambar" id="teambar" aria-label="The team on this job"><a id="tb-jake" href="./" data-team="1">Jake</a><a id="tb-cora" href="permitting.html" data-team="1">Cora</a></nav>
   <div class="jobrow"><h1 id="jobfind" role="button" tabindex="0" title="Find another job"><span class="no" id="no"></span><span id="addr"></span></h1><div id="jobq-box" hidden><input id="jobq" type="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Job number, address, name or phone" aria-label="Find another job"><div id="jobhits" role="listbox"></div></div>
   <span class="phase" id="phase" hidden></span>
   <span class="status"><i class="dot" id="dot"></i><span id="status">Connecting…</span></span></div>
 </div></header>
-<nav class="tabs" id="tabs" hidden><button type="button" data-show="live">Live view</button><button type="button" data-show="sheets">Sheets</button><button type="button" data-show="engr">Docs</button><button type="button" data-show="pc">Plancheck</button><button type="button" data-show="drew" aria-current="true">Drew</button></nav>
+<nav class="tabs" id="tabs" hidden><button type="button" data-show="live">Live</button><button type="button" data-show="sheets">Plans</button><button type="button" data-show="engr">Calcs</button><button type="button" data-show="pc">Plancheck</button><button type="button" data-show="docs">Docs</button><button type="button" data-show="drew" aria-current="true">Chat</button></nav>
 <main id="main" data-show="drew" hidden>
   <section class="stage">
-    <div class="switch"><button type="button" data-stage="live">Live view</button><button type="button" data-stage="sheets" aria-current="true">Sheets</button><button type="button" data-stage="engr">Docs</button><button type="button" data-stage="pc">Plancheck</button></div>
+    <div class="switch"><button type="button" data-stage="live">Live</button><button type="button" data-stage="sheets" aria-current="true">Plans</button><button type="button" data-stage="engr">Calcs</button><button type="button" data-stage="pc">Plancheck</button><button type="button" data-stage="docs">Docs</button></div>
     <!-- THE WINDOW OPENS ON THE JOB'S PAPERS, NOT THE LIVE VIEW (Lance, 30 Nov 2026, on a wide phone: "When I switch to a different bot it
          defaults to the liveview: can it default to docs and chat"): Sheets for Drew, Documents for Cora, beside the conversation. The place he
          left on the job within two hours still wins (placeBack), and on an upright phone the window still opens on the conversation. -->
@@ -626,7 +626,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         <div id="s-foot"><div id="s-note"></div><div id="s-hist"></div></div>
       </div>
       <div id="doc-open" hidden>
-        <div class="sbar"><button type="button" id="d-back">Documents</button><b id="d-title"></b><span class="tools"><span id="d-nav" hidden><button type="button" id="d-prev" aria-label="Previous page">&#9664;</button><span id="d-at"></span><button type="button" id="d-next" aria-label="Next page">&#9654;</button></span><button type="button" id="d-fit">Fit</button></span></div>
+        <div class="sbar"><button type="button" id="d-back">Docs</button><b id="d-title"></b><span class="tools"><span id="d-nav" hidden><button type="button" id="d-prev" aria-label="Previous page">&#9664;</button><span id="d-at"></span><button type="button" id="d-next" aria-label="Next page">&#9654;</button></span><button type="button" id="d-fit">Fit</button></span></div>
         <div id="d-scroll"><div id="d-wrap"></div></div>
         <div id="d-secs" hidden></div>
         <div class="sanswer"><textarea id="d-text" rows="1" placeholder="A correction for this document: the item number and what it should say"></textarea>
@@ -637,6 +637,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     <!-- ENGR (Drew's window): the job's calcs by section, the combined package, and its Title 24 (db/092). An open calc uses the document viewer above, moved in here. -->
     <div class="view sheets" id="stage-engr" hidden><div id="engr-list"><p class="none">Reading this job’s calcs…</p></div></div>
     <!-- PLANCHECK: every comment that came back, each with its own place to work it out (db/130) -->
+    <!-- DOCS: the job's PERMITTING folder (db/077). An open document is read in the viewer above, moved in here. -->
+    <div class="view sheets" id="stage-docs" hidden><div id="docs-list"><p class="none">Reading the job’s PERMITTING folder…</p></div></div>
     <div class="view sheets" id="stage-pc" hidden><div id="pc-list"><p class="none">Reading the plancheck list…</p></div></div>
   </section>
   <div id="split" title="Drag to resize. Double-click to hide or show the chat."></div>
@@ -805,11 +807,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       : a.upload ? '<a class="flink" href="#" data-att-see="' + (+a.upload) + '">' + esc(a.name) + '</a>' : esc(a.name);
   }
   // Whose window this is. The same page is Drew's Drafting window and Cora's Permitting window (db/043).
-  var WHO = window.WHO || 'drew';
-  var T = { drew: { name: 'Drew', win: 'Drafting', screen: 'Drew\'s AutoCAD', none: 'AutoCAD is closed. Drew opens it when he next works in a drawing.', looking: 'Looking for Drew\'s AutoCAD…',
-                    open: 'Drew has open: ', nothing: 'No drawing open', sheets: 'Sheets', empty: 'Tell Drew what you want done on this job.' },
-            cora: { name: 'Cora', win: 'Permitting', screen: 'Cora\'s browser', none: 'Cora\'s browser is not open on the AI PC right now.', looking: 'Looking for Cora\'s browser…',
-                    open: '', nothing: '', sheets: 'Documents', empty: 'Tell Cora what you want done on this job\'s permit.' } }[WHO];
+  // ONE WINDOW, CORA'S (Lance, 23 Dec 2026: "Lets kill drew. Lets combine drew and cora's tasks, so that jake is purely admin, and cora is the
+  // architect"). The record reads her two workers as one person (db/131); a line from her drawing worker's key is hers.
+  var WHO = 'cora';
+  var T = { name: 'Cora', win: 'Cora', screen: 'What Cora has open', none: 'Nothing of Cora\'s is open on the office PC right now. Her AutoCAD shows here while she draws, her browser while she works a portal.',
+            looking: 'Looking for what Cora has open…', open: 'Open: ', nothing: '', sheets: 'Plans', empty: 'Tell Cora what you want done on this job.' };
+  function nameOf(who) { return who === 'lance' ? 'You' : who === 'drew' ? T.name : who.charAt(0).toUpperCase() + who.slice(1); }
   var MSGS = [], LAST = 0, BUSY = false, timer = null, sending = false, GOS = {}, LOGIN = {}, ASKS = {};      // ASKS: this one's own questions still open (db/065)
   // date and time, always, the same as on the dashboard: "21 Nov, 10:50 PM" (Lance, 22 Nov 2026: "It's hard to tell what's current or outdated")
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1173,7 +1176,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     }).catch(function () {});
     return rpc('office_drafts', { p_token: token }).then(function (d) {
       if (d && d.ok) {
-        var got = (d.drafts || []).filter(function (x) { return x.proj_no === NO && x.written_by === WHO; }), have = {};
+        var got = (d.drafts || []).filter(function (x) { return x.proj_no === NO && (x.written_by === WHO || x.written_by === 'drew'); }), have = {};      // either of her two workers wrote it: hers
         got.forEach(function (x) { have[x.id] = x; });
         // A draft he dropped or replied to here keeps its quiet line while the page is open, though the list no longer
         // has it. One he replied to that has been rewritten since is a box again, with the new words.
@@ -1187,9 +1190,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         got.sort(function (a, b) { return a.id - b.id; });
         LOOKS = (d.waiting || []).filter(function (x) { return x.proj_no === NO && x.who === WHO && String(x.key).indexOf('sheet:') === 0; });
         DR = got; draw();
-        ['drew', 'cora'].forEach(function (w) {              // what the other one (and this one) has waiting on him, on the bar
+        ['cora'].forEach(function (w) {                      // what she has waiting on him, on the bar
           var n = (d.waiting || []).filter(function (x) { return x.proj_no === NO && x.who === w; }).length +
-                  (d.drafts || []).filter(function (x) { return x.proj_no === NO && x.written_by === w && (x.state === 'draft' || x.state === 'failed' || x.state === 'stale'); }).length;
+                  (d.drafts || []).filter(function (x) { return x.proj_no === NO && (x.written_by === w || x.written_by === 'drew') && (x.state === 'draft' || x.state === 'failed' || x.state === 'stale'); }).length;
           var a = $('tb-' + w), old = a.querySelector('.badge');
           if (old) a.removeChild(old);
           if (n) { var i = document.createElement('i'); i.className = 'badge ' + w; i.textContent = n; a.appendChild(i); }
@@ -1407,7 +1410,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     });
     L.sort(function (a, b) { return a.at - b.at; });
     var n = NOWX || {}, h = '';
-    if (n.stands) h += '<p><b class="k">Now</b>' + esc(n.stands) + (n.said ? ' <span class="when">' + esc((n.who && n.who !== WHO ? n.who.charAt(0).toUpperCase() + n.who.slice(1) + ', ' : '') + n.said) + '</span>' : '') + '</p>';
+    if (n.stands) h += '<p><b class="k">Now</b>' + esc(n.stands) + (n.said ? ' <span class="when">' + esc((n.who && n.who !== WHO && n.who !== 'drew' ? nameOf(n.who) + ', ' : '') + n.said) + '</span>' : '') + '</p>';
     if (NOWX !== null || L.length) h += L.length ? '<p style="margin-bottom:0"><b class="k">Needs you</b></p><ol>' + L.map(function (x) { return x.h; }).join('') + '</ol>' : n.stands ? '<p><b class="k">Needs you</b>Nothing here.</p>' : '';
     if (n.next) h += '<p><b class="k">Next</b>' + esc(n.next) + '</p>';
     if (el.getAttribute('data-h') === h) return;             // the same: left alone, so a tap or a scroll in it is not lost
@@ -1446,7 +1449,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var html = early + (LIST.length ? SHOWN.map(function (m) {
       var cls = m.who === 'lance' ? 'me' : m.kind === 'progress' ? 'drew work' : 'drew';
       if (m.state === 'failed') cls += ' failed';
-      var who = m.who === 'lance' ? 'You' : m.who.charAt(0).toUpperCase() + m.who.slice(1);
+      var who = nameOf(m.who);
       // The three boxes in the conversation, to the box standard (see SAID above): the label line says what the box
       // is, the row is black / Reply / grey, and once he has acted the row is one quiet line that says what he did.
       var extra = '', is = m.kind === 'ask' ? ' asks' : '', key = '', line =function (t, bad) { return '<div class="ask"><span class="was' + (bad ? ' bad' : '') + '">' + t + '</span></div>'; };
@@ -1614,7 +1617,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   }
   // The live view: the latest picture of Drew's AutoCAD, asked for every two seconds while this panel is in front.
   // Asking is also what tells the AI PC that someone is watching, so nothing is captured when nobody is.
-  var liveAt = null, liveTimer = null;
+  var liveAt = null, liveTimer = null, liveSrc = null;
   function liveShowing() {
     if (document.hidden || $('stage-live').hidden) return false;
     return window.innerWidth > 860 || $('main').getAttribute('data-show') === 'live';
@@ -1624,6 +1627,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (!liveShowing()) { liveTimer = setTimeout(live, 1500); return; }
     rpc('office_drew_view', { p_token: token, p_after: liveAt, p_who: WHO }).then(function (d) {
       if (!d || !d.ok) return;
+      if (d.src && d.src !== liveSrc) { liveSrc = d.src; if (!d.jpeg) { liveAt = null; return; } }      // her AutoCAD or her browser, whichever she is in now
       if (d.jpeg) { $('live').src = 'data:image/jpeg;base64,' + d.jpeg; $('live').hidden = false; $('live-note').hidden = true; liveAt = d.at; }
       var age = d.at ? (Date.now() - new Date(d.at).getTime()) / 1000 : null;
       if (!d.at || (!d.jpeg && $('live').hidden)) { $('live-note').textContent = age == null || age > 30 ? T.none : T.looking; }
@@ -1656,15 +1660,10 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   if (!token) { gate('<a href="./">Open the dashboard</a> and sign in, then come back.'); return; }
   if (!NO) { gate('Open a project on the <a href="./">dashboard</a> and tap ' + T.name + '.'); return; }
   // the page's own words, for whoever's window this is
-  document.querySelector('.tabs [data-show="drew"]').textContent = T.name;
-  document.querySelector('.tabs [data-show="sheets"]').textContent = T.sheets;
-  document.querySelector('.switch [data-stage="sheets"]').textContent = T.sheets;
-  if (WHO === 'drew') $('stage-engr').appendChild($('doc-open'));      // an open calc is read in the document viewer, inside ENGR
-  else Array.prototype.forEach.call(document.querySelectorAll('[data-show="engr"], [data-stage="engr"]'), function (b) { b.hidden = true; });
   $('text').placeholder = 'Talk to ' + T.name; $('text').setAttribute('aria-label', 'Talk to ' + T.name);
   $('say-clip').outerHTML = ATT.clip('say', NO); $('sheet-clip').outerHTML = ATT.clip('sheet', NO); $('doc-clip').outerHTML = ATT.clip('doc', NO);      // the paperclips of the two boxes that are in the page itself
   $('live').alt = T.screen; $('live-note').textContent = T.looking;
-  document.querySelector('#sheet-list .none').textContent = WHO === 'cora' ? 'Reading the job’s PERMITTING folder…' : 'No check-ins on this job yet. ' + T.name + ' posts one when he wants you to look at something.';
+  document.querySelector('#sheet-list .none').textContent = 'Reading this job’s sheets…';
   // her two questions in the conversation: go ahead or not, and a login
   $('said').addEventListener('input', function (e) {
     var t = e.target, u = t.getAttribute && t.getAttribute('data-login-u'), p = t.getAttribute && t.getAttribute('data-login-p');
@@ -1706,7 +1705,6 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // the bar: Jake is the job's page, the other two are these windows; going between them replaces the page, so back is the list
   try { localStorage.setItem('p4_last_job', NO); } catch (e) {}      // the job a swipe from the queue comes back to
   $('tb-jake').href = './#p-' + encodeURIComponent(NO);
-  $('tb-drew').href = 'drafting.html#' + encodeURIComponent(NO);
   $('tb-cora').href = 'permitting.html#' + encodeURIComponent(NO);
   $('tb-' + WHO).className = 'on';
   $('teambar').addEventListener('click', function (e) {
@@ -1814,7 +1812,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     // one row of five pages: Chat | Queue | Jake | Drew | Cora. Finger right: the page on the left; finger left: the
     // page on the right; Cora is the end of the row. Going between the three replaces the page.
     var jake = './#p-' + encodeURIComponent(NO), drew = 'drafting.html#' + encodeURIComponent(NO), cora = 'permitting.html#' + encodeURIComponent(NO);
-    var to = dx > 0 ? (WHO === 'cora' ? drew : jake) : (WHO === 'drew' ? cora : null);
+    var to = dx > 0 ? jake : null;                           // two people: Jake is the job's page, Cora is this window, the end of the row
     if (to) location.replace(to);
   }, { passive: true });
   // Pull down at the top to refresh, as on the dashboard (Lance, 26 Nov 2026: "The pull down to refresh works on Jake
@@ -1877,27 +1875,27 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   $('text').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) send(e); });
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (b) {
     b.addEventListener('click', function () {
-      var was = sheetsShowing(), wasE = engrShowing();
+      var was = sheetsShowing(), wasE = engrShowing(), wasD = docsShowing();
       Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (x) { x.removeAttribute('aria-current'); });
       b.setAttribute('aria-current', 'true'); $('main').setAttribute('data-show', b.getAttribute('data-show'));
-      var s = b.getAttribute('data-show'); if (s !== 'drew') { $('stage-live').hidden = s !== 'live'; $('stage-sheets').hidden = s !== 'sheets'; $('stage-engr').hidden = s !== 'engr'; $('stage-pc').hidden = s !== 'pc'; }
+      var s = b.getAttribute('data-show'); if (s !== 'drew') { $('stage-live').hidden = s !== 'live'; $('stage-sheets').hidden = s !== 'sheets'; $('stage-engr').hidden = s !== 'engr'; $('stage-pc').hidden = s !== 'pc'; $('stage-docs').hidden = s !== 'docs'; }
       if (s === 'pc') loadPc();
+      if (s === 'docs') { if (wasD && DOC.open && !DOC.open.engr && !SH.staying) closeDoc(); else if (!DOC.open || DOC.open.engr) loadDocs(); }
       if (s === 'engr') { if (wasE && DOC.open && !SH.staying) closeDoc(); else if (!DOC.open) loadEngr(); }      // already in a calc: back to the list
       if (s === 'sheets' && was && SH.open && !SH.staying) closeSheet();      // already on a sheet: back to the list of sheets
-      if (s === 'sheets' && was && DOC.open && !SH.staying) closeDoc();       // already in a document: back to the documents, where he was
       if (s === 'sheets' && SH.open) setTimeout(fit, 0);                      // the screen may have changed while the sheet was out of sight
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (b) {
     b.addEventListener('click', function () {
       Array.prototype.forEach.call(document.querySelectorAll('.switch button'), function (x) { x.removeAttribute('aria-current'); });
-      var was = sheetsShowing(), wasE = engrShowing();
+      var was = sheetsShowing(), wasE = engrShowing(), wasD = docsShowing();
       b.setAttribute('aria-current', 'true'); var s = b.getAttribute('data-stage');
-      $('stage-live').hidden = s !== 'live'; $('stage-sheets').hidden = s !== 'sheets'; $('stage-engr').hidden = s !== 'engr'; $('stage-pc').hidden = s !== 'pc';
+      $('stage-live').hidden = s !== 'live'; $('stage-sheets').hidden = s !== 'sheets'; $('stage-engr').hidden = s !== 'engr'; $('stage-pc').hidden = s !== 'pc'; $('stage-docs').hidden = s !== 'docs';
       if (s === 'pc') loadPc();
+      if (s === 'docs') { if (wasD && DOC.open && !DOC.open.engr && !SH.staying) closeDoc(); else if (!DOC.open || DOC.open.engr) loadDocs(); }
       if (s === 'engr') { if (wasE && DOC.open && !SH.staying) closeDoc(); else if (!DOC.open) loadEngr(); }
       if (s === 'sheets' && was && SH.open && !SH.staying) closeSheet();
-      if (s === 'sheets' && was && DOC.open && !SH.staying) closeDoc();
       if (s === 'sheets' && SH.open) setTimeout(fit, 0);
     });
   });
@@ -1937,6 +1935,14 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (b) b.click();
     SH.staying = false;
   }
+  function showDocs() {
+    var b = window.innerWidth > 860 ? document.querySelector('.switch [data-stage="docs"]') : document.querySelector('.tabs [data-show="docs"]');
+    SH.staying = true; if (b) b.click(); SH.staying = false;
+  }
+  function docsShowing() { return !document.hidden && !$('stage-docs').hidden && (window.innerWidth > 860 || $('main').getAttribute('data-show') === 'docs'); }
+  // one viewer for a permit document (Docs) and a calc, a letter or a set (Calcs, Plans): it is moved to where it was opened from,
+  // and both lists are put back first, so opening one kind while the other is open never leaves a list hidden
+  function docHome(stage) { $('engr-list').hidden = false; $('docs-list').hidden = false; $('d-secs').hidden = true; $(stage).appendChild($('doc-open')); }
   function sheetsShowing() { return !document.hidden && !$('stage-sheets').hidden && (window.innerWidth > 860 || $('main').getAttribute('data-show') === 'sheets'); }
   // ---- PLANCHECK (db/130). The list is read when the tab is opened and every few seconds while it shows. What he has typed under a
   // comment is kept through a redraw, and the list is not redrawn under his cursor.
@@ -2027,7 +2033,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var a = e.target.closest ? e.target.closest('[data-pc-sheet]') : null;
     if (a) {                                                   // the sheet itself, as it is plotted now
       e.preventDefault(); var sh = a.getAttribute('data-pc-sheet');
-      if (WHO === 'drew') openCurrent(sh); else location.href = 'drafting.html#' + encodeURIComponent(NO + '!s' + sh);
+      openCurrent(sh);
       return;
     }
     var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
@@ -2057,7 +2063,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       var sig = JSON.stringify([d.scanned_at ? 1 : 0, d.folder, (d.docs || []).map(function (x) { return [x.id, x.size, x.modified]; })]);
       DOC.list = d.docs || []; DOC.scanned = d.scanned_at; DOC.folder = d.folder;
       if (sig !== DOC.sig) { DOC.sig = sig; drawDocs(); }
-      if (!d.scanned_at) setTimeout(function () { if (sheetsShowing() && !DOC.open) loadDocs(); }, 1500);      // the PC has not read this job's folder yet
+      if (!d.scanned_at) setTimeout(function () { if (docsShowing() && !DOC.open) loadDocs(); }, 1500);      // the PC has not read this job's folder yet
     }).catch(function () {});
   }
   function drawDocs() {
@@ -2086,7 +2092,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
             (x.modified ? ' · saved ' + esc(stamp(x.modified)) : '') + '</span></button>';
         }).join('') + '</details>';
     }).join('');
-    $('sheet-list').innerHTML = html || '<p class="none">' + (DOC.scanned ? 'Nothing is in this job\u2019s PERMITTING folder yet. What ' + T.name + ' saves for the permit, and each round of the city\u2019s comments, shows here.'
+    $('docs-list').innerHTML = html || '<p class="none">' + (DOC.scanned ? 'Nothing is in this job\u2019s PERMITTING folder yet. What ' + T.name + ' saves for the permit, and each round of the city\u2019s comments, shows here.'
                                                                         : 'Reading the job\u2019s PERMITTING folder\u2026') + '</p>';
   }
   document.addEventListener('toggle', function (e) {            // which folders he has opened or shut is kept through a refresh
@@ -2143,12 +2149,13 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     // Drew's, so what he writes under one of those goes straight to Drew (Lance, 23 Nov 2026: "Cora downloads them to the
     // folder. Drew reads them and responds. They just display on Cora's page. Cora then uploads those when she resubmits").
     // Any other permit document (an application, a form, a receipt) is Cora's.
-    var to = roundOf(x.folder) != null ? 'drew' : WHO, toName = to === 'drew' ? 'Drew' : T.name;
-    DOC.at = $('stage-sheets').scrollTop;                       // where he was in the list, to come back to
+    var to = WHO, toName = T.name;
+    DOC.at = $('stage-docs').scrollTop;                         // where he was in the list, to come back to
     DOC.open = { id: id, path: x.path, name: x.name, to: to, toName: toName }; clearTimeout(DOC.poll);
     $('d-text').placeholder = 'A note for ' + toName;            // short, so it is never cut off in the box on a phone; the long form is what a screen reader says
-    $('d-text').setAttribute('aria-label', to === 'drew' ? 'A correction for Drew: the item number and what the response should say' : 'A note for ' + toName + ' about this document');
-    showSheets(); $('sheet-list').hidden = true; $('sheet-open').hidden = true; $('doc-open').hidden = false;
+    $('d-text').setAttribute('aria-label', 'A note for ' + toName + ' about this document');
+    $('d-back').textContent = 'Docs';
+    docHome('stage-docs'); showDocs(); $('docs-list').hidden = true; $('doc-open').hidden = false;
     $('d-title').textContent = x.name; $('d-msg').textContent = ''; $('d-scroll').scrollTop = 0; docZoom(1);
     $('d-wrap').innerHTML = '<p class="st">Opening\u2026</p>'; $('d-nav').hidden = true;
     var tries = 0, ask = function () {
@@ -2167,7 +2174,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   function closeDoc() {
     clearTimeout(DOC.poll); if (DOC.seen) { DOC.seen.disconnect(); DOC.seen = null; }
     var wasCalc = DOC.open && DOC.open.engr, wasSet = !!(DOC.open && DOC.open.sheets);
-    DOC.open = null; $('doc-open').hidden = true; $('d-wrap').innerHTML = ''; $('sheet-list').hidden = false;
+    DOC.open = null; $('doc-open').hidden = true; $('d-wrap').innerHTML = ''; $('sheet-list').hidden = false; $('docs-list').hidden = false;
     if (wasCalc) {                                              // back to the ENGR list, where he was
       $('d-secs').hidden = true; $('engr-list').hidden = false;
       if (wasSet) { showSheets(); var backS = function () { $('stage-sheets').scrollTop = SH.setAt || 0; }; backS(); setTimeout(backS, 0); return; }
@@ -2177,7 +2184,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       return;
     }
     // back where he was before he opened it: the same folders open, the list at the same place (also after the list is read again)
-    var back = function () { $('stage-sheets').scrollTop = DOC.at || 0; };
+    var back = function () { $('stage-docs').scrollTop = DOC.at || 0; };
     back(); setTimeout(back, 0);
     var p = loadDocs(); if (p && p.then) p.then(back);
   }
@@ -2193,7 +2200,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     rpc('office_drew_say', { p_token: token, p_proj: NO, p_who: o.to, p_body: (o.engr === 'planset' ? 'About the full plan set "' + o.path + '" on this job (the first row of the Sheets list):\n' : o.engr === 'plot' || o.engr === 'tempplot' ? 'About the file "' + o.path + '" in this job\u2019s ' + (o.engr === 'plot' ? 'PLOTS' : 'PLOTS\\TEMP PLOTS') + ' folder (on the Sheets list):\n' : o.sheets && o.engr ? 'About the ' + o.what + ' "' + o.path + '" on this job (on the Sheets list):\n' : o.engr ? 'About the ' + o.what + ' "' + o.path + '" on this job (the DOCS tab):\n' : 'About the document "' + o.path + '" in this job\u2019s PERMITTING folder:\n') + text }).then(function (d) {
       if (d && d.ok && d.saved) {
         $('d-text').value = ''; grow($('d-text')); ATT.clear('doc');
-        $('d-msg').textContent = o.to === WHO ? 'Given to ' + o.toName + '. The answer is under the ' + o.toName + ' tab.' : 'Given to ' + o.toName + '. His answer is in his window: the ' + o.toName + ' button at the top.';
+        $('d-msg').textContent = 'Given to ' + o.toName + '. The answer is in the chat.';
         loop();
       }
       else $('d-msg').textContent = d && d.ok ? 'Not sent. Try again.' : 'Signed out. Open the dashboard and sign in.';
@@ -2219,14 +2226,13 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // work, and its files. No money here; nothing here changes a file. A calc opens in the same viewer as a document.
   var EN = { files: [], byId: {}, t24: null, sig: '', scanned: null, at: 0, open: {} };
   var CSEC = ['', 'Basis of Design', 'Lateral Force Resistance System', 'Diaphragms', 'Joists, Headers, Beams', 'Walls, Columns', 'Connections', 'Foundations', 'Misc'];
-  function engrShowing() { return WHO === 'drew' && !document.hidden && !$('stage-engr').hidden && (window.innerWidth > 860 || $('main').getAttribute('data-show') === 'engr'); }
+  function engrShowing() { return !document.hidden && !$('stage-engr').hidden && (window.innerWidth > 860 || $('main').getAttribute('data-show') === 'engr'); }
   function showEngr() {
     var b = window.innerWidth > 860 ? document.querySelector('.switch [data-stage="engr"]') : document.querySelector('.tabs [data-show="engr"]');
     SH.staying = true; if (b) b.click(); SH.staying = false;
   }
   function dday(s) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? (+m[2]) + '/' + (+m[3]) + '/' + m[1].slice(2) : ''; }
   function loadEngr() {
-    if (WHO !== 'drew') return null;
     return rpc('office_engr', { p_token: token, p_proj: NO }).then(function (d) {
       if (!d || !d.ok) return;
       var sig = JSON.stringify([d.scanned_at ? 1 : 0, d.t24, (d.files || []).map(function (x) { return [x.id, x.size, x.modified, x.sections]; })]);
@@ -2265,7 +2271,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         }).join(''));
       })(n);
       var loose = calcs.filter(function (x) { return !x.sections.length; });
-      if (loose.length) h += egroup('loose', 'To sort', count(loose.length) + ' · Drew reads each and puts it under its section', loose.map(function (x) { return erow(x); }).join(''));
+      if (loose.length) h += egroup('loose', 'To sort', count(loose.length) + ' · ' + T.name + ' reads each and puts it under its section', loose.map(function (x) { return erow(x); }).join(''));
       all += esec('_calcs', 'Calcs', h); h = '';
     }
     // ONE TITLE 24 REPORT, THE REGISTERED ONE (Lance, 3 Dec 2026, crossing out the Ordered / Report / Registered rows and the
@@ -2325,11 +2331,11 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     fromSheets = !!fromSheets || x.area === 'planset';
     var what = x.area === 'calc' ? 'calc' : x.area === 'calcset' ? 'calc package' : x.area === 'planset' ? 'plan set' : x.area === 'doc' ? 'letter' : x.area === 'plot' || x.area === 'tempplot' ? 'plot' : 'Title 24 file';
     EN.at = $('stage-engr').scrollTop;                          // where he was in the list, to come back to
-    DOC.open = { id: id, path: x.path, name: x.name, to: 'drew', toName: 'Drew', engr: x.area, what: what, sheets: fromSheets }; clearTimeout(DOC.poll);
-    $('d-text').placeholder = 'A note for Drew';
-    $('d-text').setAttribute('aria-label', 'A correction for Drew on this ' + what + ': the page or item, and what it should say');
-    $('d-back').textContent = fromSheets ? 'Sheets' : 'Docs';      // what is opened from the Sheets list goes back there
-    showEngr(); $('engr-list').hidden = true; $('doc-open').hidden = false;
+    DOC.open = { id: id, path: x.path, name: x.name, to: WHO, toName: T.name, engr: x.area, what: what, sheets: fromSheets }; clearTimeout(DOC.poll);
+    $('d-text').placeholder = 'A note for ' + T.name;
+    $('d-text').setAttribute('aria-label', 'A correction for ' + T.name + ' on this ' + what + ': the page or item, and what it should say');
+    $('d-back').textContent = fromSheets ? 'Plans' : 'Calcs';      // what is opened from the Plans list goes back there
+    docHome('stage-engr'); showEngr(); $('engr-list').hidden = true; $('doc-open').hidden = false;
     $('d-title').textContent = x.name; $('d-msg').textContent = ''; $('d-scroll').scrollTop = 0; docZoom(1);
     drawSecs(x);
     $('d-wrap').innerHTML = '<p class="st">Opening\u2026</p>'; $('d-nav').hidden = true;
@@ -2383,9 +2389,8 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // day and time it was plotted. A page known only from the full set, whose own date is not known, says which set it is in.
   function sheetDate(plotted, set) { return plotted ? 'plotted ' + stamp(plotted) : set ? 'in the set of ' + stamp(set).split(',')[0] : ''; }
   function loadSheets() {
-    if (WHO === 'cora') return loadDocs();                      // her middle tab is Documents; Drew's is his sheets
     Promise.all([rpc('office_drew_checkins', { p_token: token, p_proj: NO, p_who: WHO }),
-                 WHO === 'drew' ? rpc('office_job_sheets', { p_token: token, p_proj: NO }).catch(function () { return null; }) : null]).then(function (both) {
+                 rpc('office_job_sheets', { p_token: token, p_proj: NO }).catch(function () { return null; })]).then(function (both) {
       var d = both[0], plotted = {};
       if (!d || !d.ok) return;
       ((both[1] && both[1].sheets) || []).forEach(function (x) { plotted[x.sheet] = x; });
@@ -2469,7 +2474,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
           '</table><p style="margin:8px 0 0">Fewer marks per sheet over the weeks is the measure. Corrections you only typed are not counted as marks.</p></details>';
       }
       $('sheet-list').innerHTML = order.length || full || top.length || temp.length ? html
-        : '<p class="none">No check-ins on this job yet. ' + T.name + ' posts one when ' + (WHO === 'cora' ? 'she wants' : 'he wants') + ' you to look at something.</p>';
+        : '<p class="none">No check-ins on this job yet. ' + T.name + ' posts one when ' + 'she wants' + ' you to look at something.</p>';
     }).catch(function () {});
   }
   // HIS MARKS ARE DRAWN LINES, NOT A PICTURE (Lance, 25 Nov 2026: "When zoomed all the way in there's a lag drawing the
@@ -2792,6 +2797,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     }
   });
   setInterval(function () { if (sheetsShowing() && !SH.open && !DOC.open) loadSheets(); }, 10000);
+  setInterval(function () { if (docsShowing() && !DOC.open) loadDocs(); }, 10000);
   loadSheets();
   loop();
   live();
@@ -2856,9 +2862,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     };
     if (p.sheet) { openCurrent(p.sheet); sheetBack(); tabBack(); }
     else if (p.checkin) { openSheet(p.checkin); sheetBack(); tabBack(); }
-    else if (p.doc && p.doc.engr && WHO === 'drew') {
+    else if (p.doc && p.doc.engr) {
       Promise.resolve(loadEngr()).then(function () { if (EN.byId[p.doc.id]) { openCalc(p.doc.id); if (p.dtext) $('d-text').value = p.dtext; docBack(); } else done(); tabBack(); }).catch(done);
-    } else if (p.doc && WHO === 'cora') {
+    } else if (p.doc) {
       Promise.resolve(loadDocs()).then(function () { if (DOC.list.some(function (x) { return x.id === p.doc.id; })) { openDoc(p.doc.id); if (p.dtext) $('d-text').value = p.dtext; docBack(); } else done(); tabBack(); }).catch(done);      // what he had typed is back at once, the pages when they come
     } else {
       tabBack();
