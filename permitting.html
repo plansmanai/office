@@ -443,13 +443,24 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
   .teambar span, .teambar a { height: 36px; padding-top: 0; padding-bottom: 0; }
 }
 @media (min-width: 861px) {
-  .stage:has(#sheet-open:not([hidden]), #doc-open:not([hidden])) .switch { display: none; }
+  /* THE TABS STAY WHILE A SHEET OR A DOCUMENT IS OPEN (Lance, 23 Dec 2026: "can we leave the tabs visible when inside the documents so
+     navigating between them is easier"). They were hidden here since 30 Nov to give the view their line. On a wide screen they cost the
+     view nothing: they sit at the left of the open sheet's own bar. Narrower than that there is no room on that line, and they keep
+     their own line above it. A tap on the tab he is on still goes back to its list. */
+  .stage { position: relative; }
   /* ...so the open sheet's bar must carry the way back itself (Lance, 2 Dec 2026, on his PC: "on desktop i lost the sheets button to go
      back"). A document's bar always had one; the sheet's was shown only on a phone. */
   #s-back { display: inline-block; }
   .sbar { padding: 6px 12px; } .sanswer { padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
   #doc-open .sbar { flex-wrap: nowrap; } #doc-open .sbar b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   form { padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 1500px) {
+  .stage:has(.view:not([hidden]) #sheet-open:not([hidden]), .view:not([hidden]) #doc-open:not([hidden])) .switch {
+    position: absolute; top: 0; left: 0; z-index: 60; height: 42px; padding: 0 0 0 18px; gap: 18px; align-items: center; border-bottom: 0; }
+  .stage:has(.view:not([hidden]) #sheet-open:not([hidden]), .view:not([hidden]) #doc-open:not([hidden])) .switch button { padding: 5px 0 4px; margin: 0; }
+  .stage:has(.switch) #sheet-open .sbar, .stage:has(.switch) #doc-open .sbar { padding-left: 366px; min-height: 43px; flex-wrap: nowrap; }
+  #sheet-open .sbar b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 860px) {
   header { padding: 8px 12px 7px; }
@@ -593,7 +604,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-200219";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-203530";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -615,7 +626,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     <div class="view sheets" id="stage-sheets">
       <div id="sheet-list"><p class="none">No check-ins on this job yet. Drew posts one when he wants you to look at something.</p></div>
       <div id="sheet-open" hidden>
-        <div class="sbar"><button type="button" id="s-back">Sheets</button><b id="s-title"></b>
+        <div class="sbar"><button type="button" id="s-back">Plans</button><b id="s-title"></b>
           <span class="tools"><button type="button" id="s-draw" aria-pressed="true">Draw</button><select id="s-tool" aria-label="What Draw makes"><option value="pen">Pen</option><option value="line">Line</option><option value="rect">Rect</option><option value="circle">Circle</option><option value="erase">Erase</option></select><button type="button" id="s-undo">Undo</button><button type="button" id="s-clear">Clear</button><button type="button" id="s-fit">Fit</button>
 </span></div>
         <div id="s-scroll"><div id="s-wrap"><img id="s-img" alt=""><div id="s-canvas"><svg id="s-ink" preserveAspectRatio="none" aria-hidden="true"><g id="s-g" fill="none" stroke="#DC1E1E" stroke-linecap="round" stroke-linejoin="round"></g></svg></div></div></div>
