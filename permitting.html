@@ -620,7 +620,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-222943";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-223850";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -2645,18 +2645,29 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   function chgLoad(sheet, since) {
     rpc('office_sheet_before', { p_token: token, p_proj: NO, p_sheet: sheet }).then(function (b) {
       if (!b || !b.ok || !b.image || !SH.open || SH.open.current !== sheet) return;
-      var old = new Image();
-      old.onload = function () { if (SH.open && SH.open.current === sheet) { CHG.since = since; CHG.boxes = chgFind($('s-img'), old); chgDraw(); } };
-      old.src = 'data:image/jpeg;base64,' + b.image;
+      // BOTH PICTURES ARE READ THE SAME WAY (Lance, 23 Dec 2026, A-5.0 on his Duo with two notes changed and the whole sheet tinted, "20 changes":
+      // "It looks like she redrew everything"). The sheet on the screen was compared with a freshly read copy of the old one, and a phone
+      // keeps the picture it is showing at a lower quality than one just read, so every thin line differed. Now both are read fresh from
+      // their own data, at full size, and made small here by plain averaging, never by the browser.
+      var old = new Image(), now = new Image(), left = 2;
+      var both = function () { if (--left) return; if (SH.open && SH.open.current === sheet) { CHG.since = since; CHG.boxes = chgFind(now, old); chgDraw(); } };
+      old.onload = both; now.onload = both;
+      old.src = 'data:image/jpeg;base64,' + b.image; now.src = $('s-img').src;
     }).catch(function () {});
   }
   function chgFind(now, old) {
-    var nw = now.naturalWidth, nh = now.naturalHeight, W = 1400, H = Math.round(W * nh / nw), C = 14, cols = Math.ceil(W / C), rows = Math.ceil(H / C);
+    var nw = now.naturalWidth, nh = now.naturalHeight, F = Math.max(1, Math.round(nw / 1300)), W = Math.floor(nw / F), H = Math.floor(nh / F), C = 14, cols = Math.ceil(W / C), rows = Math.ceil(H / C);
     var lum = function (img) {
-      var c = document.createElement('canvas'); c.width = W; c.height = H;
-      var x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H);
-      var d = x.getImageData(0, 0, W, H).data, o = new Uint8Array(W * H);
-      for (var i = 0, j = 0; j < o.length; i += 4, j++) o[j] = (d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10;
+      var c = document.createElement('canvas'); c.width = nw; c.height = nh;
+      var x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.fillStyle = '#fff'; x.fillRect(0, 0, nw, nh);
+      if (img.naturalWidth === nw && img.naturalHeight === nh) x.drawImage(img, 0, 0); else { x.imageSmoothingEnabled = true; x.drawImage(img, 0, 0, nw, nh); }
+      var d = x.getImageData(0, 0, nw, nh).data, o = new Uint8Array(W * H), n = F * F;
+      for (var Y = 0; Y < H; Y++) for (var X = 0; X < W; X++) {
+        var sum = 0;
+        for (var v = 0; v < F; v++) for (var u = 0, i = ((Y * F + v) * nw + X * F) * 4; u < F; u++, i += 4) sum += d[i] * 3 + d[i + 1] * 6 + d[i + 2];
+        o[Y * W + X] = sum / (10 * n);
+      }
+      c.width = c.height = 1;
       return o;
     };
     var a, b;
@@ -2668,7 +2679,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     if (!n) return [];
     if (n > cols * rows * 0.5) return [{ x: 0, y: 0, w: nw, h: nh, all: true }];      // not the same sheet any more: one box, the whole of it
     // places that touch, or have one empty cell between them, are one change
-    var seen = new Uint8Array(cols * rows), boxes = [], f = nw / W;
+    var seen = new Uint8Array(cols * rows), boxes = [], f = F;
     for (k = 0; k < on.length; k++) {
       if (!on[k] || seen[k]) continue;
       var q = [k], x0 = cols, y0 = rows, x1 = 0, y1 = 0; seen[k] = 1;
