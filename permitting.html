@@ -481,6 +481,11 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 }
 @media (max-width: 860px) and (orientation: portrait), (max-width: 860px) and (min-height: 561px) {
   #sheet-open, #doc-open { position: fixed; inset: 0; z-index: 200; height: auto; background: var(--bg); padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px); }
+  /* THE TABS STAY OVER AN OPEN SHEET OR DOCUMENT ON A PHONE TOO (Lance, 23 Dec 2026, on his Duo: "The tabs at the top don't show on my duo").
+     The open sheet has the whole screen here, so the row is pinned above it and the sheet starts under it: one line of the view. */
+  body:has(main:not([data-show="drew"]) .view:not([hidden]) > :is(#sheet-open, #doc-open):not([hidden])) .tabs:not([hidden]) {
+    position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 201; background: var(--bg); }
+  body:has(.tabs:not([hidden])) :is(#sheet-open, #doc-open) { padding-top: calc(env(safe-area-inset-top, 0px) + var(--tabs-h, 33px)); }
   #s-back { display: inline-block; }
   .sbar { padding: 5px 10px; gap: 8px; } .sbar button { padding: 7px 9px; }
   #doc-open .sbar { flex-wrap: nowrap; } #doc-open .sbar b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
@@ -612,7 +617,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-212957";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-214116";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
