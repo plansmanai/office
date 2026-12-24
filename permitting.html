@@ -433,7 +433,9 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
    and what was said about it. The header and the tabs are under it until he goes back or turns the phone upright.
    A document of Cora's does the same (the document the full height, its box beside it). Upright, and on a PC, none of
    this applies. The same test is TURNED in the code: change one and change the other. */
-#s-back { display: none; }
+/* NO BACK BUTTON WHERE THE TABS SHOW (Lance, 23 Dec 2026, the Plans button crossed out on an open sheet: "Get rid of this button now that the
+   tabs are visible"). A tap on the tab he is in goes back to its list. Only a phone on its side, where the tabs are under the sheet, keeps it. */
+#s-back, #d-back { display: none; }
 /* THE VIEW COMES FIRST (Lance, 30 Nov 2026, with a comments letter open in Cora's window on a phone 690 points high, the letter in about a
    third of the screen: "As a rule the ratio should prioritize the view window ... The address could be always 1 line and change size. The
    phase bubble take up a lot of vertical space. We could move the submit button into the text box ... the priority needs to be to maximize
@@ -461,7 +463,6 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
   .stage { position: relative; }
   /* ...so the open sheet's bar must carry the way back itself (Lance, 2 Dec 2026, on his PC: "on desktop i lost the sheets button to go
      back"). A document's bar always had one; the sheet's was shown only on a phone. */
-  #s-back { display: inline-block; }
   .sbar { padding: 6px 12px; } .sanswer { padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
   #doc-open .sbar { flex-wrap: nowrap; } #doc-open .sbar b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   form { padding-top: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
@@ -489,7 +490,6 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
   body:has(main:not([data-show="drew"]) .view:not([hidden]) > :is(#sheet-open, #doc-open):not([hidden])) .tabs:not([hidden]) {
     position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 201; background: var(--bg); }
   body:has(.tabs:not([hidden])) :is(#sheet-open, #doc-open) { padding-top: calc(env(safe-area-inset-top, 0px) + var(--tabs-h, 33px)); }
-  #s-back { display: inline-block; }
   .sbar { padding: 5px 10px; gap: 8px; } .sbar button { padding: 7px 9px; }
   #doc-open .sbar { flex-wrap: nowrap; } #doc-open .sbar b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
   #sheet-open .sbar b { min-width: 0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -541,7 +541,7 @@ textarea#text::placeholder, textarea#d-text::placeholder, textarea#s-text::place
   #sheet-open .sbar b, #doc-open .sbar b { min-width: 0; font-size: 13.5px; line-height: 1.3; overflow-wrap: anywhere; align-self: center; }
   #sheet-open .sbar .tools { flex: 1 1 100%; min-width: 0; gap: 4px; } #sheet-open .sbar .tools button { flex: 1 1 0; min-width: 0; padding: 9px 2px; letter-spacing: .08em; }
   #sheet-open .sbar .tools select { flex: 1.2 1 0; min-width: 0; width: auto; padding: 8px 0; letter-spacing: .04em; }
-  #s-back { display: block; }
+  #s-back, #d-back { display: block; }
   #doc-open .sbar b { order: -1; flex: 1 1 100%; } #doc-open .sbar .tools { margin-left: auto; }      /* a document's name is long: a line of its own, over its way back, as on an upright phone */
   #sheet-open { grid-template-rows: auto auto minmax(0, 1fr); }
   #s-foot { grid-column: 2; grid-row: 3; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
@@ -620,7 +620,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-222032";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-222943";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -1919,6 +1919,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       var s = b.getAttribute('data-show'); if (s !== 'drew') { $('stage-live').hidden = s !== 'live'; $('stage-sheets').hidden = s !== 'sheets'; $('stage-engr').hidden = s !== 'engr'; $('stage-pc').hidden = s !== 'pc'; $('stage-docs').hidden = s !== 'docs'; }
       if (s === 'pc') loadPc();
       if (s === 'docs') { if (wasD && DOC.open && !DOC.open.engr && !SH.staying) closeDoc(); else if (!DOC.open || DOC.open.engr) loadDocs(); }
+      if (!SH.staying && DOC.open && DOC.open.sheets && (s === 'sheets' || s === 'engr')) { closeDoc(); if (s === 'engr') setTimeout(showEngr, 0); return; }      // the plan set, opened from Plans: either tab puts it away (a button cannot click itself mid-click, so Calcs is shown a moment later)
       if (s === 'engr') { if (wasE && DOC.open && !SH.staying) closeDoc(); else if (!DOC.open) loadEngr(); }      // already in a calc: back to the list
       if (s === 'sheets' && was && SH.open && !SH.staying) closeSheet();      // already on a sheet: back to the list of sheets
       if (s === 'sheets' && SH.open) setTimeout(fit, 0);                      // the screen may have changed while the sheet was out of sight
@@ -1932,6 +1933,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       $('stage-live').hidden = s !== 'live'; $('stage-sheets').hidden = s !== 'sheets'; $('stage-engr').hidden = s !== 'engr'; $('stage-pc').hidden = s !== 'pc'; $('stage-docs').hidden = s !== 'docs';
       if (s === 'pc') loadPc();
       if (s === 'docs') { if (wasD && DOC.open && !DOC.open.engr && !SH.staying) closeDoc(); else if (!DOC.open || DOC.open.engr) loadDocs(); }
+      if (!SH.staying && DOC.open && DOC.open.sheets && (s === 'sheets' || s === 'engr')) { closeDoc(); if (s === 'engr') setTimeout(showEngr, 0); return; }      // the plan set, opened from Plans: either tab puts it away (a button cannot click itself mid-click, so Calcs is shown a moment later)
       if (s === 'engr') { if (wasE && DOC.open && !SH.staying) closeDoc(); else if (!DOC.open) loadEngr(); }
       if (s === 'sheets' && was && SH.open && !SH.staying) closeSheet();
       if (s === 'sheets' && SH.open) setTimeout(fit, 0);
