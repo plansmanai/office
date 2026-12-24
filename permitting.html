@@ -617,7 +617,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-214116";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-221255";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -1247,16 +1247,22 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
         (own && own !== sum ? '<a class="more" data-ans="' + esc(k) + '">' + (open ? 'Hide it' : mail ? 'Read the whole email' : 'Read it') + '</a>' : '') + '</div>';
     }).join('');
   }
+  // A DRAFT THAT IS SETTLED (sent, dropped, answered) IS ONE QUIET LINE AT ITS OWN TIME IN THE CONVERSATION, and goes out of view with
+  // the earlier messages around it (Lance, 23 Dec 2026: "Why are these emails listed at the bottom even after I continue talking to
+  // Cora about other things"). Only a draft that still waits on him stays at the foot. DGONE: the settled lines, each with its time.
+  var DGONE = [];
   function draftsHtml() {
+    DGONE = [];
+    var gone = function (at, h) { DGONE.push({ t: new Date(at || 0).getTime() || 0, h: h }); return ''; };
     return DR.map(function (d) {
       var to = (d.to_names || []).join(', '), cc = (d.cc_names || []).join(', ');
       var what = d.channel === 'action' ? esc(d.subject) + (to ? ' · to ' + esc(to) : '') : (d.channel === 'sms' ? 'text' : 'email') + ' to ' + esc(to) + (cc ? ' · copy to ' + esc(cc) : '');
       // The box standard: the label line says who drafted what and when; the row is Send, Reply, Drop, Edit; and what
       // he did leaves one quiet line (Sent, Dropped, or his reply), which names the draft because several can sit here.
       var key = 'dr:' + d.id, s = SAID[key];
-      if (d.state === 'sent') return '<div class="dr gone">' + (d.channel === 'action' ? '' : 'Sent · ') + what + ' · ' + esc(stamp(d.sent_at)) + (d.result ? ' · ' + esc(d.result) : '') + '</div>';
-      if (s && s.how === 'drop') return '<div class="dr gone">Dropped · ' + what + ' · ' + esc(stamp(s.at)) + '</div>';
-      if (s && s.how === 'answer' && d.state !== 'approved' && d.state !== 'sending') return '<div class="dr gone">' + quiet(s) + '</div>';
+      if (d.state === 'sent') return gone(d.sent_at, '<div class="dr gone">' + (d.channel === 'action' ? '' : 'Sent · ') + what + ' · ' + esc(stamp(d.sent_at)) + (d.result ? ' · ' + esc(d.result) : '') + '</div>');
+      if (s && s.how === 'drop') return gone(s.at, '<div class="dr gone">Dropped · ' + what + ' · ' + esc(stamp(s.at)) + '</div>');
+      if (s && s.how === 'answer' && d.state !== 'approved' && d.state !== 'sending') return gone(s.at, '<div class="dr gone">' + quiet(s) + '</div>');
       var open = d.state === 'draft' || d.state === 'failed', stale = d.state === 'stale', editing = open && drEdit === d.id, files = d.attachments || [];
       var h = '<div class="dr"><div class="lbl">' + T.name + ' drafted · ' + what + ' · written ' + esc(stamp(d.created_at)) + '</div>' + answersHtml(d) +
         (d.channel === 'email' && d.subject ? '<div class="subj">' + esc(d.subject) + '</div>' : '');
@@ -1465,7 +1471,12 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var finals = {};
     MSGS.forEach(function (m) { if (m.kind !== 'progress') finals[m.who + '|' + (m.body || '').trim()] = 1; });
     var LIST = MSGS.filter(function (m) { return !(m.files && m.files.plancheck) && !(m.kind === 'progress' && finals[m.who + '|' + (m.body || '').trim()]); });
-    var SHOWN = latest(LIST), hid = LIST.length - SHOWN.length, has = {}, fresh = 0;
+    var waiting = draftsHtml();                              // the drafts that still wait on him; it also fills DGONE
+    var SHOWN = latest(LIST), has = {}, fresh = 0;
+    var t0 = SHOWN.length ? new Date(SHOWN[0].created_at).getTime() : 0, gone = DGONE.filter(function (g) { return EARLY || g.t >= t0; });
+    var hid = LIST.length - SHOWN.length + DGONE.filter(function (g) { return g.t < t0; }).length;
+    gone.sort(function (a, b) { return a.t - b.t; });
+    var goneBefore = function (t) { var h = ''; while (gone.length && gone[0].t < t) h += gone.shift().h; return h; };
     SHOWN.forEach(function (m) { has[m.id] = 1; });
     if (SEEN) LIST.forEach(function (m) { if (m.kind === 'reply' && m.id > SEEN && !has[m.id]) fresh++; });      // an answer he has not had in front of him that a later one covered: said, never lost
     if (EARLY) SHOWN = LIST;
@@ -1506,9 +1517,9 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       }
       if (key && BXN[key] && extra.indexOf('<button') >= 0) extra += line(esc(BXN[key]), true);      // why a tap was not saved, while the box still waits
       if (key && RP && RP.key === key && extra.indexOf('data-rp-text') >= 0) cls += ' rpo';
-      return '<div class="msg ' + cls + '" data-k="' + m.id + '">' + (m.kind === 'progress' ? '' : '<div class="lbl">' + who + is + ' · ' + esc(stamp(m.created_at)) + '</div>') +
+      return goneBefore(new Date(m.created_at).getTime()) + '<div class="msg ' + cls + '" data-k="' + m.id + '">' + (m.kind === 'progress' ? '' : '<div class="lbl">' + who + is + ' · ' + esc(stamp(m.created_at)) + '</div>') +
         '<div class="txt">' + (m.kind === 'ask' ? askWords(m) : m.kind === 'go' || m.kind === 'login' || m.who === 'lance' || m.kind === 'progress' ? words1(m.body) : twoParts('m' + m.id, m.body, m.short, words1)) + '</div>' + (m.files && m.files.checkin && m.who === WHO ? '<a class="open" data-sheet="' + m.files.checkin + '">Open check-in</a>' : '') + extra + '</div>';
-    }).join('') : DR.length ? '' : '<p class="empty">Nothing said here yet. ' + T.empty + '</p>') + draftsHtml();
+    }).join('') : DR.length ? '' : '<p class="empty">Nothing said here yet. ' + T.empty + '</p>') + goneBefore(Infinity) + waiting;
     // WHAT HE IS READING STAYS WHERE IT IS (Lance, 2 Dec 2026: "as i scroll through chats with the bots it jumps me back").
     // The conversation was rebuilt whole every few seconds, changed or not: each rebuild made its pictures anew, the page
     // was shorter for an instant, and the place he had scrolled to was lost. Now it is rebuilt only when what it shows
