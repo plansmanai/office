@@ -293,7 +293,12 @@ textarea.rp { display: block; margin-top: 12px; font-size: 16px; border-color: v
 .pcok { color: var(--sage); font-weight: 700; }
 .pcgo { padding: 12px 18px; border-bottom: 1px solid var(--rule); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; } .pcgo span { color: var(--muted); font-size: 13.5px; }
 .pci { padding: 12px 18px 14px 30px; border-bottom: 1px solid var(--rule); }
-.pci .q { margin: 0; font-size: 15.5px; overflow-wrap: anywhere; max-width: none; } .pci .q b { margin-right: 8px; }
+.pci > summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; gap: 0; } .pci > summary::-webkit-details-marker { display: none; }
+.pci .pcm { flex: 0 0 20px; } .pci > summary .tag { flex: none; } .pci > summary .cnt { flex: none; padding-left: 8px; }
+.pci .q { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 15.5px; overflow-wrap: anywhere; max-width: none; } .pci .q b { margin-right: 8px; }
+.pci:not([open]) .q { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pci[open] > summary { margin-bottom: 2px; } .pci:not([open]) { padding-top: 9px; padding-bottom: 9px; }
+.pci > :not(summary) { margin-left: 20px; }
 .pci .tag { display: inline-block; font-family: var(--sans); text-transform: uppercase; letter-spacing: .16em; font-size: .58rem; border: 1px solid var(--rule); padding: 2px 6px; margin-left: 8px; color: var(--muted); vertical-align: 2px; white-space: nowrap; }
 .pci .tag.need { color: var(--on-ink); background: var(--blue); border-color: var(--blue); }
 .pci .plan { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: none; }
@@ -620,7 +625,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   #doc-open .sbar { flex-wrap: wrap; gap: 4px; padding-left: 6px; padding-right: 6px; } #doc-open .sbar b { order: -1; flex: 1 1 100%; white-space: normal; padding: 2px 4px 0; } #doc-open .sbar .tools { margin-left: auto; } #doc-open .sbar button { padding: 7px 6px; letter-spacing: .08em; } }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261223-223850";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261228-100254";</script>
 </head>
 <body>
 <div class="gate" id="gate" hidden></div>
@@ -744,7 +749,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // on his own time is marked as his). The same code on both pages.
   function cmDay(iso) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ''); if (!m) return iso || ''; var d = new Date(+m[1], +m[2] - 1, +m[3]);
     return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]; }
-  function cmCap(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; }
+  function cmCap(w) { if (w === 'drew') w = 'cora'; return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; }      // her drawing worker's key reads Cora
   function commitLine(d, cls) {
     var h = '', r = d.repeat, n = d.series_n || 1, who = (d.to_names || [])[0] || 'the person';
     if (r && d.state !== 'sent' && d.state !== 'stale') {
@@ -2006,11 +2011,15 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   function pcItem(i) {
     var closed = i.state === 'closed', k = String(i.id);
     var tag = closed ? '' : i.state === 'question' ? '<span class="tag need">Needs you</span>' : i.go ? '<span class="tag">Started</span>' : i.clear ? '<span class="tag">Clear fix</span>' : '';
-    var h = '<div class="pci' + (closed ? ' closed' : '') + '" data-pc-item="' + i.id + '"><p class="q">' + (closed ? '<span class="pcok" aria-label="Addressed">&#10003;</span> ' : '') + (i.no ? '<b>' + esc(i.no) + '</b>' : '') + esc(i.comment) + tag + '</p>';
+    // EACH COMMENT FOLDS TO ONE LINE, AND ITS GREEN CHECK STAYS AT THE LEFT (Lance, 28 Dec 2026: "can we make these comments collapsable, i'd still
+    // like to see the green check on the left so i can see which ones are done"). One that is addressed starts folded; one still open starts open.
+    // What he folds or opens stays that way (PC.open, the same as the headings), and one he is writing under is never folded by a redraw.
+    var ik = 'i:' + k, isOpen = ik in PC.open ? PC.open[ik] : (!closed || k in PC.text);
+    var h = '<details class="pci' + (closed ? ' closed' : '') + '" data-pc-item="' + i.id + '" data-pc-k="' + ik + '"' + (isOpen ? ' open' : '') + '><summary><span class="pcm">' + (closed ? '<span class="pcok" aria-label="Addressed">&#10003;</span>' : '') + '</span><span class="q">' + (i.no ? '<b>' + esc(i.no) + '</b>' : '') + esc(i.comment) + '</span>' + tag + '<span class="cnt"></span></summary>';
     if (i.plan && !closed) h += '<p class="plan">' + T.name + ' would: ' + esc(i.plan) + '</p>';
     (i.notes || []).forEach(function (n) {
       var me = n.who === 'lance';
-      h += '<div class="pcn' + (me ? ' me' : '') + '"><b>' + (me ? 'You' : esc(n.who.charAt(0).toUpperCase() + n.who.slice(1))) + (n.kind === 'ask' ? ' asks' : '') + '</b>' + esc(n.body) + '<small>' + stamp(n.at) + '</small></div>';
+      h += '<div class="pcn' + (me ? ' me' : '') + '"><b>' + esc(nameOf(n.who)) + (n.kind === 'ask' ? ' asks' : '') + '</b>' + esc(n.body) + '<small>' + stamp(n.at) + '</small></div>';
     });
     if (closed && i.response) h += '<div class="pcresp"><span class="lbl">Response</span>' + esc(i.response) + ((i.sheets || []).length ? '<div>' + i.sheets.map(pcSheet).join('') + '</div>' : '') + '</div>';
     var busy = PC.busy[k], note = PC.note[k];
@@ -2019,7 +2028,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
       (closed ? '' : '<button class="go" type="button" data-pc-yes="' + i.id + '"' + (busy ? ' disabled' : '') + '>Yes</button>') +
       '<button class="sec" type="button" data-pc-send="' + i.id + '"' + (busy ? ' disabled' : '') + '>Send</button>' +
       (busy ? '<span class="was">Sending…</span>' : note ? '<span class="was bad">' + esc(note) + '</span>' : '') + '</div>';
-    return h + '</div>';
+    return h + '</details>';
   }
   function drawPc(force) {
     var box = $('pc-list'), a = document.activeElement;
@@ -2080,7 +2089,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
     var y = b.getAttribute('data-pc-yes'), sd = b.getAttribute('data-pc-send'), rp = b.getAttribute('data-pc-reply'), go = b.getAttribute('data-pc-go');
     if (y) return pcSend(+y, true);
     if (sd) return pcSend(+sd, false);
-    if (rp) { PC.text[rp] = ''; drawPc(true); var t = document.querySelector('[data-pc-text="' + rp + '"]'); if (t) t.focus(); return; }
+    if (rp) { PC.text[rp] = ''; PC.open['i:' + rp] = true; drawPc(true); var t = document.querySelector('[data-pc-text="' + rp + '"]'); if (t) t.focus(); return; }
     if (go) {
       var gk = 'go:' + go; if (PC.busy[gk]) return;
       PC.busy[gk] = 1; drawPc(true);

@@ -638,7 +638,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
 #attview button.sec { align-self: flex-start; }
 @media (max-width: 719px) { #ask .bar { flex-wrap: wrap; } #ask .bar span { order: 9; flex: 1 1 100%; } }      /* on a phone the hint goes under the buttons */
 </style>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261223-223850";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV", "push": "BJHE1y8cz_VsoJsAIac_lzWmFjVbnqFZiMQyvDClbaqGBJU20bizn5-UaT7XjoRi-7NTWzKU8JZT2leCCPqpc18"}; window.BUILD = "20261228-100254";</script>
 </head>
 <body>
 
@@ -719,7 +719,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // on his own time is marked as his). The same code on both pages.
   function cmDay(iso) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || ''); if (!m) return iso || ''; var d = new Date(+m[1], +m[2] - 1, +m[3]);
     return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]; }
-  function cmCap(w) { return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; }
+  function cmCap(w) { if (w === 'drew') w = 'cora'; return w ? w.charAt(0).toUpperCase() + w.slice(1) : ''; }      // her drawing worker's key reads Cora
   function commitLine(d, cls) {
     var h = '', r = d.repeat, n = d.series_n || 1, who = (d.to_names || [])[0] || 'the person';
     if (r && d.state !== 'sent' && d.state !== 'stale') {
@@ -944,7 +944,7 @@ a.filechip span { min-width: 0; overflow-wrap: anywhere; }
   // A question of Drew's or Cora's is theirs (db/065): it sits in that one's window on the job and counts on that one's
   // button (WAITING), never in Jake's thread. One that names no job is in Chat, under the name of whoever asked.
   function theirsDec(d) { return d.agent === 'drew' || d.agent === 'cora'; }
-  function askName(d) { var a = d.agent || 'jake'; return a.charAt(0).toUpperCase() + a.slice(1); }
+  function askName(d) { var a = d.agent || 'jake'; if (a === 'drew') a = 'cora'; return a.charAt(0).toUpperCase() + a.slice(1); }
   // NOTES: the news Jake sent him (db/034, notices). With what he writes to Jake outside any project and Jake's
   // answers, they are the Chat page: the general conversation (Lance, 20 Nov 2026: "I can use that as the telegram").
   var NOTES = [];
