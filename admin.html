@@ -159,7 +159,7 @@ form.edit { padding: 0 0 6px; }
 form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 16px; }
 </style>
 <script>/* the home-screen app, where the clock is drawn in white: see THE PAGE HAS THE WHOLE SCREEN in the styles */ try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) document.documentElement.className += ' app'; } catch (e) {}</script>
-<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261228-100254";</script>
+<script>window.OFFICE = {"url": "https://pinqkmfhartdpolgdnvj.supabase.co", "key": "sb_publishable_myK56aZrCk5PLTJLHMtp6Q_xDl-UNkV"}; window.BUILD = "20261230-152137";</script>
 </head>
 <body>
 <div id="gate" hidden></div>
@@ -292,7 +292,7 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
   }
   function drawLogins() {
     var h = '<p class="back"><a href="#">‹ Admin</a></p><h1>Logins</h1>' +
-      '<p class="muted">The websites and services Jake, Drew and Cora sign in to for you, by themselves. One named Google is your Google sign-in (job photos). Kept encrypted in the record, not on a PC, so a change of computer loses nothing. ' +
+      '<p class="muted">The websites and services Jake and Cora sign in to for you, by themselves. One named Google is your Google sign-in (job photos). Kept encrypted in the record, not on a PC, so a change of computer loses nothing. ' +
       'The team never sees a password: their browser types it into the page.</p>';
     h += LG.length ? LG.map(loginHtml).join('') : '<p class="muted" style="margin-top:16px">None saved yet.</p>';
     h += LEDIT === 'new' ? '<div class="rule lg">' + loginForm({}) + '</div>' : '<div class="bar"><button class="go" type="button" data-lg-add>Add a login</button></div>';
@@ -363,7 +363,7 @@ form.edit input.plain { font-family: ui-monospace, Consolas, "Courier New", mono
   // who has a folder in front of them on every run (db/123: kb_folders.core_for, a small core; the rest is picked for the work in hand)
   function when(f) {
     var af = (f.always_for || []).map(function (w) { return WHO[w] || w; }), p = f.path;
-    if (af.length === 3) return 'Always in front of Jake, Drew and Cora.';
+    if (af.length === 3) return 'Always in front of Jake and Cora.';
     if (af.length) return 'Always in front of ' + names(af) + '.';
     if (/^cities\/.+/.test(p)) return 'Loaded on a job in this city.';
     if (/^kinds\/.+/.test(p)) return 'Loaded on a job of this kind.';
